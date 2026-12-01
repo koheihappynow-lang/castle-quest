@@ -26,14 +26,17 @@ rep('scaled(s.foe,64)', 'scaled(s.foe,112)');
 // 3D版だけ：敵が 3つの 道すじから えらぶ
 rep('const c=cellOf(e.x,e.y);dx=fdx[c];dy=fdy[c];', 'const c=cellOf(e.x,e.y),fq=e.rt&&FLD[e.rt-1];if(fq&&(fq.x[c]||fq.y[c])){dx=fq.x[c];dy=fq.y[c]}else{dx=fdx[c];dy=fdy[c]}');
 rep('const e={x,y,r:T[0],', 'const e={rt:(Math.random()*3)|0,x,y,r:T[0],');
-// 3D版だけの 地図えらび：国が 進むほど 迷路っぽい 地図
-rep('{let i;do{i=(Math.random()*MAPS.length)|0}while(MAPS.length>1&&i===lastMap);lastMap=i;useMap(MAPS[i])}', '{let i;if(window.__force!=null)i=window.__force;else do{i=(Math.random()*MAPS.length)|0}while(MAPS.length>1&&(i===lastMap||!mapOK(MAPS[i],s)));lastMap=i;useMap(MAPS[i])}');
 rep('<canvas id="cv" width="720" height="1280"></canvas>', `<canvas id="gl"></canvas><canvas id="cv"></canvas>
-  <div id="camui" hidden><button type="button" data-c="l" aria-label="左に 回す">⟲</button><button type="button" data-c="r" aria-label="右に 回す">⟳</button><button type="button" data-c="in" aria-label="近づく">＋</button><button type="button" data-c="out" aria-label="はなれる">－</button></div>`);
+  <div id="camui" hidden><button type="button" data-c="l" aria-label="左に 回す">⟲</button><button type="button" data-c="r" aria-label="右に 回す">⟳</button><button type="button" data-c="in" aria-label="近づく">＋</button><button type="button" data-c="out" aria-label="はなれる">－</button></div>
+  <div id="hireui" hidden><button type="button" data-h="a"><b>あしがる</b><i>3</i></button><button type="button" data-h="y"><b>ゆみ</b><i>8</i></button><button type="button" data-h="g"><b>てっぽう</b><i>12</i></button><button type="button" data-h="m"><b>むしゃ</b><i>30</i></button></div>`);
 rep('#ov{', `#stage{padding-bottom:0}
 #gl,#cv{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
 #cv{background:none}
 #camui{position:absolute;right:8px;bottom:10px;display:grid;grid-template-columns:repeat(2,48px);gap:8px}
+#hireui{position:absolute;left:8px;bottom:10px;display:grid;grid-template-columns:repeat(2,64px);gap:6px}
+#hireui button{min-height:44px;border-radius:10px;background:rgba(14,23,41,.78);color:var(--washi);border:1px solid rgba(235,226,205,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;touch-action:none;padding:2px}
+#hireui button b{font-size:11px;font-weight:700}#hireui button i{font-style:normal;font-size:13px;color:#f0c75e}#hireui button i::before{content:'小判 ';font-size:9px;color:var(--washi)}
+#hireui button:disabled{opacity:.4}
 #camui button{width:48px;height:48px;border-radius:50%;background:rgba(14,23,41,.72);color:var(--washi);font-size:22px;border:1px solid rgba(235,226,205,.5);touch-action:none}
 #ov{`);
 rep('スマホは 画面{がめん}を なぞる、', '指{ゆび}2本{にほん}で 回{まわ}す・つまむ（または 右下{みぎした}の ボタン）で、見{み}る 向{む}きが かわる。スマホは 画面{がめん}を なぞる、');
