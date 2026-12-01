@@ -7,7 +7,7 @@ import {
 import { CURRENCIES } from './castles.js';
 
 // 3Dが できている 恐竜（ほかは「じゅんびちゅう」）
-const READY = new Set(['trex']);
+const READY = new Set(['trex', 'velociraptor', 'spinosaurus', 'iguanodon']);
 // その恐竜の 国の おかね（すみかを 買うときに つかう）
 const DINO_CUR = { iguanodon: 'euro', fukuiraptor: 'yen' };
 const curOf = id => DINO_CUR[id] || 'dollar';
