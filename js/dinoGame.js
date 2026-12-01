@@ -363,6 +363,19 @@ export function installDino(api) {
   AFTER.dcare = () => attachView();
   LEAVE.dcare = () => { view?.detach(); clearTimeout(reqTimer); S.dreq = null; };
   AFTER.hatch = () => sayJa('たまごをタップして、あたためよう！');
+  // あたらしい 恐竜が ふえたら、たまごを 1こずつ プレゼント（まだ もっていない 恐竜の ぶん だけ）
+  function giftNewEggs() {
+    const p = activeProfile(); if (!p) return 0;
+    const d = p.dino;
+    if (!d.giftedFor) d.giftedFor = ['trex'];   // ティラノは さいしょの たまご
+    let n = 0;
+    for (const id of READY) if (!d.giftedFor.includes(id)) { d.giftedFor.push(id); if (!d.owned[id]) { d.eggs++; n++; } }
+    if (d.giftedFor.length && n) save();
+    return n;
+  }
+  const afterGift = () => { const n = giftNewEggs(); if (!n) return; render(); setTimeout(() => { sfx.fanfare(); toast(`🥚 あたらしい なかまの たまごが ${n}こ とどいたよ！`, 3500); sayJa('あたらしい なかまの たまごが とどいたよ！'); }, 400); };
+  AFTER.dhome = afterGift;
+  AFTER.deggs = afterGift;
 
   // ---------- 操作 ----------
   Object.assign(ACTIONS, {
