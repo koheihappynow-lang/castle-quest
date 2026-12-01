@@ -5,3 +5,5 @@ Thumbs.db
 # 背景画像の元ファイル（大きいので公開しない。ゲームでは bg/ の縮小版を使う）
 assets/
 ChatGPT*.png
+tools/hf3d/out/
+tools/hf3d/package-lock.json
