@@ -91,6 +91,19 @@ export class GLBDino extends DinoBase {
       const iFoot = addBone(all[iAnk], pts[2], pts[3]);
       legDefs.push({ side, pts, idx: [iHip, iKnee, iAnk, iFoot] });
     }
+    // まえ足（四本足の 恐竜）：cfg.frontLegsLR = { L: {hip（かた）, knee（ひじ）, ankle（てくび）, toe}, R: {...} }
+    if (cfg.frontLegsLR) {
+      const F = cfg.frontLegsLR, near = Math.min(K - 1, polyInfo(V(F.L.hip[0], F.L.hip[1]), sp).i + 1);
+      for (const side of [-1, 1]) {
+        const c = F[side > 0 ? 'L' : 'R'], zOf = q => (q[2] ?? c.hip[2]);
+        const pts = [V(c.hip[0], c.hip[1], zOf(c.hip)), V(c.knee[0], c.knee[1], zOf(c.knee)), V(c.ankle[0], c.ankle[1], zOf(c.ankle)), V(c.toe[0], c.toe[1], zOf(c.toe))];
+        const iHip = addBone(near, sp[near], pts[0]);
+        const iKnee = addBone(all[iHip], pts[0], pts[1]);
+        const iAnk = addBone(all[iKnee], pts[1], pts[2]);
+        const iFoot = addBone(all[iAnk], pts[2], pts[3]);
+        legDefs.push({ side, pts, idx: [iHip, iKnee, iAnk, iFoot], front: true });
+      }
+    }
     // うで（あれば）
     const armDefs = [];
     if (cfg.arms) {
@@ -181,7 +194,8 @@ export class GLBDino extends DinoBase {
     this.head = bones[K - 1];
     this.jaw = jawIdx >= 0 ? all[jawIdx] : null;
     this.jawMul = cfg.jawMul ?? 0.5;   // 1まいの 皮ふ なので、口は 大きく 開けすぎない
-    this.legs = legDefs.map(d => ({ hip: all[d.idx[0]], knee: all[d.idx[1]], ank: all[d.idx[2]], foot: all[d.idx[3]], s: d.side }));
+    this.legs = legDefs.map(d => ({ hip: all[d.idx[0]], knee: all[d.idx[1]], ank: all[d.idx[2]], foot: all[d.idx[3]], s: d.side, front: !!d.front }));
+    this.quad = !!cfg.frontLegsLR;   // 四本足：からだを かたむけすぎない（まえ足が うく ため）
     this.arms = armDefs.map(d => ({ sh: all[d.idx[0]] }));
     this.snoutLocal = V(cfg.snout[0], cfg.snout[1]).sub(headPos);
     this.anchors = { head: this.head, neck: bones[cfg.neckFrom ?? K - 3], back: bones[Math.min(K - 1, H + 1)] };

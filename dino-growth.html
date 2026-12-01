@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>成長の確認（開発用）</title>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000} #v{position:fixed;inset:0}</style>
+</head>
+<body><div id="v"></div>
+<script type="module">
+// 開発用：ゲームと おなじ 見た目で、そだち（g=0〜100）ごとの 恐竜を 写す
+// ?g=そだち&cam=x,y,z,tx,ty,tz&yaw=むき&hab=jungle|volcano|coast
+import { DinoView } from './js/dino/view.js';
+import * as RIGS from './js/dino/rig.js';
+// ?quadtest=1：四本足の しくみの ためし（イグアノドンの うでを まえ足 として うごかす）
+if (new URLSearchParams(location.search).get('quadtest')) { const c = RIGS.IGUANO_ADULT_RIG; c.frontLegsLR = { L: { hip: [7.4, 2.59, 0.34], knee: [7.6, 1.95, 0.4], ankle: [7.75, 1.4, 0.4], toe: [7.8, 1.17, 0.4] }, R: { hip: [7.4, 2.59, -0.34], knee: [7.6, 1.95, -0.4], ankle: [7.75, 1.4, -0.4], toe: [7.8, 1.17, -0.4] } }; delete c.arms; }
+const Q = new URLSearchParams(location.search);
+const v = new DinoView();
+v.attach(document.getElementById('v'));
+v.running = false; cancelAnimationFrame(v.raf);
+v.setHabitat?.(Q.get('hab') || 'jungle');
+v.setHome(0);
+v.signBoard && (v.signBoard.visible = false);
+const c = (Q.get('cam') || '0.6,2.0,9.5,0.3,1.3,0').split(',').map(Number);
+async function shoot(g) {
+  await v.setDino(Q.get('id') || 'trex', { growth: g });
+  const d = v.dino; d.walking = false; d.group.position.set(0, 0, 0); d.group.rotation.y = Number(Q.get('yaw') || -0.45);
+  v.camera.position.set(c[0], c[1], c[2]); v.controls.target.set(c[3], c[4], c[5]); v.controls.update();
+  // ?act=walk|roar|feed&t=びょう … うごきの とちゅうを みる
+  const act = Q.get('act'), T = Number(Q.get('t') || 1.2);
+  if (act && act !== 'walk') d.play(act, act === 'feed' ? { foodY: 0.18 } : {});
+  const N = act ? Math.round(T * 30) : 45;
+  for (let i = 0; i < N; i++) { if (act === 'walk') d.walking = true; v.step(1 / 30); if (act !== 'walk') d.walking = false; d.group.position.set(0, 0, 0); d.group.rotation.y = Number(Q.get('yaw') || -0.45); }
+  v.controls.update(); v.renderer.render(v.scene, v.camera);
+}
+// ?all=0,30,60,100&labels=… で ならべた 1まいの 絵に する
+if (Q.get('all')) {
+  const gs = Q.get('all').split(',').map(Number), labels = (Q.get('labels') || '').split(',');
+  const src = v.renderer.domElement, W = src.width, H = src.height, cols = gs.length > 2 ? 2 : gs.length, rows = Math.ceil(gs.length / cols);
+  const out = document.createElement('canvas'); out.width = W * cols; out.height = H * rows;
+  out.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:9';
+  const ox = out.getContext('2d');
+  for (let i = 0; i < gs.length; i++) {
+    await shoot(gs[i]);
+    const x = (i % cols) * W, y = Math.floor(i / cols) * H;
+    ox.drawImage(src, x, y);
+    ox.strokeStyle = '#fff'; ox.lineWidth = 6; ox.strokeRect(x, y, W, H);
+    const t = labels[i] || `そだち ${gs[i]}`;
+    ox.font = `900 ${Math.round(H / 11)}px "Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif`;
+    const tw = ox.measureText(t).width;
+    ox.fillStyle = 'rgba(255,255,255,.88)'; ox.beginPath(); ox.roundRect(x + 24, y + 22, tw + 44, H / 11 + 30, 22); ox.fill();
+    ox.fillStyle = '#4a2b10'; ox.textBaseline = 'top'; ox.fillText(t, x + 46, y + 36);
+  }
+  document.body.appendChild(out);
+} else await shoot(Number(Q.get('g') || 0));
+document.title = 'ready';
+</script>
+</body>
+</html>

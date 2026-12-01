@@ -48,7 +48,7 @@ export class DinoBase {
 
   pose(p) {
     const b = this.bones, r = this.rig;
-    b[r.hip].rotation.z = p.pitch;
+    b[r.hip].rotation.z = p.pitch * (this.quad ? 0.15 : 1);
     b[r.hip].position.y = r.hipRestY + p.bob;
     for (const i of r.neck) b[i].rotation.z = p.neckZ / r.neck.length;
     r.yaw.forEach((i, n) => { b[i].rotation.y = p.neckY * (n === r.yaw.length - 1 ? 1 : 0.5); });
@@ -60,7 +60,7 @@ export class DinoBase {
       b[i].rotation.z = p.tailLift / T + 0.012 * Math.sin(p.tt * 0.8 - k * 0.4);
     });
     for (const L of this.legs) {
-      const ph = p.walk ? p.wphase + (L.s > 0 ? Math.PI : 0) : 0;
+      const ph = p.walk ? p.wphase + (((L.s > 0) !== !!L.front) ? Math.PI : 0) : 0;
       const sw = p.walk ? Math.sin(ph) : 0, lift = p.walk ? Math.max(0, Math.cos(ph)) : 0;
       L.hip.rotation.z = 0.36 * sw * p.walk - p.pitch * 0.25;
       L.knee.rotation.z = -0.5 * lift * p.walk;

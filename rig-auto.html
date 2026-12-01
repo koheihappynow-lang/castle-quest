@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>骨の位置（開発用）</title>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<style>html,body{margin:0;height:100%;background:#fff;overflow:hidden} #out{position:fixed;left:0;bottom:0;font:11px monospace;background:rgba(255,255,255,.85);max-width:100%;white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="out"></pre>
+<script type="module">
+// 開発用：AIの 3D（GLB）から 骨の 位置を 自動で 見つけて、真横の 絵に 点で かさねる
+// ?m=velociraptor-adult&yaw=90&L=10  … 結果は window.CFG と 画面下に 出る
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search);
+const L = Number(Q.get('L') || 10), yaw = THREE.MathUtils.degToRad(Number(Q.get('yaw') ?? 90));
+const gltf = await new GLTFLoader().loadAsync(`models/${Q.get('m')}.glb`);
+// rig.js と 同じ 正規化（しっぽ x=0、足 y=0、長さ L、z は まんなか）
+gltf.scene.updateMatrixWorld(true);
+const norm = new THREE.Matrix4().makeRotationY(yaw), box = new THREE.Box3(), geos = [];
+gltf.scene.traverse(o => { if (!o.isMesh) return; const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.applyMatrix4(norm); g.computeBoundingBox(); box.union(g.boundingBox); geos.push([g, o.material]); });
+const s = L / (box.max.x - box.min.x);
+const fix = new THREE.Matrix4().makeScale(s, s, s).premultiply(new THREE.Matrix4().makeTranslation(-box.min.x * s, -box.min.y * s, -((box.min.z + box.max.z) / 2) * s));
+const P = [];
+for (const [g] of geos) { g.applyMatrix4(fix); const a = g.attributes.position; for (let i = 0; i < a.count; i++) P.push([a.getX(i), a.getY(i), a.getZ(i)]); }
+const Ymax = Math.max(...P.map(p => p[1]));
+const med = a => { if (!a.length) return NaN; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+const r2 = v => Math.round(v * 100) / 100;
+
+// 1) うしろ足：じめんに ついている 点の かたまり（いちばん うしろの もの）
+const QUAD = !!Q.get('quad');   // 四本足
+const low = P.filter(p => p[1] < Ymax * 0.05 && p[0] > L * 0.2 && p[0] < L * (QUAD ? 0.92 : 0.8));
+const hist = new Array(40).fill(0); for (const p of low) hist[Math.floor(p[0] / L * 40)]++;
+let best = -1; for (let i = 0; i < 40; i++) if (hist[i] > low.length * 0.04 && (best < 0 || i < best)) { best = i; }
+// かたまりの はんい（となりが つづく ところまで）
+let a0 = best, a1 = best; while (a1 + 1 < 40 && hist[a1 + 1] > low.length * 0.02) a1++;
+const footX = med(low.filter(p => p[0] >= a0 / 40 * L && p[0] <= (a1 + 1) / 40 * L).map(p => p[0]));
+// まえ足：いちばん まえの かたまり（うしろ足から はなれた ところ）
+let fb = -1; if (QUAD) for (let i = 39; i > a1 + 2; i--) if (hist[i] > low.length * 0.04) { fb = i; break; }
+let f0 = fb, f1 = fb; if (fb >= 0) { while (f0 - 1 > a1 + 1 && hist[f0 - 1] > low.length * 0.02) f0--; }
+const frontX = fb >= 0 ? med(low.filter(p => p[0] >= f0 / 40 * L && p[0] <= (f1 + 1) / 40 * L).map(p => p[0])) : null;
+// 2) からだの 上と 下（足の ところは まわりから おぎなう）
+const N = 80, top = new Array(N).fill(NaN), bot = new Array(N).fill(NaN), half = new Array(N).fill(0);
+const legZone = x => Math.abs(x - footX) < L * 0.09 || (frontX !== null && Math.abs(x - frontX) < L * 0.08);
+for (const p of P) { const i = Math.min(N - 1, Math.floor(p[0] / L * N)); if (!(p[1] <= top[i])) top[i] = Math.max(isNaN(top[i]) ? -1 : top[i], p[1]); half[i] = Math.max(half[i], Math.abs(p[2])); }
+for (const p of P) { const i = Math.min(N - 1, Math.floor(p[0] / L * N)); if (legZone(p[0]) || Math.abs(p[2]) > half[i] * 0.3) continue; if (isNaN(bot[i]) || p[1] < bot[i]) bot[i] = p[1]; }
+for (let i = 0; i < N; i++) if (isNaN(bot[i])) bot[i] = (bot[i - 1] ?? top[i] * 0.6);
+const xi = x => Math.min(N - 1, Math.max(0, Math.floor(x / L * N)));
+// 足の ところの おなかは、まえと うしろの おなかを つなぐ
+const i0 = xi(footX - L * 0.1), i1 = xi(footX + L * 0.1);
+for (let i = i0 + 1; i < i1; i++) bot[i] = bot[i0] + (bot[i1] - bot[i0]) * (i - i0) / (i1 - i0);
+if (frontX !== null) { const j0 = xi(frontX - L * 0.09), j1 = xi(frontX + L * 0.09); for (let i = j0 + 1; i < j1; i++) bot[i] = bot[j0] + (bot[j1] - bot[j0]) * (i - j0) / (j1 - j0); }
+// 前の あし（うで）が じめんまで ある ときは おなかが 0 に なるので、まわりの 高さで おさえる
+const belly = x => { const i = xi(x); return bot[i]; };
+const spineY = x => { let t = 0, n = 0; for (let d = -2; d <= 2; d++) { const i = Math.min(N - 1, Math.max(0, xi(x) + d)); t += bot[i] + (top[i] - bot[i]) * 0.68; n++; } return t / n; };
+// 3) せぼね：しっぽの 先 → こし（6こ）→ くび・あたま（4こ）
+// くびの いちばん ほそい ところの すこし まえ ＝ あたまの 骨
+let nk = -1, nkT = Infinity; for (let i = xi(footX + L * 0.15); i <= xi(L * 0.9); i++) { const t = top[i] - bot[i]; if (t < nkT) { nkT = t; nk = i; } }
+const headEnd = Math.min(L * 0.87, (nk + 0.5) / N * L + L * 0.04);
+const H = 6, sx = [];
+for (let i = 0; i <= H; i++) sx.push(L * 0.01 + (footX - L * 0.01) * i / H);
+for (let j = 1; j <= 4; j++) sx.push(footX + (headEnd - footX) * j / 4);
+const spine = sx.map(x => [r2(x), r2(spineY(x))]);
+// 4) うしろ足の ふし（左 z>0・右 z<0）
+const hipY = r2(spineY(footX) - Ymax * 0.1);
+const limbs = (cx, topY, w) => {
+  const out = {};
+  for (const [k, sgn] of [['L', 1], ['R', -1]]) {
+    const leg = P.filter(p => p[2] * sgn > 0.02 && p[1] < topY && Math.abs(p[0] - cx) < L * w);
+    const band = (a, b) => leg.filter(p => p[1] >= topY * a && p[1] < topY * b);
+    const pt = (a, b, y) => { const q = band(a, b); return [r2(med(q.map(p => p[0]))), r2(y), r2(med(q.map(p => p[2])))]; };
+    const hp = pt(0.85, 1.0, topY); hp[0] = r2(cx);
+    out[k] = { hip: hp, knee: pt(0.5, 0.62, topY * 0.56), ankle: pt(0.2, 0.3, topY * 0.25), toe: pt(0, 0.06, 0.15) };
+  }
+  return out;
+};
+const legsLR = limbs(footX, hipY, 0.14);
+const frontLegsLR = frontX !== null ? limbs(frontX, r2(spineY(frontX) - Ymax * 0.1), 0.1) : null;
+// 5) うで：こしより まえで、いちばん ひくい ところ
+const footMax = Math.max(...low.filter(p => Math.abs(p[0] - footX) < L * 0.12).map(p => p[0]));
+const front = P.filter(p => p[0] > Math.max(footX + L * 0.1, footMax + L * 0.04) && p[0] < headEnd && Math.abs(p[2]) > 0.05 && p[1] > Ymax * 0.12);
+let hand = front.reduce((m, p) => (!m || p[1] < m[1] ? p : m), null);
+const arms = !QUAD && hand ? { shoulder: [r2(hand[0] - L * 0.04), r2(spineY(hand[0] - L * 0.04) - (spineY(hand[0]) - belly(hand[0])) * 0.45), r2(Math.max(0.2, half[xi(hand[0])] * 0.55))], hand: [r2(hand[0]), r2(hand[1] + 0.1)] } : null;
+// 6) あご・はなさき
+const tipY = med(P.filter(p => p[0] > L - 0.15).map(p => p[1]));
+const jx = Math.min(L * 0.9, headEnd + L * 0.015);
+const jaw = { pivot: [r2(jx), r2(spineY(jx) - (top[xi(jx)] - bot[xi(jx)]) * 0.25)], tip: [r2(L - 0.08), r2(tipY - 0.05)] };
+const snout = [r2(L - 0.05), r2(tipY)];
+const CFG = { length: L, yaw: Number((yaw).toFixed(4)), hip: H, neckFrom: H + 2, spine, legsLR, ...(frontLegsLR ? { frontLegsLR } : {}), legTop: 0.15, ...(arms ? { arms } : {}), jaw, jawMul: 0.35, snout };
+window.CFG = CFG;
+document.getElementById('out').textContent = JSON.stringify(CFG);
+
+// 絵：真横から 見て、点を かさねる
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(innerWidth, innerHeight); document.body.prepend(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 2.4));
+for (const [g, m] of geos) { const mm = m.clone(); mm.metalness = 0; mm.metalnessMap = null; mm.roughness = 0.9; mm.transparent = true; mm.opacity = 0.55; scene.add(new THREE.Mesh(g, mm)); }
+const dot = (p, color, rad = 0.09) => { const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 12, 8), new THREE.MeshBasicMaterial({ color, depthTest: false })); m.position.set(p[0], p[1], 5); m.renderOrder = 9; scene.add(m); };
+const line = (pts, color) => { const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(p[0], p[1], 5))); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color, depthTest: false })); l.renderOrder = 8; scene.add(l); };
+line(spine, 0xff0000); spine.forEach((p, i) => dot(p, i === H ? 0x000000 : 0xff0000));
+for (const LL of [legsLR, frontLegsLR]) if (LL) for (const [k, c] of [['L', 0x0066ff], ['R', 0x00aa44]]) { const l = LL[k], pts = [l.hip, l.knee, l.ankle, l.toe]; line(pts, c); pts.forEach(p => dot(p, c, 0.07)); }
+if (arms) { line([arms.shoulder, arms.hand], 0xff8800); dot(arms.shoulder, 0xff8800); dot(arms.hand, 0xff8800); }
+line([jaw.pivot, jaw.tip], 0xaa00ff); dot(jaw.pivot, 0xaa00ff); dot(snout, 0x000000, 0.06);
+// 方眼（0.5）
+const gm = new THREE.LineBasicMaterial({ color: 0xbbccff, transparent: true, opacity: 0.6 });
+for (let a = 0; a <= 12; a += 0.5) { for (const pts of [[[a, -1, -5], [a, 8, -5]], [[-1, a, -5], [12, a, -5]]]) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))), gm)); }
+const asp = innerWidth / innerHeight, span = Math.max(L, Ymax * asp) * 0.55;
+const cam = new THREE.OrthographicCamera(-span, span, span / asp, -span / asp, -100, 100);
+cam.position.set(L / 2, Ymax / 2, 50); cam.lookAt(L / 2, Ymax / 2, 0);
+r.render(scene, cam);
+document.title = 'ready';
+</script>
+</body>
+</html>
