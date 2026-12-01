@@ -469,7 +469,7 @@ function update(dt){const g=G,H=g.hero,en=g.en;g.t+=dt;if(g.shake>0)g.shake-=dt;
     else if(!e.in){const ux=e.ent[0]-e.x,uy=e.ent[1]-e.y,ul=Math.hypot(ux,uy)||1;dx=ux/ul;dy=uy/ul;if(ul<9)e.in=1}
     else{const qx=Math.max(CX0,Math.min(CX1,e.x)),qy=Math.max(CY0,Math.min(CY1,e.y)),bx=qx-e.x,by=qy-e.y,bd=Math.hypot(bx,by);
       if(bd<e.r+7){g.base.hp-=(e.boss?10:e.nin?2.2:e.big?2:e.cav?1.6:e.mid?1.6:.85)*dt;g.base.hit=.15}
-      else if(bd<22||e.nin){dx=bx/bd;dy=by/bd}else{const c=cellOf(e.x,e.y),fq=e.rt&&FLD[e.rt-1];if(fq&&(fq.x[c]||fq.y[c])){dx=fq.x[c];dy=fq.y[c]}else{dx=fdx[c];dy=fdy[c]}{const o=(e.off||0)*.5,tx=dx-dy*o,ty=dy+dx*o;dx=tx;dy=ty}if(dist[c]>=1e9){const ux=CUR.c[0]-e.x,uy=CUR.c[1]-e.y,ul=Math.hypot(ux,uy)||1;dx=ux/ul;dy=uy/ul}}}
+      else if(bd<22||e.nin){dx=bx/bd;dy=by/bd}else{const c=cellOf(e.x,e.y),fq=e.rt&&FLD[e.rt-1];if(fq&&(fq.x[c]||fq.y[c])){dx=fq.x[c];dy=fq.y[c]}else{dx=fdx[c];dy=fdy[c]}if(!dx&&!dy&&dist[c]>0){const q=e.sn||(e.sn=snap(e.x,e.y)),ux=q[0]-e.x,uy=q[1]-e.y,ul=Math.hypot(ux,uy)||1;dx=ux/ul;dy=uy/ul;if(blk(e.x,e.y)){e.x+=dx*45*dt;e.y+=dy*45*dt}}else e.sn=null;{const o=(e.off||0)*.5,tx=dx-dy*o,ty=dy+dx*o;dx=tx;dy=ty}if(dist[c]>=1e9){const ux=CUR.c[0]-e.x,uy=CUR.c[1]-e.y,ul=Math.hypot(ux,uy)||1;dx=ux/ul;dy=uy/ul}}}
     let px=0,py=0,n=0;const cx=e.x<0?0:e.x>=W?HW-1:(e.x/HC)|0,cy=e.y<0?0:e.y>=HT?HH-1:(e.y/HC)|0;
     out:for(let yy=cy>0?cy-1:0;yy<=cy+1&&yy<HH;yy++)for(let xx=cx>0?cx-1:0;xx<=cx+1&&xx<HW;xx++)for(let j=head[yy*HW+xx];j>=0;j=nxt[j]){if(j===i)continue;
       const o=en[j],ox=e.x-o.x,oy=e.y-o.y,d2=ox*ox+oy*oy,rr=e.r+o.r;if(d2<rr*rr&&d2>1e-4){const d=Math.sqrt(d2),w=e.boss?.15:o.boss?1:.5;px+=ox/d*(rr-d)*w;py+=oy/d*(rr-d)*w;if(++n>10)break out}}
@@ -846,6 +846,8 @@ for(const m of MAPS){if(m.thm==='uzu'||m.big||m.gen)continue;const kd=KINDS[(KOF
     for(const p of ex)if(Math.hypot(p[0]-x,p[1]-y)<44)return false;return true}}
 /* 敵の 道えらび：最短の 道の ほかに、遠回りの 道すじを 2つ 用意する。敵は 3つの うち どれかを たどる */
 let FLD=[];
+/* 地図が かわったら、すぐに 道すじも 作りなおす（古い 道すじで 敵が まよわない ように） */
+{const um0=useMap;useMap=function(m){const ch=CUR!==m;um0(m);if(ch)mkFields()}}
 function mkFields(){FLD=[];const N=GW*GH;for(let k=0;k<2;k++){const D=new Float32Array(N).fill(1e9),cost=new Uint8Array(N),B=[];
     for(let c=0;c<N;c++){const x=(c%GW)*CS,y=((c/GW)|0)*CS;cost[c]=Math.sin(x*.033+k*2.3+1)*Math.cos(y*.027+k*1.7+.5)>(k?-.1:.1)?5:1}
     const push=(c,d)=>{const b=d|0;(B[b]||(B[b]=[])).push(c)};for(let c=0;c<N;c++)if(!blocked[c]&&dist[c]===0){D[c]=0;push(c,0)}

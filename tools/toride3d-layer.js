@@ -66,6 +66,8 @@ for(const m of MAPS){if(m.thm==='uzu'||m.big||m.gen)continue;const kd=KINDS[(KOF
     for(const p of ex)if(Math.hypot(p[0]-x,p[1]-y)<44)return false;return true}}
 /* 敵の 道えらび：最短の 道の ほかに、遠回りの 道すじを 2つ 用意する。敵は 3つの うち どれかを たどる */
 let FLD=[];
+/* 地図が かわったら、すぐに 道すじも 作りなおす（古い 道すじで 敵が まよわない ように） */
+{const um0=useMap;useMap=function(m){const ch=CUR!==m;um0(m);if(ch)mkFields()}}
 function mkFields(){FLD=[];const N=GW*GH;for(let k=0;k<2;k++){const D=new Float32Array(N).fill(1e9),cost=new Uint8Array(N),B=[];
     for(let c=0;c<N;c++){const x=(c%GW)*CS,y=((c/GW)|0)*CS;cost[c]=Math.sin(x*.033+k*2.3+1)*Math.cos(y*.027+k*1.7+.5)>(k?-.1:.1)?5:1}
     const push=(c,d)=>{const b=d|0;(B[b]||(B[b]=[])).push(c)};for(let c=0;c<N;c++)if(!blocked[c]&&dist[c]===0){D[c]=0;push(c,0)}
