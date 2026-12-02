@@ -305,7 +305,8 @@ const prjV=new THREE.Vector3();
 function prj(x,y,h){prjV.set(X3(x),Y3(x,y)+(h||0),Z3(y)).project(cam3);return[(prjV.x+1)/2*cv._w,(1-prjV.y)/2*cv._h,prjV.z<1]}
 function rrect(k,x,y,w,h,r){k.beginPath();k.roundRect(x,y,w,h,r)}
 let last3=0;
-function draw(){const now=performance.now(),dt=Math.min(.05,(now-last3)/1000||0);last3=now;const g=G,play=state==='play'&&g;
+let qAcc=0,qN=0,qPR=Math.min(2,window.devicePixelRatio||1);
+function draw(){const now=performance.now(),dt=Math.min(.05,(now-last3)/1000||0);{const raw=(now-last3)/1000||0;if(state==='play'&&raw<.5){qAcc+=raw;qN++;if(qN>=75){const av=qAcc/qN;qAcc=0;qN=0;if(av>.027){if(qPR>1){qPR=Math.max(1,qPR-.25);ren.setPixelRatio(qPR);fit()}else if(sunL.castShadow&&av>.036){sunL.castShadow=false}}}}}last3=now;const g=G,play=state==='play'&&g;
   if(!CUR)useMap(MAPS[0]);if(built!==CUR)build3d(CUR);
   if(twG!==g||!play){for(const t of tw)if(t&&t.obj)scene.remove(t.obj);tw=[];twG=g}
   $('#camui').hidden=!play;{const hu=$('#hireui');hu.hidden=!play;if(play){const hd=g.hired||{a:0,y:0,g:0,m:0};for(const bt of hu.children){const q=HIRE[bt.dataset.h],off=g.coins<q.c||hd[bt.dataset.h]>=q.max;if(bt.disabled!==off)bt.disabled=off}}}
