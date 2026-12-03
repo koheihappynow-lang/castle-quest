@@ -1,2 +1,2 @@
 // 自動で つくる ファイル（tools/release.cjs）
-export const APP_VERSION = 'cq-v93';
+export const APP_VERSION = 'cq-v94';
