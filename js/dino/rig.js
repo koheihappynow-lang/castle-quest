@@ -333,3 +333,19 @@ export const IGUANO_ADULT_RIG = {
   scale: [0.2, 0.55], headScale: [1.3, 1], eyeScale: [1, 1],
   acc: { head: { pos: [-0.2, 0.05, 0], scale: 1.1 }, neck: { pos: [0, 0, 0], scale: 1.1 }, back: { pos: [0, 0.35, 0], scale: 1.1 } },
 };
+// ---------- ヴェロキラプトルの あかちゃん（2026-12-03・rig-auto の まま） ----------
+export const VELO_BABY_RIG = {
+  length: 10, yaw: Math.PI / 2, hip: 6, neckFrom: 8,
+  spine: [[0.1, 3.21], [0.86, 3.32], [1.62, 3.33], [2.38, 3.22], [3.13, 3.01], [3.89, 2.82], [4.65, 2.91], [5.66, 2.83], [6.68, 3.46], [7.69, 4.23], [8.7, 4.73]],
+  legsLR: {
+    L: { hip: [4.65, 2.37, 0.8], knee: [4.37, 1.33, 0.53], ankle: [4.41, 0.59, 0.7], toe: [4.66, 0.15, 0.62] },
+    R: { hip: [4.65, 2.37, -0.8], knee: [4.78, 1.33, -0.58], ankle: [5.74, 0.59, -0.82], toe: [5.64, 0.15, -0.84] },
+  },
+  legTop: 0.1,
+  arms: { shoulder: [5.75, 2.11, 0.8], hand: [6.15, 1.17] },
+  jaw: { pivot: [8.85, 4.56], tip: [9.92, 3.75] }, jawMul: 0.3,
+  snout: [9.95, 3.8],
+  neckX: 0.7, fluffLen: 0.14,
+  scale: [0.2, 0.4], headScale: [1, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [-0.5, 0.05, 0], scale: 2.1 }, neck: { pos: [0, -0.1, 0], scale: 1.8 }, back: { pos: [0, 0.6, 0], scale: 1.6 } },
+};
