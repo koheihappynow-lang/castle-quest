@@ -154,7 +154,10 @@ let M={ryo:0,cleared:0,diff:1,up:{yashiki:1,buki:0,yoroi:0,toride:0,ashigaru:0,t
 try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.up)M=Object.assign(M,o,{up:Object.assign(M.up,o.up)})}catch(e){}
 /* 30国{くに}に ふやした とき：江戸{えど}は さいごに うつったので、前{まえ}に 全部{ぜんぶ} したがえた 人は 14番目{ばんめ}から つづき */
 if(!M.x30){if(M.cleared>=14)M.cleared=13;M.x30=1}
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(M))}catch(e){}}
+/* ためしモード：この PCだけの ためし用ページ（_tameshi.html）が 合図を 出した ときだけ 入る。公開の ページでは 入れない */
+const TEST=(()=>{try{return typeof window!=='undefined'&&window.__TAMESHI?String(window.__TAMESHI):''}catch(e){return''}})();
+if(TEST==='max')M.up={yashiki:10,buki:20,yoroi:20,toride:20,ashigaru:10,teppo:8,yumitai:8,musha:4,ashiLv:20,teppoLv:20,yumiLv:20,mushaLv:20};
+function save(){if(TEST)return;try{localStorage.setItem(SAVE,JSON.stringify(M))}catch(e){}}
 const UP={
   yashiki:{n:'お城{しろ}を 大きくする',d:'ほかの そなえを もっと 強{つよ}く できる。はじめの 小判{こばん}も ふえる。',base:100,g:1.6,max:()=>10},
   buki:{n:'武器{ぶき}を きたえる',d:'矢{や}・櫓{やぐら}・大筒{おおづつ}が 強くなる。',base:40,g:1.4,max:()=>M.up.yashiki*2},
@@ -307,12 +310,14 @@ function pickMap(s){if(typeof window!=='undefined'&&window.__force!=null)return 
       pads:[P(cx-38,cy+64,'yumi'),P(cx+38,cy+64,'jin')],apost:[[cx,cy+100],[cx-100,cy+90],[cx+100,cy+90],[cx-110,cy],[cx+110,cy],[cx,cy-100],[cx-90,cy-90],[cx+90,cy-90]],gpost:[[cx-30,cy+70],[cx+30,cy+70],[cx-68,cy],[cx+68,cy],[cx,cy-68],[cx,cy+84]]})})}
 /* ---- さいごの 3国：大きい 戦場の 城。道のりは ふつうの 3ばい、櫓と 大筒の 台も 3ばい ---- */
 {const big=(id,n,thm,o)=>MAPS.push(Object.assign({id,big:n,thm,img:'map2.jpg',size:[720,1120],gen:21,lv:3,baseHp:750,spd:1.3,cnt:2.4,coinMul:1.6,waveT:14,occ:null},o)),D=(x,y,ox,oy)=>({x,y,ox,oy}),P=(x,y,type)=>({x,y,sx:0,sy:0,type,cost:type==='yumi'?25:30,name:type==='yumi'?'ゆみを つよく':'しろを なおす'});
-  /* 28：表は 5回 おれる 大手道。北から 来た 敵も 南の 門まで 回りこむ */
-  big(30,1,'ojiroA',{hpx:3.2,rect:[310,410,150,250],c:[360,200],hero:[360,300],bar:[360,236],fl:[360,200,60,60],ban:100,
-    dirs:[D(360,1112,0,1),D(8,680,-1,0),D(712,840,1,0),D(712,520,1,0),D(8,1000,-1,0)],
-    walk:mkWalk([310,410,150,250],[286,434,126,274],[[[360,1134],[360,1000],[600,1000],[600,840],[120,840],[120,680],[600,680],[600,520],[360,520],[360,274]],
-      [[-14,680],[120,680]],[[734,840],[600,840]],[[734,520],[600,520]],[[-14,1000],[360,1000]],[[120,680],[120,200],[286,200]],[[600,520],[600,200],[434,200]]],21,null),
-    pads:[P(330,264,'yumi'),P(390,264,'jin')],apost:[[360,300],[360,380],[280,380],[440,380],[360,460],[470,520],[240,380],[360,520]],gpost:[[330,270],[390,270],[292,200],[428,200],[360,132],[360,320]]});
+  /* 28：城は まん中。大手（南）・搦手（北）と、ななめ 4方の 口。どの 道も 途中で 曲がり、城下の 道が それらを つなぐ */
+  big(30,1,'ojiroA',{hpx:2.2,rect:[310,410,510,610],c:[360,560],hero:[360,660],bar:[360,596],fl:[360,560,60,60],ban:460,
+    dirs:[D(360,1112,0,1),D(712,900,1,0),D(712,260,1,0),D(360,8,0,-1),D(8,300,-1,0),D(8,820,-1,0)],
+    walk:mkWalk([310,410,510,610],[286,434,486,634],[
+      [[360,1134],[360,980],[250,900],[250,780],[360,700],[360,634]],[[734,900],[600,860],[520,760],[430,630]],[[734,260],[620,300],[540,420],[430,492]],
+      [[360,-14],[360,140],[460,230],[460,340],[360,420],[360,486]],[[-14,300],[100,330],[180,440],[290,496]],[[-14,820],[110,800],[190,690],[290,626]],
+      [[250,840],[560,812],[580,360],[460,285],[140,385],[150,745],[250,840]]],21,null),
+    pads:[P(330,624,'yumi'),P(390,624,'jin')],apost:[[360,660],[360,740],[470,700],[490,460],[360,430],[230,470],[240,660],[300,860]],gpost:[[330,630],[390,630],[292,560],[428,560],[360,492],[360,680]]});
   /* 29：二重の 輪。外の 輪から 中の 輪へは 東西、中の 輪から 城へは 南北からしか 入れない */
   big(31,2,'ojiroB',{hpx:3.2,rect:[310,410,510,610],c:[360,560],hero:[360,662],bar:[360,596],fl:[360,560,60,60],ban:460,
     dirs:[D(360,1112,0,1),D(360,8,0,-1),D(8,400,-1,0),D(712,800,1,0),D(712,300,1,0),D(8,900,-1,0)],
@@ -466,7 +471,7 @@ function update(dt){const g=G,H=g.hero,en=g.en;g.t+=dt;if(g.shake>0)g.shake-=dt;
   for(let i=0;i<en.length;i++){const e=en[i];if(e.fl>0)e.fl-=dt;let dx=0,dy=0;const hx=H.x-e.x,hy=H.y-e.y,hd=Math.hypot(hx,hy);
     if((e.arc||e.can||e.boss)&&tech(e,dt,hd)){}
     else if(H.dead<=0&&hd<70&&!e.nin&&!e.can&&Math.abs(dist[cellOf(e.x,e.y)]-hc)<14){if(hd<e.r+7){if(H.inv<=0){H.hp-=(e.boss?40:8)*dt;H.hurt=0}}else{dx=hx/hd;dy=hy/hd}}
-    else if(!e.in){const ux=e.ent[0]-e.x,uy=e.ent[1]-e.y,ul=Math.hypot(ux,uy)||1;dx=ux/ul;dy=uy/ul;if(ul<9)e.in=1}
+    else if(!e.in){const ux=e.ent[0]-e.x,uy=e.ent[1]-e.y,ul=Math.hypot(ux,uy)||1;dx=ux/ul;dy=uy/ul;if(ul<9||(e.x>6&&e.y>6&&e.x<W-6&&e.y<HT-6))e.in=1}
     else{const qx=Math.max(CX0,Math.min(CX1,e.x)),qy=Math.max(CY0,Math.min(CY1,e.y)),bx=qx-e.x,by=qy-e.y,bd=Math.hypot(bx,by);
       if(bd<e.r+7){g.base.hp-=(e.boss?10:e.nin?2.2:e.big?2:e.cav?1.6:e.mid?1.6:.85)*dt;g.base.hit=.15}
       else if(bd<22||e.nin){dx=bx/bd;dy=by/bd}else{const c=cellOf(e.x,e.y),fq=e.rt&&FLD[e.rt-1];if(fq&&(fq.x[c]||fq.y[c])){dx=fq.x[c];dy=fq.y[c]}else{dx=fdx[c];dy=fdy[c]}if(!dx&&!dy&&dist[c]>0){const q=e.sn||(e.sn=snap(e.x,e.y)),ux=q[0]-e.x,uy=q[1]-e.y,ul=Math.hypot(ux,uy)||1;dx=ux/ul;dy=uy/ul;if(blk(e.x,e.y)){e.x+=dx*45*dt;e.y+=dy*45*dt}}else e.sn=null;{const o=(e.off||0)*.5,tx=dx-dy*o,ty=dy+dx*o;dx=tx;dy=ty}if(dist[c]>=1e9){const ux=CUR.c[0]-e.x,uy=CUR.c[1]-e.y,ul=Math.hypot(ux,uy)||1;dx=ux/ul;dy=uy/ul}}}
@@ -492,13 +497,13 @@ function update(dt){const g=G,H=g.hero,en=g.en;g.t+=dt;if(g.shake>0)g.shake-=dt;
   /* やとった なかま（武者は近づいて戦い、弓隊・鉄砲隊は撃つ） */
   for(const a of g.al){a.cd-=dt;const L=a.lv||0,pw=(1+.25*L)*g.dm;
     if(a.t==='a'||a.t==='m'){const mu=a.t==='m';let t=null,bd=1e9;
-      for(const e of en){if(e.hp<=0||!e.in)continue;let d;if(mu)d=dist[cellOf(e.x,e.y)]*100+Math.hypot(e.x-a.x,e.y-a.y)*.2;else{const bx=e.x-a.hx,by=e.y-a.hy;if(bx*bx+by*by>16900)continue;const dx=e.x-a.x,dy=e.y-a.y;d=dx*dx+dy*dy}if(d<bd){bd=d;t=e}}
+      for(const e of en){if(e.hp<=0||!e.in)continue;let d;if(mu){const bx=e.x-a.hx,by=e.y-a.hy;if(bx*bx+by*by>28900)continue;const dx=e.x-a.x,dy=e.y-a.y;d=dx*dx+dy*dy}else{const bx=e.x-a.hx,by=e.y-a.hy;if(bx*bx+by*by>16900)continue;const dx=e.x-a.x,dy=e.y-a.y;d=dx*dx+dy*dy}if(d<bd){bd=d;t=e}}
       let tx=t?t.x:a.hx,ty=t?t.y:a.hy;
       if(t&&Math.hypot(tx-a.x,ty-a.y)<(mu?17:12)){if(a.cd<=0){a.cd=mu?.4:.45;let n=0;const r2=mu?480:210,mx=(mu?5:3)+(L>>1);
           for(const e of en){if(e.hp<=0)continue;const ox=e.x-a.x,oy=e.y-a.y,d2=ox*ox+oy*oy;if(d2<r2){hurt(e,(mu?9:4)*pw);if(mu&&!e.boss){const d=Math.sqrt(d2)||1,nx=e.x+ox/d*7,ny=e.y+oy/d*7;if(!blk(nx,ny)){e.x=nx;e.y=ny}}if(++n>=mx)break}}
           g.fx.push({k:'s',x:a.x,y:a.y,t:.12})}}
       else{if(Math.hypot(tx-a.x,ty-a.y)>16){const nv=nav(a.x,a.y,tx,ty);tx=nv[0];ty=nv[1]}const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
-        if(d>2){a.f=dx>0;const sp=((mu?100:72)+6*L)*dt/d,nx=a.x+dx*sp,ny=a.y+dy*sp;if(!blk(nx,a.y))a.x=nx;if(!blk(a.x,ny))a.y=ny;a.ph+=dt*10}}}
+        if(d>2){a.f=dx>0;const sp=(mu?70+2*L:72+6*L)*dt/d,nx=a.x+dx*sp,ny=a.y+dy*sp;if(!blk(nx,a.y))a.x=nx;if(!blk(a.x,ny))a.y=ny;a.ph+=dt*10}}}
     else if(a.cd<=0){const gun=a.t==='g',t=nearest(a.x,a.y,gun?175:140);
       if(t){a.cd=gun?1.5*Math.pow(.93,L):.55*Math.pow(.95,L);const an=Math.atan2(t.y-a.y,t.x-a.x);a.ax=Math.cos(an);a.ay=Math.sin(an);
         if(gun){g.ar.push({x:a.x,y:a.y,vx:a.ax*430,vy:a.ay*430,life:.42,dmg:9*pw,pierce:4,last:null,gun:1});g.fx.push({k:'p',x:a.x+a.ax*8,y:a.y+a.ay*8,t:.12})}
@@ -539,7 +544,7 @@ function update(dt){const g=G,H=g.hero,en=g.en;g.t+=dt;if(g.shake>0)g.shake-=dt;
         if(p.type==='jin'){g.base.max+=180;g.base.hp=g.base.max;g.fx.push({k:'r',x:CUR.fl[0],y:CUR.fl[1],t:.9,d:.9,R:90,col:'120,235,150'});g.fx.push({k:'t',x:CUR.fl[0],y:CUR.fl[1]-40,t:1.5,d:1.5,text:'しろが かいふく！',col:'#c8ffd6'})}}}}
   for(const f of g.fx)f.t-=dt;g.fx=g.fx.filter(f=>f.t>0);
   if(!g.over&&(g.won||g.base.hp<=0))finish(g.won)}
-function finish(win){const g=G;g.over=true;const first=win&&g.s>M.cleared;
+function finish(win){const g=G;g.over=true;const first=win&&g.s>M.cleared&&!TEST;
   g.reward=win?(45+27*g.s+(g.s>14?RW15*(g.s-14):0))*(first?2:1):Math.round((15+9*g.s+(g.s>14?RW15/3*(g.s-14):0))*g.wave/g.waves);g.first=first;M.ryo+=g.reward;if(first)M.cleared=g.s;save();
   state=win?(g.s===ST.length&&first?'ending':'win'):'lose';sfx(win?'build':'lose');inp.x=0;inp.y=0;joy=null;g.goal=null;showCard()}
 
@@ -697,7 +702,7 @@ function drawYashiki(){const el=$('#ya');if(!el)return;const k=el.getContext('2d
 function showCard(){const ov=$('#ov'),card=$('#card');$('#s-wave').hidden=$('#s-coin').hidden=$('#s-sol').hidden=state!=='play';hud();
   if(state==='play'){ov.hidden=true;return}ov.hidden=false;let h='';
   if(state==='home'){const next=Math.min(ST.length,M.cleared+1);
-    h=`<h1>暁の砦</h1><img class="heroimg" src="cards/toride-tsuruga.jpg" alt="桜と花火にかこまれた鶴ヶ城">
+    h=`<h1>暁の砦</h1>${TEST?'<p class="sub" style="text-align:center;color:#b0382a">'+rb('ためしモード：どの 国{くに}でも えらべます'+(TEST==='max'?'（強化{きょうか}は 最大{さいだい}）':'')+'。きろくは のこりません。')+'</p>':''}<img class="heroimg" src="cards/toride-tsuruga.jpg" alt="桜と花火にかこまれた鶴ヶ城">
       ${M.cleared===0?'<p class="motto">ならぬことは ならぬものです</p><p>'+rb('あなたは 会津{あいづ}の 侍{さむらい}。お城{しろ}を 大きくし、なかまを やとい、日本{にっぽん}を ひとつに まとめよう。さいごの 相手{あいて}は 江戸幕府{えどばくふ}だ。')+'</p><p class="sub">'+rb('これは つくり話{ばなし}。でも 出てくる お城{しろ}や 武将{ぶしょう}は ほんとうに いました。')+'</p>':'<p>'+rb('したがえた 国{くに}　'+M.cleared+' / '+ST.length)+'</p>'}
       <button class="btn big" data-act="map">${rb('出陣{しゅつじん}する（つぎは '+ST[next-1].n+'）')}</button>
       `;
@@ -709,7 +714,7 @@ function showCard(){const ov=$('#ov'),card=$('#card');$('#s-wave').hidden=$('#s-
     h+='</div>'}
   else if(state==='map'){h=`<h1>${rb('日本統一{にっぽんとういつ}への 道{みち}')}</h1><div class="road">`;
     ST.forEach((s,i)=>{const n=i+1,done=n<=M.cleared,next=n===M.cleared+1;
-      h+=`<button class="stop ${done?'done':next?'next':''}" data-act="pick" data-s="${n}" ${done||next?'':'disabled'}><span class="no">${n}</span><span class="dot" style="background:${s.col}"></span><span class="grow"><b>${rb(s.n)}</b><span class="who">${rb(s.lord)}</span></span><span>${done?'済':next?'つぎ':''}</span></button>`});
+      h+=`<button class="stop ${done?'done':next?'next':''}" data-act="pick" data-s="${n}" ${done||next||TEST?'':'disabled'}><span class="no">${n}</span><span class="dot" style="background:${s.col}"></span><span class="grow"><b>${rb(s.n)}</b><span class="who">${rb(s.lord)}</span></span><span>${done?'済':next?'つぎ':''}</span></button>`});
     h+=`</div><button class="btn line" data-act="home">${rb('お城{しろ}へ もどる')}</button>`}
   else if(state==='intro'){const s=ST[sel-1];
     h=`<h1>${rb('第'+sel+'の戦{いくさ}　'+s.n)}</h1><p style="text-align:center">${rb('相手{あいて}は '+s.lord+'。'+wavesOf(sel)+'回{かい}の 波{なみ}を しのぎ、大将{たいしょう}を たおせば 勝{か}ち。')}</p>
@@ -892,7 +897,7 @@ function terrRoadH(d){const a=LV[0][0],H1=HC3*HAV,H2=H1*.64,H3=H1*.36,r1=RAV,r2=
 function bigRoadH(d){if(KD.terr)return terrRoadH(d);const a=LV[0][0],e=RAV*2.7+(KD.sea||120),P=[[0,HC3],[a,HC3],[RAV,HC3*HAV],[RAV*1.8,HC3*HAV*.64],[RAV*2.7,HC3*HAV*.36],[e,3],[e+500,.5]];for(let i=1;i<P.length;i++)if(d<P[i][0]){const u=(d-P[i-1][0])/(P[i][0]-P[i-1][0]);return P[i-1][1]+(P[i][1]-P[i-1][1])*u}return .5}
 function Y3(x,y){const d=cdist(x,y),t=d>RD3?0:1-d/RD3,s=t*t*(3-2*t);
   const ex=Math.max(Math.abs(x-OX)-OX-(KD&&KD.sea?170:20),Math.abs(y-OY)-OY-(KD&&KD.sea?170:20)),o=ex<=0?0:ex>220?1:ex/220;
-  let h=KD&&KD.big?bigRoadH(d):HC3*s,mo=0;const r=rdAt(x,y);
+  let h=KD&&KD.big?bigRoadH(d):HC3*s,mo=0;if(KD&&!KD.terr&&HC3>4){const n=Math.max(2,Math.round(HC3/4.5)),D=HC3/n,q=h/D,k=Math.floor(q+1e-6),f=q-k,u=f<.55?0:(f-.55)/.45;h=D*(k+u*u*(3-2*u))}const r=rdAt(x,y);
   if(r>0){let ht=HC3*s*.55;if(KD&&KD.lobes){if(d<LV[0][0])ht=HC3;else{const q=secAt(Math.atan2(y-(CY0+CY1)/2,x-(CX0+CX1)/2));if(d<q.R)ht=Math.max(ht,HC3*q.h);else if(KD.big){if(d<q.R*1.8)ht=Math.max(ht,HC3*q.h*.64);else if(d<q.R*2.7)ht=Math.max(ht,HC3*q.h*.36);else if(KD.sea&&d<q.R*2.7+KD.sea){ht=-4.6;mo=1}else if(KD.sea)ht=Math.min(ht,3.2)}else if(d<q.R+40*(CUR&&CUR.kf||1))ht=Math.max(ht,HC3*q.h*.55)}}else for(const L of LV)if(d<L[0]){ht=HC3*L[1];break}if(KD){if(KD.moat&&d>=KD.moat[0]&&d<KD.moat[1])ht=-2.6;if(KD.river&&Math.abs(y-(CY1+KD.river.dy+26*Math.sin(x*.018)))<KD.river.w)ht=-2.6}const u=r>=3.2?1:r/3.2;h+=(ht-h)*u*u*(3-2*u)}
   h+=(1-s)*THM.roll*(.62*Math.sin(x*.021+1.3)*Math.cos(y*.017+.4)+.38*Math.sin(x*.047+y*.039))+o*o*9*(1+Math.sin(x*.012+2)*Math.cos(y*.01));
   if(KD&&KD.water!=null&&r<=0&&h<KD.water+.7)h=KD.water+.7;if(KD&&KD.sea&&!mo&&h<1)h=1;return h}
@@ -985,6 +990,13 @@ function build3d(m){if(world){scene.remove(world);world.traverse(o=>{if(o.geomet
           const rise=terrRoadH(D-st/2)-terrRoadH(D+st/2),top=terrRoadH(D)+rise*.2,bot=terrRoadH(D+st/2)-.6,wl=TAU*p[2]/NA*S3+.14,dp=st*S3+.05,P=E3.matrixAt(X3(p[0]),0,Z3(p[1]),ry);
           b.box('stone',wl,top-bot,dp,0,(top+bot)/2,0,0,P);b.box('rockDark',wl,.16,.14,0,top-.06,dp/2,0,P);
           for(const sg of[-1,1]){const q=at(an+sg*TAU/NA,D);if(rdAt(q[0],q[1])>.4)b.box('stoneWarm',.7,top-bot+1.1,dp+.1,-sg*wl*.5,(top+bot)/2+.55,0,0,P)}}}}}
+    b.build(world)}
+  /* 石段：道は 平らな 踊り場と 短い 上りに 分かれている。上りの 帯に 入っていて、城へ 向かって まっすぐ のぼる 道だけを、道はば いっぱいの 段に する（山城は 岩、丘の 城は あたたかい 色の 石、水堀・川の 城は 灰色の 石）。横切る 道や マスの まわりは 平らな まま */
+  if(!KD.terr&&HC3>4){const b=new E3.Batch(),kn=m.kind||(KOF[m.thm||m.img]||['hirayama'])[0],key={yama:'rock',hirayama:'stoneWarm',oyama:'stoneWarm',umi:'stone',hira:'stone',kawa:'stone'}[kn]||'stone',cw=CS*S3,nL=Math.max(2,Math.round(HC3/4.5)),DL=HC3/nL;
+    const flt=d=>{let hr;if(KD.big)hr=bigRoadH(d);else{const t=d>RD3?0:1-d/RD3;hr=HC3*t*t*(3-2*t)}const q=hr/DL,f=q-Math.floor(q+1e-6);return f<.55?0:(f-.55)/.45};
+    for(let cy=1;cy<GH-1;cy++)for(let cx=1;cx<GW-1;cx++){const c=cy*GW+cx;if(blocked[c])continue;const x=cx*CS+2.5,y=cy*CS+2.5,u=flt(cdist(x,y));if(u<.03||u>.97)continue;
+      const qx=x<CX0?CX0:x>CX1?CX1:x,qy=y<CY0?CY0:y>CY1?CY1:y,rl=Math.hypot(qx-x,qy-y)||1,rx=(qx-x)/rl,ry=(qy-y)/rl;if(Math.abs(fdx[c]*rx+fdy[c]*ry)<.5)continue;if(PADS.some(p=>Math.hypot(p.x-x,p.y-y)<17))continue;
+      const rise=Math.abs(Y3(x+rx*2.5,y+ry*2.5)-Y3(x-rx*2.5,y-ry*2.5));if(rise<.12)continue;const top=Y3(x,y)+rise*.22,ax=Math.abs(rx)>Math.abs(ry);b.box(key,cw+.03,rise+.8,cw+.03,X3(x),top-(rise+.8)/2,Z3(y),0);b.box('rockDark',ax?.1:cw+.03,.07,ax?cw+.03:.1,X3(x)-(ax?(rx>0?1:-1)*cw*.46:0),top+.02,Z3(y)-(ax?0:(ry>0?1:-1)*cw*.46),0)}
     b.build(world)}
   /* 木・岩・町の 家：道から はなれた 所に。外がわには 多めに */
   {const b=new E3.Batch(),spots=[];let n=0;const free=(x,y)=>!PADS.some(p=>(p.sx&&Math.hypot(p.sx-x,p.sy-y)<34)||Math.hypot(p.x-x,p.y-y)<26);

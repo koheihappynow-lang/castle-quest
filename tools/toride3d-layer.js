@@ -112,7 +112,7 @@ function terrRoadH(d){const a=LV[0][0],H1=HC3*HAV,H2=H1*.64,H3=H1*.36,r1=RAV,r2=
 function bigRoadH(d){if(KD.terr)return terrRoadH(d);const a=LV[0][0],e=RAV*2.7+(KD.sea||120),P=[[0,HC3],[a,HC3],[RAV,HC3*HAV],[RAV*1.8,HC3*HAV*.64],[RAV*2.7,HC3*HAV*.36],[e,3],[e+500,.5]];for(let i=1;i<P.length;i++)if(d<P[i][0]){const u=(d-P[i-1][0])/(P[i][0]-P[i-1][0]);return P[i-1][1]+(P[i][1]-P[i-1][1])*u}return .5}
 function Y3(x,y){const d=cdist(x,y),t=d>RD3?0:1-d/RD3,s=t*t*(3-2*t);
   const ex=Math.max(Math.abs(x-OX)-OX-(KD&&KD.sea?170:20),Math.abs(y-OY)-OY-(KD&&KD.sea?170:20)),o=ex<=0?0:ex>220?1:ex/220;
-  let h=KD&&KD.big?bigRoadH(d):HC3*s,mo=0;const r=rdAt(x,y);
+  let h=KD&&KD.big?bigRoadH(d):HC3*s,mo=0;if(KD&&!KD.terr&&HC3>4){const n=Math.max(2,Math.round(HC3/4.5)),D=HC3/n,q=h/D,k=Math.floor(q+1e-6),f=q-k,u=f<.55?0:(f-.55)/.45;h=D*(k+u*u*(3-2*u))}const r=rdAt(x,y);
   if(r>0){let ht=HC3*s*.55;if(KD&&KD.lobes){if(d<LV[0][0])ht=HC3;else{const q=secAt(Math.atan2(y-(CY0+CY1)/2,x-(CX0+CX1)/2));if(d<q.R)ht=Math.max(ht,HC3*q.h);else if(KD.big){if(d<q.R*1.8)ht=Math.max(ht,HC3*q.h*.64);else if(d<q.R*2.7)ht=Math.max(ht,HC3*q.h*.36);else if(KD.sea&&d<q.R*2.7+KD.sea){ht=-4.6;mo=1}else if(KD.sea)ht=Math.min(ht,3.2)}else if(d<q.R+40*(CUR&&CUR.kf||1))ht=Math.max(ht,HC3*q.h*.55)}}else for(const L of LV)if(d<L[0]){ht=HC3*L[1];break}if(KD){if(KD.moat&&d>=KD.moat[0]&&d<KD.moat[1])ht=-2.6;if(KD.river&&Math.abs(y-(CY1+KD.river.dy+26*Math.sin(x*.018)))<KD.river.w)ht=-2.6}const u=r>=3.2?1:r/3.2;h+=(ht-h)*u*u*(3-2*u)}
   h+=(1-s)*THM.roll*(.62*Math.sin(x*.021+1.3)*Math.cos(y*.017+.4)+.38*Math.sin(x*.047+y*.039))+o*o*9*(1+Math.sin(x*.012+2)*Math.cos(y*.01));
   if(KD&&KD.water!=null&&r<=0&&h<KD.water+.7)h=KD.water+.7;if(KD&&KD.sea&&!mo&&h<1)h=1;return h}
@@ -205,6 +205,13 @@ function build3d(m){if(world){scene.remove(world);world.traverse(o=>{if(o.geomet
           const rise=terrRoadH(D-st/2)-terrRoadH(D+st/2),top=terrRoadH(D)+rise*.2,bot=terrRoadH(D+st/2)-.6,wl=TAU*p[2]/NA*S3+.14,dp=st*S3+.05,P=E3.matrixAt(X3(p[0]),0,Z3(p[1]),ry);
           b.box('stone',wl,top-bot,dp,0,(top+bot)/2,0,0,P);b.box('rockDark',wl,.16,.14,0,top-.06,dp/2,0,P);
           for(const sg of[-1,1]){const q=at(an+sg*TAU/NA,D);if(rdAt(q[0],q[1])>.4)b.box('stoneWarm',.7,top-bot+1.1,dp+.1,-sg*wl*.5,(top+bot)/2+.55,0,0,P)}}}}}
+    b.build(world)}
+  /* 石段：道は 平らな 踊り場と 短い 上りに 分かれている。上りの 帯に 入っていて、城へ 向かって まっすぐ のぼる 道だけを、道はば いっぱいの 段に する（山城は 岩、丘の 城は あたたかい 色の 石、水堀・川の 城は 灰色の 石）。横切る 道や マスの まわりは 平らな まま */
+  if(!KD.terr&&HC3>4){const b=new E3.Batch(),kn=m.kind||(KOF[m.thm||m.img]||['hirayama'])[0],key={yama:'rock',hirayama:'stoneWarm',oyama:'stoneWarm',umi:'stone',hira:'stone',kawa:'stone'}[kn]||'stone',cw=CS*S3,nL=Math.max(2,Math.round(HC3/4.5)),DL=HC3/nL;
+    const flt=d=>{let hr;if(KD.big)hr=bigRoadH(d);else{const t=d>RD3?0:1-d/RD3;hr=HC3*t*t*(3-2*t)}const q=hr/DL,f=q-Math.floor(q+1e-6);return f<.55?0:(f-.55)/.45};
+    for(let cy=1;cy<GH-1;cy++)for(let cx=1;cx<GW-1;cx++){const c=cy*GW+cx;if(blocked[c])continue;const x=cx*CS+2.5,y=cy*CS+2.5,u=flt(cdist(x,y));if(u<.03||u>.97)continue;
+      const qx=x<CX0?CX0:x>CX1?CX1:x,qy=y<CY0?CY0:y>CY1?CY1:y,rl=Math.hypot(qx-x,qy-y)||1,rx=(qx-x)/rl,ry=(qy-y)/rl;if(Math.abs(fdx[c]*rx+fdy[c]*ry)<.5)continue;if(PADS.some(p=>Math.hypot(p.x-x,p.y-y)<17))continue;
+      const rise=Math.abs(Y3(x+rx*2.5,y+ry*2.5)-Y3(x-rx*2.5,y-ry*2.5));if(rise<.12)continue;const top=Y3(x,y)+rise*.22,ax=Math.abs(rx)>Math.abs(ry);b.box(key,cw+.03,rise+.8,cw+.03,X3(x),top-(rise+.8)/2,Z3(y),0);b.box('rockDark',ax?.1:cw+.03,.07,ax?cw+.03:.1,X3(x)-(ax?(rx>0?1:-1)*cw*.46:0),top+.02,Z3(y)-(ax?0:(ry>0?1:-1)*cw*.46),0)}
     b.build(world)}
   /* 木・岩・町の 家：道から はなれた 所に。外がわには 多めに */
   {const b=new E3.Batch(),spots=[];let n=0;const free=(x,y)=>!PADS.some(p=>(p.sx&&Math.hypot(p.sx-x,p.sy-y)<34)||Math.hypot(p.x-x,p.y-y)<26);
