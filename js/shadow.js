@@ -14,6 +14,8 @@ const LV = {
   4: { opts: 4, same: true, rounds: 8, yen: 600, part: true, name: 'ちょうむずかしい' },
 };
 const RETRY_YEN = 100;
+// やさしい モードでは ない こ（はると など）：かんたん すぎるので、1もん 100えん（1かいめで あたり）・1にち 500えん まで（2026-12-05）
+const BIG_KID_YEN = 100, BIG_KID_DAY_CAP = 500;
 // 絵が 40しゅるい いじょう あれば、絵の ある ものだけで あそぶ（絵文字と まぜない）
 const POOL = () => (SHADOW_IMAGES.size >= 40 ? SHADOW_ITEMS.filter(x => SHADOW_IMAGES.has(x.id)) : SHADOW_ITEMS);
 const pic = (x, cls = '') => SHADOW_IMAGES.has(x.id) ? `<img class="sh-img ${cls}" src="cards/shadow/${x.id}.png" alt="">` : `<span class="${cls}">${x.e}</span>`;
@@ -58,6 +60,7 @@ export function installShadow(api) {
         <div class="sh-endtitle">🌟</div>
         <div class="sh-found">${G.found.map((x, k) => `<span style="animation-delay:${k * 0.12}s">${pic(x)}</span>`).join('')}</div>
         ${G.yen ? `<div class="coin-total sh-yen"><span>💴</span><b>${fmt(G.yen)}</b><span>えん ゲット！</span></div>` : ''}
+        ${G.capSaid ? '<p class="sh-cap">かげ あての おかねは きょうは ここまで。あそぶのは いつでも OK！</p>' : ''}
         <div class="row center">
           <button class="btn primary big" data-act="shadowStart">🔁 もういちど</button>
           <button class="btn big" data-act="go" data-to="${homeScreen()}">🏠</button>
@@ -101,7 +104,13 @@ export function installShadow(api) {
     // あたり：かげに 色が ついて うごきだす
     busy = true; r.done = true; G.found.push(r.ans);
     const p = activeProfile();
-    const yen = r.tries === 1 ? LV[G.lv].yen : r.tries === 2 ? RETRY_YEN : 0;
+    let yen;
+    if (easyLevelOf(p)) yen = r.tries === 1 ? LV[G.lv].yen : r.tries === 2 ? RETRY_YEN : 0;
+    else {
+      const t = today(); if (!p.shadowYen || p.shadowYen.d !== t) p.shadowYen = { d: t, n: 0 };
+      yen = r.tries === 1 ? Math.min(BIG_KID_YEN, BIG_KID_DAY_CAP - p.shadowYen.n) : 0;
+      if (yen > 0) p.shadowYen.n += yen; else if (r.tries === 1 && !G.capSaid) G.capSaid = true;
+    }
     if (yen) { const W = wallet(p); W.yen += yen; if (S.game === 'dino') p.dino.totalYen = (p.dino.totalYen || 0) + yen; else p.totalYen = (p.totalYen || 0) + yen; G.yen += yen; const chip = document.querySelector('#yenChip b'); if (chip) chip.textContent = fmt(W.yen); sfx.coin(); }
     p.shadowFound = (p.shadowFound || 0) + 1;
     p.history.push({ d: today(), ts: Date.now(), w: 'shadow:' + r.ans.cat, ty: 'shadow', c: x.id, ok: r.tries === 1, m: 'shadow', r: 0, ch: 0 });

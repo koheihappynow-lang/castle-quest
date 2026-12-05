@@ -863,3 +863,6 @@ body[data-bg="night"]::before { background-image: url(../bg/night.jpg); }
 .ez-row .ez-small { width: .95em; height: .95em; }
 .ez-opt .ez-img { width: 1.55em; height: 1.55em; }
 .ez-shape { width: 1.4em; height: 1.4em; display: block; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .18)); }
+
+/* かげ あて：きょうの おかねは ここまで */
+.sh-cap { display: inline-block; background: rgba(255, 255, 255, .92); border-radius: 14px; padding: 6px 14px; font-weight: 800; color: #4a2b10; margin: 0 auto 14px; }
