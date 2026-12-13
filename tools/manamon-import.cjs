@@ -1,11 +1,11 @@
 // まなモンの 絵の とりこみ：ChatGPT の シート（3列×2段・背景は透明）を 6体に 切り分ける
-// 使い方: node tools/manamon-import.cjs <何枚目 1〜6> <画像ファイル>
+// 使い方: node tools/manamon-import.cjs <何枚目 1〜12> <画像ファイル>
 //   → cards/manamon/01.webp … を つくり、js/manamon.js の ART（絵が ある 番号）を 書きかえる
 const fs = require('fs'), path = require('path');
 const sharp = require(path.join(__dirname, 'hf3d/node_modules/sharp'));
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'cards/manamon'), SIZE = 512, PAD = 10;
 const [no, file] = [Number(process.argv[2]), process.argv[3]];
-if (!(no >= 1 && no <= 6) || !file) { console.log('node tools/manamon-import.cjs <1-6> <image>'); process.exit(1); }
+if (!(no >= 1 && no <= 12) || !file) { console.log('node tools/manamon-import.cjs <1-12> <image>'); process.exit(1); }
 (async () => {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, N = W * H, A = i => data[i * 4 + 3];
