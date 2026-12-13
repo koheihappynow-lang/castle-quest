@@ -707,6 +707,15 @@ $('resMenu').onclick=()=>{R=null;show('courses');renderCourses()};
 (function () {
   const KEY = 'castleQuest.v1', STEP = 5;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  // 5ふん まえの おしらせ（文字と こえ）。この かたまりは とりで（toride-build.cjs）も つかう
+  function notice(t, yomi) {
+    document.getElementById('timeNote')?.remove();
+    const n = document.createElement('div'); n.id = 'timeNote'; n.textContent = t;
+    n.style.cssText = 'position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9999;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;background:#2b2560;color:#fff;border:3px solid #ffd23f;border-radius:999px;padding:10px 22px;font-weight:900;font-size:clamp(16px,2.6vw,22px);text-align:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)';
+    document.body.appendChild(n); setTimeout(() => n.remove(), 5000);
+    if (typeof mute !== 'undefined' && mute) return;   // 音を きって いる ときは 文字だけ
+    try { const u = new SpeechSynthesisUtterance(yomi); u.lang = 'ja-JP'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
   function tick() {
     if (document.visibilityState !== 'visible') return;
     let db; try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return; }
@@ -724,7 +733,10 @@ $('resMenu').onclick=()=>{R=null;show('courses');renderCourses()};
     if (contLim && p.contSec >= contLim) { p.breakUntil = now + brk; p.contSec = 0; leave = true; }
     if (st.limitMin && p.play[d] >= (st.limitMin + (p.extra[d] || 0)) * 60) leave = true;
     try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
-    if (leave) location.href = './';
+    if (leave) { location.href = './'; return; }
+    const at5 = x => x <= 300 && x > 300 - STEP;
+    if (st.limitMin && at5((st.limitMin + (p.extra[d] || 0)) * 60 - p.play[d])) notice('⏰ あと 5ふんだよ', 'あと5分だよ');
+    else if (contLim && at5(contLim - p.contSec)) notice('☕ あと 5ふんで きゅうけいだよ', 'あと5分で休憩だよ');
   }
   setInterval(tick, STEP * 1000);
 })();
