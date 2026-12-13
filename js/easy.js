@@ -73,7 +73,7 @@ const GEN = {
     const names = shuffle(Object.keys(COLORS)), want = names[0];
     const right = pick(COLORS[want]);
     const wrongs = names.slice(1, level <= 1 ? 3 : 4).map(c => pick(COLORS[c].filter(x => !COLORS[want].includes(x))));
-    return Q('color', level, { say: `${want} ものは どれかな？`, explain: `${want} のは これだよ。`, right, wrongs });
+    return Q('color', level, { say: `${want} ものは どれかな？`, explain: `${want} ものは これだよ。`, right, wrongs });
   },
   // かたち
   shape(level) {

@@ -20,6 +20,7 @@ import { buildMathSession, mathRetry, MATH_LEVELS, MATH_TYPE_NAMES, mathLevelFor
 import { buildPuzzleSession, mountRobot } from './puzzle.js';
 import { buildEasySession, praise as easyPraise } from './easy.js';
 import { installWatch } from './watch.js';
+import { BY_NO as MANAMON, creatureSVG } from './manamon.js';
 import { installShadow } from './shadow.js';
 // ひらめき パズル：2026-11-17 から こども みんなに ひらいた
 const puzzleOpen = () => true;
@@ -205,6 +206,12 @@ const SCREENS = {
           <span class="gc-name">あかつきの とりで</span>
           <span class="gc-sub">あいづの さむらいで おしろを まもろう</span>
           <span class="gc-badge">⚔️ くに 14・れきし まめちしき</span>
+        </button>
+        <button class="game-card manamon" data-act="playGame" data-g="manamon">
+          <span class="gc-art manamon-art">${creatureSVG(MANAMON[3], { size: 110, flip: true })}${creatureSVG(MANAMON[1], { size: 130, flip: true })}${creatureSVG(MANAMON[2], { size: 110 })}</span>
+          <span class="gc-name">まなモン バトル</span>
+          <span class="gc-sub">さんすうで たたかって なかまを ふやそう</span>
+          <span class="gc-badge">📕 ${manamonCount(p)} / ${Object.keys(MANAMON).length}ぴき</span>
         </button>
       </div>
     </div>`;
@@ -657,6 +664,8 @@ function startQuiz(mode) {
   go('quiz');
 }
 // さんすうの レベル（おうちのひとが かえられる。きめていなければ ねんれいから）
+// まなモン：あつめた かず（manamon.html の こどもごとの セーブ）
+function manamonCount(p) { try { return Object.keys(JSON.parse(localStorage.getItem('manamon-v1:' + p.id) || '{}').team || {}).length; } catch (e) { return 0; } }
 function mathLevelOf(p) { return p.mathLevel || mathLevelForAge(p.age); }
 // やさしい モード：0＝つかわない・1・2。きめていなければ 4さい いかは 1
 function easyLevelOf(p) { return p ? (p.easy ?? (p.age <= 4 ? 1 : 0)) : 0; }
@@ -1174,6 +1183,7 @@ const ACTIONS = {
     sfx.tap();
     const p = activeProfile();
     if (d.g === 'rally') { window.__leaving = true; location.assign('rally.html'); return; }
+    if (d.g === 'manamon') { window.__leaving = true; location.assign('manamon.html'); return; }
     if (d.g === 'toride') { window.__leaving = true; location.assign('toride3d.html'); return; }
     S.game = d.g;
     if (d.g === 'castle') { go('home'); sayJa(`${p.name}、一緒にがんばろう！`); }

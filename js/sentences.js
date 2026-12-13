@@ -27,7 +27,7 @@ export const TEMPLATES = {
 export const TEMPLATE_JA = {
   'I see the ___.': '〜が みえるよ', 'Look at the ___!': '〜を みて！', 'I want the ___.': '〜が ほしい', 'This is my ___.': 'これは わたしの 〜',
   'I ride the ___.': '〜に のるよ', 'Look at my ___!': 'わたしの 〜を みて！', "Let's go to the ___.": '〜へ いこう', 'It is ___.': 'それは 〜',
-  'I am ___.': 'わたしは 〜', 'I can ___.': 'わたしは 〜できる', 'I like ___.': '〜が すき', 'Draw a ___.': '〜を かいて',
+  'I am ___.': 'わたしは 〜', 'I can ___.': 'わたしは 〜 できるよ', 'I like ___.': '〜が すき', 'Draw a ___.': '〜を かいて',
 };
 
 // しつもんに こたえる問題（answer と distractors は単語のID）
@@ -74,7 +74,7 @@ export const QA = [
   { q: 'Where can you borrow books?', ja: 'ほんを かりられる ところは？', a: 'place:library', d: ['place:zoo', 'place:park', 'place:station'], lv: 3 },
   { q: 'Where do trains stop?', ja: 'でんしゃが とまる ところは？', a: 'place:station', d: ['place:zoo', 'place:library', 'place:beach'], lv: 3 },
   { q: 'Where do airplanes take off?', ja: 'ひこうきが とびたつ ところは？', a: 'place:airport', d: ['place:station', 'place:park', 'place:zoo'], lv: 3 },
-  { q: 'What do you say in the morning?', ja: 'あさに いう ことばは？', a: 'phrase:good morning', d: ['phrase:good night', 'phrase:goodbye', 'phrase:sorry'], lv: 2 },
+  { q: 'What do you say in the morning?', ja: 'あさ いう ことばは？', a: 'phrase:good morning', d: ['phrase:good night', 'phrase:goodbye', 'phrase:sorry'], lv: 2 },
   { q: 'What do you say when you get a present?', ja: 'プレゼントを もらったら なんて いう？', a: 'phrase:thank you', d: ['phrase:sorry', 'phrase:goodbye', 'phrase:good night'], lv: 2 },
   { q: 'What do you say when you meet a friend?', ja: 'ともだちに あったら なんて いう？', a: 'phrase:hello', d: ['phrase:goodbye', 'phrase:good night', 'phrase:sorry'], lv: 2 },
   { q: 'What do you say at bedtime?', ja: 'ねる まえに いう ことばは？', a: 'phrase:good night', d: ['phrase:good morning', 'phrase:hello', 'phrase:thank you'], lv: 2 },

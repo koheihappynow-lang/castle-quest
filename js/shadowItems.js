@@ -31,7 +31,7 @@ export const SHADOW_ITEMS = [
     ['police', '🚓', 'パトカー'], ['truck', '🚚', 'トラック'], ['tractor', '🚜', 'トラクター'], ['racecar', '🏎️', 'レーシングカー'], ['motorbike', '🏍️', 'バイク'],
     ['bicycle', '🚲', 'じてんしゃ'], ['scooter', '🛴', 'キックボード'], ['train', '🚂', 'きしゃ'], ['shinkansen', '🚄', 'しんかんせん'], ['tram', '🚋', 'ろめんでんしゃ'],
   ]),
-  ...T('ride', 'fly', [['helicopter', '🚁', 'ヘリコプター'], ['airplane', '✈️', 'ひこうき'], ['rocket', '🚀', 'ロケット'], ['ufo', '🛸', 'ユーフォー'], ['balloon', '🎈', 'ふうせん']]),
+  ...T('ride', 'fly', [['helicopter', '🚁', 'ヘリコプター'], ['airplane', '✈️', 'ひこうき'], ['rocket', '🚀', 'ロケット'], ['ufo', '🛸', 'ユーフォー'], ['balloon', '🎈', 'ききゅう']]),
   ...T('ride', 'swim', [['sailboat', '⛵', 'ヨット'], ['ship', '🚢', 'ふね'], ['canoe', '🛶', 'カヌー'], ['speedboat', '🚤', 'ボート']]),
   ...T('dino', 'stomp', [['trex', '🦖', 'ティラノサウルス'], ['sauropod', '🦕', 'くびながりゅう']]),
   ...T('food', 'spin', [

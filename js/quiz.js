@@ -227,7 +227,7 @@ export function makeQuestion(word, level, opts = {}) {
     // あなうめ：同じカテゴリの ことばで まよわせる（文に入っても おかしくない ことば）
     return {
       ...base, wid: w.id, answer: w.id, optMode: 'en', options: shuffle([w.id, ...distractors(w, 'en', Math.max(level, 2), true, x => !!TEMPLATES[x.cat])]),
-      prompt: { pic: w.hasPic ? w.id : null, sentence: tpl, text: `（${TEMPLATE_JA[tpl] || ''}）え に あう ことばを いれてね`, hintJa: w.ja },
+      prompt: { pic: w.hasPic ? w.id : null, sentence: tpl, text: `（${TEMPLATE_JA[tpl] || ''}）えに あう ことばを いれてね`, hintJa: w.ja },
       say: [{ t: '絵に合う言葉を入れてね。', l: 'ja' }],
       after: full,
     };

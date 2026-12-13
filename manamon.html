@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>まなモン バトル</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b2f6b">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800;900&display=swap">
+<style>
+:root{--bg:#2b2f6b;--panel:#fff;--ink:#2a2440;--soft:#6c6690;--yel:#ffd23f;--red:#ff5a5f;--green:#35c76b;--blue:#4d8bff;
+  --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","BIZ UDPGothic","Meiryo",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#2b2f6b;color:var(--ink);font-family:var(--font);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#app{height:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+/* 背景：いま いる ちずの 景色を 画面 いっぱいに。ホーム いがいは ぼかして くらくする */
+body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:var(--bgi) center top/cover no-repeat;filter:blur(9px) saturate(1.1) brightness(.62)}
+body[data-screen="home"]::before{inset:0;filter:none}
+/* ボタン：--a うえの色 --b したの色 --c ふちの色 */
+button{font-family:var(--font);font-weight:900;border:0;border-radius:20px;cursor:pointer;color:var(--ink);background:linear-gradient(180deg,#fff,#eef0fb);box-shadow:0 5px 0 #a9aed0,0 9px 14px rgba(10,10,40,.28);font-size:clamp(16px,3.4vw,22px);padding:12px 20px;transition:transform .08s}
+button:active{transform:translateY(4px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.go,button.red,.gb{position:relative;color:#fff;border:3px solid #fff;background:linear-gradient(180deg,var(--a),var(--b));
+  box-shadow:0 6px 0 var(--c),0 12px 18px rgba(10,10,40,.38),inset 0 -7px 10px rgba(0,0,0,.12);
+  text-shadow:-1.5px -1.5px 0 var(--c),1.5px -1.5px 0 var(--c),-1.5px 1.5px 0 var(--c),1.5px 1.5px 0 var(--c),0 3px 0 var(--c)}
+button.go::before,button.red::before,.gb::before{content:"";position:absolute;left:8px;right:8px;top:4px;height:38%;border-radius:14px 14px 40px 40px;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.08));pointer-events:none}
+button.go:active,button.red:active,.gb:active{transform:translateY(5px);box-shadow:0 1px 0 var(--c),0 4px 8px rgba(10,10,40,.4)}
+button.go{--a:#ffc93c;--b:#ff8a1f;--c:#a84400}
+button.red{--a:#ff7a7a;--b:#e8324a;--c:#8c1028}
+button.sm{font-size:15px;padding:8px 14px;border-radius:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:4px;text-decoration:none;background:linear-gradient(180deg,#fff,#e3e7fb);color:#35307a;font-weight:900;border-radius:999px;padding:8px 16px;font-size:17px;box-shadow:0 4px 0 #8d92c4,0 7px 10px rgba(10,10,40,.3);white-space:nowrap}
+.title{color:#fff;font-weight:900;font-size:clamp(22px,5vw,36px);letter-spacing:.02em;margin:0;text-shadow:-2px -2px 0 #35307a,2px -2px 0 #35307a,-2px 2px 0 #35307a,2px 2px 0 #35307a,0 -3px 0 #35307a,3px 0 0 #35307a,-3px 0 0 #35307a,0 5px 0 #35307a,0 8px 10px rgba(0,0,0,.35)}
+body[data-screen="home"] .title{color:#ffe14d}
+.chip{background:rgba(38,32,92,.82);border:2px solid rgba(255,255,255,.85);color:#fff;border-radius:999px;padding:5px 13px;font-weight:900;font-size:15px;white-space:nowrap}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 12px}
+.card{background:#fff;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.2);padding:14px}
+.tbadge{display:inline-block;border-radius:999px;padding:2px 10px;color:#fff;font-size:13px;font-weight:900;white-space:nowrap}
+.lv{font-weight:900;color:var(--soft)}
+.expbar,.hpbar{height:12px;border-radius:999px;background:#e6e3f2;overflow:hidden;position:relative}
+.expbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4dc3ff,#2f7fe8);border-radius:999px;transition:width .6s}
+.hpbar i{position:absolute;inset:0 auto 0 0;border-radius:999px;transition:width .5s,background .5s}
+.mm-svg{display:block;overflow:visible}
+:where(.mm-art){width:var(--w)}
+.mm-art img{display:block;width:100%;height:auto;aspect-ratio:1;-webkit-touch-callout:none}
+.breathe{animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+.sil .mm-svg,.mm-svg.sil{filter:brightness(0) opacity(.55)}
+
+/* ホーム */
+.home{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding-bottom:8px}
+.partner{flex:1;min-height:0;width:min(600px,100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
+.hero{position:relative;cursor:pointer}
+.hero::before{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,20,40,.5),transparent)}
+.hero .mm-svg{position:relative;width:min(74vw,44dvh,460px);height:auto}
+.plate{width:min(440px,100%);background:rgba(38,32,92,.86);border:3px solid #fff;border-radius:22px;padding:8px 18px 12px;color:#fff;box-shadow:0 8px 18px rgba(10,10,40,.35)}
+.plate .pname{justify-content:center}
+.plate .lvrow{display:flex;justify-content:space-between;font-weight:900;font-size:15px;margin:2px 2px 5px}
+.plate .lvrow b{color:#ffe14d;font-size:18px}
+.plate .expbar{height:14px;background:#15113f;border:2px solid rgba(255,255,255,.35)}
+.plate .expbar i{background:linear-gradient(180deg,#a5f0ff,#2fa8f0)}
+.pname{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:900}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;width:min(600px,100%)}
+.gb{border-radius:26px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+.gb b{position:relative;font-size:clamp(18px,4.2vw,25px);line-height:1.25;white-space:nowrap}
+.gb small{position:relative;font-size:clamp(11px,2.4vw,14px);font-weight:800;white-space:nowrap}
+.gb img.ic{position:relative;height:clamp(58px,10dvh,96px);width:auto;margin-top:-26px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.gb .duo{position:relative;display:flex;margin-top:-26px;height:clamp(58px,10dvh,96px);filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.gb .duo .mm-svg{height:100%;width:auto;aspect-ratio:1}
+.gb .duo .mm-svg+.mm-svg{margin-left:-24%}
+.gb.adv{--a:#ffcf3f;--b:#ff7a1a;--c:#a33a00;grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px;min-height:clamp(84px,12dvh,120px);padding:8px 16px;margin-bottom:18px}
+.gb.adv .t{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.gb.adv b{font-size:clamp(24px,6vw,38px)}
+.gb.adv small{font-size:clamp(12px,2.8vw,16px)}
+.gb.adv .mm-svg{position:relative;flex:0 0 auto;width:clamp(84px,14dvh,136px);margin:-30px 0 -4px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.4))}
+.gb.adv .mm-svg.sil{filter:brightness(0) opacity(.72)}
+.gb.tr{--a:#5cc8ff;--b:#2478ea;--c:#123f94}
+.gb.fr{--a:#8fe05a;--b:#2fa544;--c:#12602a}
+.gb.zu{--a:#c58bff;--b:#7a45e0;--c:#42208f}
+
+/* さいしょの なかま */
+.starters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.starters button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:4px solid transparent}
+.starters button.on{border-color:var(--yel);background:#fffbe6}
+.starters .mm-svg{width:100%;height:auto;max-width:180px}
+.about{font-size:15px;color:var(--soft);font-weight:700;line-height:1.5;text-align:center;margin:4px 0 0}
+
+/* ちず */
+.areas{display:flex;flex-direction:column;gap:12px}
+.area{border-radius:22px;padding:12px 14px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25);position:relative;overflow:hidden}
+.area h3{margin:0;font-size:clamp(19px,4.2vw,25px);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.area .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.area .mini{width:54px;height:54px;background:rgba(255,255,255,.75);border-radius:14px;display:flex;align-items:center;justify-content:center}
+.area .mini .mm-svg{width:50px;height:50px}
+.area .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.area .btns button{font-size:17px;padding:10px 16px}
+.area.lock{filter:grayscale(.9) brightness(.7)}
+.area .lv{color:#fff;opacity:.95;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.area .boss{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:14px;padding:4px 10px 4px 4px;font-weight:900}
+.area .boss.won::after{content:"✓ たおした";background:var(--green);border-radius:999px;padding:1px 8px;font-size:12px}
+
+/* バトル */
+.battle{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.field{position:relative;flex:0 0 auto;height:clamp(210px,40dvh,400px);border-radius:22px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.25);
+  background:var(--g1) var(--bgi) center top/cover no-repeat}
+.mon{position:absolute;display:flex;align-items:flex-end;justify-content:center}
+.mon .mm-svg{width:100%;height:auto;position:relative}
+.mon:has(.mm-art)::before{content:"";position:absolute;left:10%;right:10%;bottom:-2%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,20,40,.42),transparent)}
+.mon.f{right:7%;top:2%;width:min(34%,40dvh)}
+.mon.m{left:5%;bottom:3%;width:min(40%,46dvh)}
+.mon.f.boss{width:min(40%,46dvh);top:-2%}
+.hpc{position:absolute;background:rgba(255,255,255,.94);border-radius:16px;padding:6px 10px;min-width:150px;width:40%;max-width:260px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.hpc .nm{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:900;font-size:clamp(14px,3vw,18px);white-space:nowrap}
+.hpc .nm span{overflow:hidden;text-overflow:ellipsis}
+.hpc .hpbar{margin-top:4px}
+.hpc .hpn{text-align:right;font-size:12px;font-weight:900;color:var(--soft);font-variant-numeric:tabular-nums}
+.hpc.f{left:3%;top:5%}
+.hpc.m{right:3%;bottom:6%}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(30,26,60,.85);color:#fff;font-weight:900;font-size:clamp(17px,3.8vw,24px);padding:10px 18px;border-radius:16px;text-align:center;pointer-events:none;max-width:90%;white-space:pre-line;transition:opacity .25s}
+.msg:empty{display:none}
+.fx{position:absolute;pointer-events:none;font-size:clamp(30px,7vw,54px);z-index:5;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.dmg{position:absolute;pointer-events:none;font-weight:900;font-size:clamp(26px,6vw,40px);color:#fff;-webkit-text-stroke:2px #c0262c;paint-order:stroke;z-index:6}
+.dmg.crit{color:#ffe14d;-webkit-text-stroke:2px #b34700}
+
+.qbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#fff,#eef2ff);border-radius:22px;padding:10px 12px 12px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qtype{font-weight:900;color:var(--soft);font-size:15px}
+.qhead button{font-size:15px;padding:6px 12px;box-shadow:0 3px 0 rgba(0,0,0,.15);background:#eef0ff}
+.qtext{font-weight:900;font-size:clamp(17px,3.6vw,23px);text-align:center;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.qpic{flex:1;min-height:0;display:flex;flex-direction:column;gap:2cqh;align-items:center;justify-content:center;overflow:hidden;container-type:size;border-radius:20px;border:3px solid #d5e6f5;
+  background:radial-gradient(60% 34% at 50% 100%,rgba(255,255,255,.5),transparent),linear-gradient(180deg,#c9ecff 0,#eefaff 56%,#cfeeb0 56%,#a9dc84 100%)}
+.qpic>*{max-height:100%}
+.qpic svg{height:88cqh;max-width:92cqw;width:auto}
+.timer{height:14px;border-radius:999px;background:#eceaf6;overflow:hidden;position:relative}
+.timer i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#35c76b,#9be15d);border-radius:999px}
+.timer i.mid{background:linear-gradient(90deg,#ffb020,#ffd23f)}
+.timer i.low{background:linear-gradient(90deg,#ff5a5f,#ff8a65)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{position:relative;min-height:clamp(58px,9dvh,90px);font-size:clamp(24px,6vw,40px);color:#fff;border:3px solid #fff;padding:6px;background:linear-gradient(180deg,var(--a),var(--b));box-shadow:0 5px 0 var(--c),0 9px 14px rgba(10,10,40,.25),inset 0 -6px 9px rgba(0,0,0,.1);
+  text-shadow:-1.5px -1.5px 0 var(--c),1.5px -1.5px 0 var(--c),-1.5px 1.5px 0 var(--c),1.5px 1.5px 0 var(--c),0 3px 0 var(--c)}
+.opts button::before{content:"";position:absolute;left:8px;right:8px;top:4px;height:36%;border-radius:13px 13px 40px 40px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.05));pointer-events:none}
+.opts button:nth-child(1){--a:#5cc8ff;--b:#2478ea;--c:#123f94}.opts button:nth-child(2){--a:#ffcf3f;--b:#ff8a1f;--c:#a33a00}
+.opts button:nth-child(3){--a:#c58bff;--b:#7a45e0;--c:#42208f}.opts button:nth-child(4){--a:#ff9ccb;--b:#e84a92;--c:#8c1a50}
+.opts button.ok{--a:#7fe58f;--b:#22a84c;--c:#0d5a25;opacity:1}
+.opts button.ok::after{content:"◯";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:1.1em}
+.opts button.ng{--a:#b9b9c8;--b:#83839a;--c:#4a4a60;opacity:1}
+.opts button.ng::after{content:"×";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:1.1em}
+.explain{text-align:center;font-weight:900;color:#2f6fd8;font-size:clamp(16px,3.4vw,21px);min-height:1.3em}
+.speedtag{font-weight:900;font-size:14px;color:#fff;background:var(--blue);border-radius:999px;padding:2px 10px}
+
+/* さんすうの え（js/math.js の もんだい）。大きさは 絵の わく（.qpic）に あわせる */
+.m-i{display:block;width:1em;height:1em;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.28));-webkit-touch-callout:none}
+.m-items{display:grid;grid-template-columns:repeat(var(--c,5),auto);justify-content:center;gap:2cqh 2cqw;line-height:1;font-size:min(64cqh,16cqw)}
+.m-items.r2{font-size:min(41cqh,16cqw)}.m-items.r3{font-size:min(27cqh,16cqw)}
+.m-items .gone{opacity:.28;filter:grayscale(1)}
+.m-box{background:rgba(255,255,255,.72);border:3px solid #fff;border-radius:20px;padding:2.5cqh 1.6cqw;box-shadow:0 4px 10px rgba(30,60,90,.15)}
+.m-eq .m-items{gap:1cqh 1cqw;font-size:min(54cqh,11cqw)}.m-eq.p2 .m-items{font-size:min(36cqh,11cqw)}.m-eq.p3 .m-items{font-size:min(25cqh,11cqw)}
+.m-tags{display:flex;gap:4cqw;justify-content:center}
+.m-tag{display:flex;flex-direction:column;align-items:center;font-size:min(56cqh,30cqw);line-height:1;background:rgba(255,255,255,.72);border:3px solid #fff;border-radius:24px;padding:2cqh 4cqw;box-shadow:0 4px 10px rgba(30,60,90,.15)}
+.m-tag b{font-size:min(20cqh,8cqw);color:#2b2b4a}
+.m-tens{display:flex;gap:2cqw;justify-content:center}
+.m-ten{background:rgba(255,255,255,.72);border:3px solid #fff;border-radius:16px;padding:2cqh 1cqw;display:flex;flex-direction:column;gap:1cqh}
+.m-row{display:flex;gap:.6cqw;font-size:min(38cqh,7.8cqw);line-height:1}
+.m-cmp{display:flex;flex-direction:column;gap:3cqh}
+.m-cmp-row{display:flex;align-items:center;gap:1cqw;background:rgba(255,255,255,.78);border-radius:16px;padding:2cqh 2cqw;min-width:70cqw}
+.m-cmp-row b{font-size:max(16px,3.4cqw);color:#35307a;min-width:2.4em}
+.m-cmp-row .m-items{justify-content:flex-start;gap:.6cqw;font-size:min(34cqh,8cqw)}
+.m-eq{display:flex;align-items:center;gap:2cqw;justify-content:center}
+.m-op{font-size:min(30cqh,9cqw);line-height:1;font-weight:900;color:#e8324a}
+.m-big{font:900 min(40cqh,10cqw)/1.2 var(--font);color:#2b2b4a;background:rgba(255,255,255,.88);border:3px solid #fff;border-radius:24px;padding:.1em .6em;white-space:nowrap;box-shadow:0 4px 12px rgba(30,60,90,.18)}
+.m-big.md{font-size:min(36cqh,8cqw)}
+.m-big.sm{font-size:min(18cqh,7cqw)}
+.m-coins{display:flex;gap:2cqw;justify-content:center;align-items:center}
+.m-coins svg{height:min(70cqh,21cqw)}
+.m-groups{display:flex;flex-wrap:wrap;gap:1.5cqh 1.5cqw;justify-content:center}
+.m-grp{display:grid;grid-template-columns:repeat(var(--c,3),auto);align-content:center;justify-content:center;gap:2px;background:rgba(255,255,255,.85);border:3px solid #f0b93a;border-radius:18px;padding:1.2cqh 1cqw;line-height:1;font-size:min(9.5cqh,4.6cqw)}
+.m-groups.g1 .m-grp{font-size:min(22cqh,8.4cqw)}.m-groups.g2 .m-grp{font-size:min(22cqh,4.8cqw)}
+.m-groups:has(+.m-big) .m-grp{font-size:min(7cqh,4.6cqw)}.m-groups.g1:has(+.m-big) .m-grp,.m-groups.g2:has(+.m-big) .m-grp{font-size:min(16cqh,4.8cqw)}
+@supports not (width:1cqw){.m-items,.m-row{font-size:6vmin}.m-items.sm,.m-grp{font-size:4vmin}.m-tag{font-size:14vmin}.m-tag b,.m-big{font-size:6vmin}.m-op{font-size:5vmin}.m-coins svg{height:12vmin}.qpic svg{height:20vmin}}
+
+/* なかま・ずかん */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mcard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px;border:4px solid transparent;font-size:16px;border-radius:20px}
+.mcard.on{border-color:var(--yel);background:#fffbe6}
+.mcard .mm-svg{width:100%;max-width:130px;height:auto}
+.mcard .no{font-size:12px;color:var(--soft)}
+.mcard .tag{font-size:12px;background:var(--yel);border-radius:999px;padding:1px 8px}
+.zk .mcard{box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.zk .mcard.unk{background:#e9e7f5}
+
+/* まく（けっか・ゲット） */
+.ov{position:fixed;inset:0;background:rgba(20,18,50,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov .card{width:min(480px,100%);max-height:100%;overflow-y:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ov h2{margin:0;font-size:clamp(24px,6vw,34px)}
+.ov .mm-svg{width:min(48vw,200px);height:auto}
+.ov .lines{font-weight:900;font-size:18px;line-height:1.6;white-space:pre-line}
+.ov .btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* とっくん */
+.train-top{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:8px 14px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.train-top .mm-svg{width:clamp(80px,14dvh,130px);height:auto}
+.train-top .info{flex:1;display:flex;flex-direction:column;gap:4px}
+.gain{font-weight:900;color:#2f7fe8;font-size:22px;min-height:1.2em}
+
+@media (max-width:480px){.bar{flex-wrap:nowrap;gap:6px}.title{font-size:20px;white-space:nowrap}.back{font-size:14px;padding:7px 11px}.chip{font-size:12px;padding:4px 9px}.gb small{font-size:10px;letter-spacing:-.04em}.gb.adv small{font-size:12px;letter-spacing:0}.menu{gap:14px 8px}}
+@media (min-aspect-ratio:5/4){
+  .home{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:end}
+  .partner{height:100%;width:100%}.hero .mm-svg{width:min(44vw,62dvh,480px)}
+  .menu{width:100%}.gb b{font-size:clamp(16px,2.2vw,25px)}.gb small{font-size:clamp(10px,1.2vw,14px)}
+  .gb.adv b{font-size:clamp(20px,3.2vw,38px)}.gb.adv small{font-size:clamp(11px,1.4vw,16px)}
+}
+@media (min-width:760px) and (min-aspect-ratio:5/4){
+  .battle{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+  .field{height:100%}
+  .mon.f{width:42%;top:auto;bottom:40%}.mon.m{width:44%}.mon.f.boss{width:48%;top:auto;bottom:38%}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov" class="ov" hidden></div>
+
+<script type="module">
+import { CREATURES, BY_NO, STARTERS, AREAS, TYPES, typeMult, statAt, expNeed, creatureSVG } from './js/manamon.js';
+import { makeMathQuestion, mathLevelForAge, MATH_TYPE_NAMES } from './js/math.js';
+import { sfx } from './js/sfx.js';
+import * as speech from './js/speech.js';
+
+const $ = id => document.getElementById(id);
+const app = $('app'), ov = $('ov');
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+// ---------- EndoGame の データ（だれが あそんでいるか・さんすうの レベル） ----------
+const CQ = 'castleQuest.v1';
+const cqDB = () => { try { return JSON.parse(localStorage.getItem(CQ) || 'null'); } catch (e) { return null; } };
+const DB0 = cqDB();
+const PROF = DB0?.profiles?.find(p => p.id === DB0.activeId) || null;
+const ML = PROF ? (PROF.mathLevel || mathLevelForAge(PROF.age || 6)) : 2;
+if (DB0?.settings?.voice) speech.setPrefs(DB0.settings.voice);
+// こたえた きろく（おうちのひとの みまもりに 「さんすう」として でる）
+function logAnswer(q, c, ok) {
+  const d = cqDB(); if (!d) return;
+  const p = d.profiles?.find(x => x.id === d.activeId); if (!p) return;
+  p.history = p.history || [];
+  p.history.push({ d: today(), ts: Date.now(), w: 'math:' + q.mtype, ty: 'math', c, ok, m: 'math', r: 0, ch: 0, ml: q.mlevel });
+  if (p.history.length > 4000) p.history.splice(0, p.history.length - 4000);
+  try { localStorage.setItem(CQ, JSON.stringify(d)); } catch (e) {}
+}
+
+// ---------- セーブ（こどもごと） ----------
+const SKEY = 'manamon-v1' + (PROF ? ':' + PROF.id : '');
+const blank = () => ({ v: 1, team: {}, partner: null, area: 0, seen: {}, bossWon: {}, tf: 1, st: { battles: 0, wins: 0, ans: 0, ok: 0 } });
+let SV = (() => { try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (s && s.v) return { ...blank(), ...s }; } catch (e) {} return blank(); })();
+const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(SV)); } catch (e) {} };
+const owned = id => !!SV.team[id];
+const P = () => SV.partner ? { sp: BY_NO[SV.partner], ...SV.team[SV.partner] } : null;
+
+function addExp(id, n) {
+  const m = SV.team[id]; const ups = [];
+  m.exp += n;
+  while (m.lv < 50 && m.exp >= expNeed(m.lv)) { m.exp -= expNeed(m.lv); m.lv++; ups.push(m.lv); }
+  if (m.lv >= 50) m.exp = 0;
+  save();
+  return ups;
+}
+
+// ---------- 読み上げ・音 ----------
+let unlocked = false;
+document.addEventListener('pointerdown', () => { if (!unlocked) { unlocked = true; speech.unlock(); sfx.unlock(); } }, { capture: true });
+const sayJa = t => { try { speech.ja(t); } catch (e) {} };
+
+// ---------- 小さな 部品 ----------
+const tbadge = t => `<span class="tbadge" style="background:${TYPES[t].col}">${TYPES[t].icon} ${TYPES[t].ja}</span>`;
+const expBar = m => `<div class="expbar" title="けいけんち"><i style="width:${m.lv >= 50 ? 100 : Math.round(m.exp / expNeed(m.lv) * 100)}%"></i></div>`;
+const hpCol = r => r > 0.5 ? '#35c76b' : r > 0.2 ? '#ffb020' : '#ff5a5f';
+const bgUrl = i => `url(cards/manamon/bg${i + 1}.webp)`;  // ちずごとの 背景
+const backLink = `<a class="back" href="./#games" aria-label="EndoGame に もどる">⬅ もどる</a>`;
+const backBtn = to => `<button class="back" data-act="go" data-to="${to}">⬅ もどる</button>`;
+
+// ---------- がめん ----------
+let screen = 'home', pickStarter = null;
+function go(s) { screen = s; stopTimer(); render(); }
+function render() {
+  if (!SV.partner && screen !== 'starter') screen = 'starter';
+  document.body.dataset.screen = screen;
+  document.body.style.setProperty('--bgi', bgUrl(SV.area));
+  app.innerHTML = VIEWS[screen]();
+}
+
+const VIEWS = {
+  starter: () => {
+    const sel = pickStarter;
+    return `<div class="bar">${backLink}<h1 class="title">まなモン バトル</h1><span></span></div>
+    <div class="scroll"><div class="card" style="text-align:center">
+      <p class="qtext" style="margin:4px 0 12px">さいしょの なかまを えらぼう！</p>
+      <div class="starters">${STARTERS.map(id => { const c = BY_NO[id]; return `<button class="${sel === id ? 'on' : ''}" data-act="starter" data-id="${id}">${creatureSVG(c, { size: 160, cls: sel === id ? 'breathe' : '' })}<b>${c.name}</b>${tbadge(c.type)}</button>`; }).join('')}</div>
+      ${sel ? `<p class="about">${BY_NO[sel].about}</p><p style="margin:12px 0 0"><button class="go" data-act="starterOk">${BY_NO[sel].name}に きめた！</button></p>` : '<p class="about">さわって えらんでね</p>'}
+    </div>
+    <div class="card" style="margin-top:12px"><p class="about" style="text-align:left">⚔️ もんだいに はやく せいかいすると こうげき！<br>⏰ おそかったり まちがえると こうげきされるよ。<br>📚 とっくんで レベルを あげて、つよい まなモンを ゲットしよう！</p></div></div>`;
+  },
+
+  home: () => {
+    const p = P(), ids = Object.keys(SV.team).map(Number), n = ids.length, a = AREAS[SV.area], boss = BY_NO[a.boss];
+    const mates = [...ids.filter(i => i !== p.sp.id).slice(-1), p.sp.id];   // なかまボタンの 絵
+    return `<div class="bar">${backLink}<h1 class="title">まなモン バトル</h1><span class="chip">${n} / ${CREATURES.length}ひき</span></div>
+    <div class="home">
+      <div class="partner">
+        <div class="hero" data-act="poke">${creatureSVG(p.sp, { size: 300, flip: true, cls: 'breathe' })}</div>
+        <div class="plate">
+          <div class="pname">${p.sp.name} ${tbadge(p.sp.type)}</div>
+          <div class="lvrow"><span>レベル <b>${p.lv}</b></span><span>${p.lv < 50 ? `つぎまで ${expNeed(p.lv) - p.exp}` : 'さいだい！'}</span></div>
+          ${expBar(p)}
+        </div>
+      </div>
+      <div class="menu">
+        <button class="gb adv" data-act="go" data-to="map"><span class="t"><b>ぼうけんに いく</b><small>${a.name}の ぬしを たおそう！</small></span>${creatureSVG(boss, { size: 110, cls: SV.seen[boss.id] || owned(boss.id) ? '' : 'sil' })}</button>
+        <button class="gb tr" data-act="train"><img class="ic" src="icons/ui/icon-math.png" alt=""><b>とっくん</b><small>10もんで つよくなる</small></button>
+        <button class="gb fr" data-act="go" data-to="team"><span class="duo">${mates.map(i => creatureSVG(BY_NO[i], { size: 80 })).join('')}</span><b>なかま</b><small>${n}ひき いるよ</small></button>
+        <button class="gb zu" data-act="go" data-to="zukan"><img class="ic" src="icons/ui/icon-dinobook.png" alt=""><b>ずかん</b><small>${n} / ${CREATURES.length} あつめた</small></button>
+      </div>
+    </div>`;
+  },
+
+  map: () => {
+    const p = P();
+    return `<div class="bar">${backBtn('home')}<h1 class="title">ぼうけんの ちず</h1><span class="chip">${p.sp.name} Lv${p.lv}</span></div>
+    <div class="scroll"><div class="areas">${AREAS.map((a, i) => {
+      const lock = i > SV.area, b = BY_NO[a.boss];
+      return `<div class="area ${lock ? 'lock' : ''}" style="background:linear-gradient(90deg,rgba(20,16,50,.62),rgba(20,16,50,.38) 55%,rgba(20,16,50,.08)),${bgUrl(i)} center 12%/cover no-repeat,${a.ground[1]}">
+        <h3>${a.icon} ${i + 1}. ${a.name}</h3>
+        <div class="lv">やせいの まなモン：レベル ${a.lv[0]}〜${a.lv[1]}</div>
+        <div class="row">${a.pool.map(id => `<span class="mini ${SV.seen[id] || owned(id) ? '' : 'sil'}" title="${SV.seen[id] ? BY_NO[id].name : '？'}">${creatureSVG(BY_NO[id], { size: 50 })}</span>`).join('')}
+          <span class="boss ${SV.bossWon[i] ? 'won' : ''}"><span class="mini ${SV.seen[a.boss] || owned(a.boss) ? '' : 'sil'}">${creatureSVG(b, { size: 50 })}</span>ぬし：${SV.seen[a.boss] || owned(a.boss) ? b.name : '？？？'} Lv${a.bossLv}</span></div>
+        ${lock ? `<div class="lv" style="margin-top:8px">🔒 まえの ちずの ぬしを たおすと いけるよ</div>` : `<div class="btns"><button data-act="wild" data-a="${i}">🌿 やせいと たたかう</button><button class="red" data-act="boss" data-a="${i}">👑 ぬしに ちょうせん</button></div>`}
+      </div>`;
+    }).join('')}</div></div>`;
+  },
+
+  team: () => {
+    const ids = Object.keys(SV.team).map(Number).sort((a, b) => a - b);
+    return `<div class="bar">${backBtn('home')}<h1 class="title">なかま</h1><span class="chip">${ids.length}ひき</span></div>
+    <p class="about" style="color:#fff;margin:0">さわると いっしょに たたかう なかまを かえられるよ</p>
+    <div class="scroll"><div class="grid">${ids.map(id => { const c = BY_NO[id], m = SV.team[id]; return `<button class="mcard ${SV.partner === id ? 'on' : ''}" data-act="setPartner" data-id="${id}">${creatureSVG(c, { size: 130 })}<b>${c.name}</b>${tbadge(c.type)}<span class="lv">レベル ${m.lv}</span>${SV.partner === id ? '<span class="tag">いっしょ</span>' : ''}</button>`; }).join('')}</div></div>`;
+  },
+
+  zukan: () => `<div class="bar">${backBtn('home')}<h1 class="title">まなモン ずかん</h1><span class="chip">${Object.keys(SV.team).length}/${CREATURES.length}</span></div>
+    <div class="scroll zk"><div class="grid">${CREATURES.map(c => {
+      const o = owned(c.id), s = SV.seen[c.id];
+      return `<button class="mcard ${o ? '' : 'unk'} ${o ? '' : 'sil'}" data-act="zinfo" data-id="${c.id}"><span class="no">No.${String(c.id).padStart(2, '0')}</span>${creatureSVG(c, { size: 120 })}<b>${o || s ? c.name : '？？？'}</b>${o ? tbadge(c.type) : `<span class="no">${s ? 'みつけた' : 'まだ みていない'}</span>`}</button>`;
+    }).join('')}</div></div>`,
+
+  battle: () => {
+    const a = AREAS[B.area], f = B.foe, m = B.me;
+    return `<div class="battle">
+      <div class="field" style="--g1:${a.ground[0]};--bgi:${bgUrl(B.area)}">
+        <div class="mon f ${f.boss ? 'boss' : ''}" id="foeMon">${creatureSVG(f.sp, { size: 200, cls: 'breathe' })}</div>
+        <div class="mon m" id="meMon">${creatureSVG(m.sp, { size: 200, flip: true, cls: 'breathe' })}</div>
+        <div class="hpc f"><div class="nm"><span>${f.boss ? '👑' : ''}${f.sp.name}</span><small class="lv">Lv${f.lv}</small></div>${tbadge(f.sp.type)}<div class="hpbar"><i id="foeHp"></i></div></div>
+        <div class="hpc m"><div class="nm"><span>${m.sp.name}</span><small class="lv">Lv${m.lv}</small></div><div class="hpbar"><i id="meHp"></i></div><div class="hpn" id="meHpN"></div></div>
+        <div class="msg" id="msg"></div>
+      </div>
+      <div class="qbox" id="qbox"></div>
+    </div>`;
+  },
+
+  train: () => {
+    const p = P();
+    return `<div class="bar">${backBtn('home')}<h1 class="title">📚 とっくん</h1><span class="chip" id="tcount"></span></div>
+    <div class="train-top"><span id="trainMon">${creatureSVG(p.sp, { size: 120, flip: true, cls: 'breathe' })}</span>
+      <div class="info"><div class="pname" style="font-size:20px">${p.sp.name} <span class="lv" id="tlv">レベル ${p.lv}</span></div><div id="texp">${expBar(p)}</div><div class="gain" id="tgain"></div></div></div>
+    <div class="qbox" id="qbox"></div>`;
+  },
+};
+
+// ---------- もんだい ----------
+const SLOW = new Set(['count', 'compare', 'clock', 'later', 'story', 'money', 'frac', 'fracAdd', 'div', 'mul2', 'addPic', 'subPic', 'unit', 'shape']);
+const BASE_T = { 1: 14, 2: 13, 3: 10, 4: 10, 5: 13 };
+function timeFor(q) { return ((BASE_T[ML] || 12) * (q.mtype === 'story' ? 2 : SLOW.has(q.mtype) ? 1.4 : 1) * SV.tf + 2) * 1000; }
+let lastKey = '';
+function newQ() {
+  let q;
+  for (let i = 0; i < 12; i++) { q = makeMathQuestion(ML); const k = q.mtype + '|' + q.prompt.html; if (k !== lastKey) { lastKey = k; break; } }
+  return q;
+}
+function qHTML(q, label) {
+  const opts = q.options.map(o => `<button data-act="ans" data-o="${o.replace(/"/g, '&quot;')}">${o.startsWith('txt:') ? o.slice(4) : o}</button>`).join('');
+  return `<div class="qhead"><span class="qtype">${label || '🔢 ' + (MATH_TYPE_NAMES[q.mtype] || 'もんだい')}</span><span>${screen === 'battle' && !CATCH ? '<button data-act="run">🏃 にげる</button> ' : ''}<button data-act="sayq">🔊 よむ</button></span></div>
+    <div class="qtext">${q.prompt.text || ''}</div>
+    <div class="qpic">${q.prompt.html}</div>
+    <div class="timer"><i id="tbar"></i></div>
+    <div class="explain" id="explain"></div>
+    <div class="opts">${opts}</div>`;
+}
+let TM = null; // { t0, limit, onEnd }
+function startTimer(limit, onEnd) {
+  stopTimer();
+  TM = { t0: performance.now(), limit, onEnd };
+  const tick = () => {
+    if (!TM) return;
+    const el = performance.now() - TM.t0, r = Math.max(0, 1 - el / TM.limit), bar = $('tbar');
+    if (bar) { bar.style.width = (r * 100) + '%'; bar.className = r < 0.25 ? 'low' : r < 0.55 ? 'mid' : ''; }
+    if (r <= 0) { const f = TM.onEnd; TM = null; f && f(); return; }
+    TM.raf = requestAnimationFrame(tick);
+  };
+  TM.raf = requestAnimationFrame(tick);
+}
+function stopTimer() { if (TM) { cancelAnimationFrame(TM.raf); const el = performance.now() - TM.t0; TM = null; return el; } return 0; }
+// 画面を とじて いる あいだは 時間を とめる
+let hidAt = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = performance.now(); else if (hidAt) { if (TM) TM.t0 += performance.now() - hidAt; hidAt = 0; } });
+function markAnswer(q, chosen) {
+  document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.dataset.o === q.answer) b.classList.add('ok'); else if (b.dataset.o === chosen) b.classList.add('ng'); });
+}
+
+// ---------- バトル ----------
+let B = null;
+function makeFoe(areaIdx, boss) {
+  const a = AREAS[areaIdx];
+  const id = boss ? a.boss : pick(a.pool);
+  const lv = boss ? a.bossLv : R(a.lv[0], a.lv[1]);
+  const sp = BY_NO[id];
+  const max = Math.round(statAt(sp.hp, lv) * (boss ? 1.5 : 1));
+  return { sp, lv, max, hp: max, atk: Math.round(statAt(sp.atk, lv) * (boss ? 1.1 : 1)), boss };
+}
+function startBattle(areaIdx, boss) {
+  const p = P();
+  const max = statAt(p.sp.hp, p.lv);
+  B = { area: areaIdx, foe: makeFoe(areaIdx, boss), me: { sp: p.sp, lv: p.lv, max, hp: max, atk: statAt(p.sp.atk, p.lv) }, n: 0, fast: 0, slow: 0, ok: 0, busy: true, over: false };
+  SV.seen[B.foe.sp.id] = 1; SV.st.battles++; save();
+  screen = 'battle'; render(); updHP();
+  const t = boss ? `ぬしの ${B.foe.sp.name}が あらわれた！` : `やせいの ${B.foe.sp.name}が あらわれた！`;
+  say(t); sayJa(t.replace('！', ''));
+  $('foeMon').animate([{ transform: 'translateX(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: 'ease-out' });
+  $('meMon').animate([{ transform: 'translateX(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: 'ease-out' });
+  setTimeout(() => { say(''); nextBattleQ(); }, 1800);
+}
+function say(t) { const m = $('msg'); if (m) m.textContent = t; }
+function updHP() {
+  if (!B) return;
+  const f = $('foeHp'), m = $('meHp'), n = $('meHpN');
+  const rf = B.foe.hp / B.foe.max, rm = B.me.hp / B.me.max;
+  if (f) { f.style.width = rf * 100 + '%'; f.style.background = hpCol(rf); }
+  if (m) { m.style.width = rm * 100 + '%'; m.style.background = hpCol(rm); }
+  if (n) n.textContent = `${Math.max(0, B.me.hp)} / ${B.me.max}`;
+}
+function nextBattleQ() {
+  if (!B || B.over) return;
+  const q = B.q = newQ();
+  B.limit = timeFor(q); B.busy = false;
+  $('qbox').innerHTML = qHTML(q);
+  sayJa(q.say?.[0]?.t || q.prompt.text);
+  startTimer(B.limit, () => battleAnswer(null));
+}
+async function battleAnswer(o) {
+  if (!B || B.busy || B.over) return;
+  B.busy = true;
+  const el = o === null ? B.limit : stopTimer();
+  const q = B.q, ok = o === q.answer;
+  markAnswer(q, o);
+  B.n++; SV.st.ans++;
+  if (o !== null) logAnswer(q, o, ok);
+  if (ok) {
+    SV.st.ok++; B.ok++;
+    const fast = el < B.limit * 0.42;
+    if (fast) B.fast++;
+    sfx.correct();
+    addExp(SV.partner, 2);
+    const mult = typeMult(B.me.sp.type, B.foe.sp.type);
+    const dmg = Math.max(1, Math.round(B.me.atk * (fast ? 1.5 : 1) * mult * (0.9 + Math.random() * 0.2)));
+    $('explain').innerHTML = fast ? '<span class="speedtag">⚡ はやい！ クリティカル！</span>' : 'せいかい！';
+    await attack('me', dmg, fast, mult);
+  } else {
+    if (o === null) B.slow++;
+    sfx.wrong();
+    $('explain').textContent = (o === null ? '⏰ じかん ぎれ！ ' : 'ざんねん… ') + (q.explain ? 'こたえ：' + q.explain : '');
+    await wait(700);
+    const mult = typeMult(B.foe.sp.type, B.me.sp.type);
+    const dmg = Math.max(1, Math.round(B.foe.atk * mult * (0.9 + Math.random() * 0.2)));
+    await attack('foe', dmg, false, mult);
+    await wait(500);
+  }
+  save();
+  if (B.foe.hp <= 0) return battleEnd(true);
+  if (B.me.hp <= 0) return battleEnd(false);
+  await wait(450);
+  nextBattleQ();
+}
+async function attack(who, dmg, crit, mult) {
+  const atkEl = $(who === 'me' ? 'meMon' : 'foeMon'), defEl = $(who === 'me' ? 'foeMon' : 'meMon');
+  const fld = document.querySelector('.field'); if (!atkEl || !fld) return;
+  const sp = who === 'me' ? B.me.sp : B.foe.sp, tgt = who === 'me' ? B.foe : B.me;
+  say(`${sp.name}の ${TYPES[sp.type].move}！`);
+  const dir = who === 'me' ? 1 : -1;
+  atkEl.animate([{ transform: 'none' }, { transform: `translate(${dir * 14}%, ${-dir * 8}%) scale(1.05)` }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' });
+  // とんでいく わざ
+  const fr = fld.getBoundingClientRect(), a = atkEl.getBoundingClientRect(), d = defEl.getBoundingClientRect();
+  const fx = document.createElement('div'); fx.className = 'fx'; fx.textContent = TYPES[sp.type].icon;
+  fld.appendChild(fx);
+  const x0 = a.left + a.width / 2 - fr.left - 20, y0 = a.top + a.height / 2 - fr.top - 20, x1 = d.left + d.width / 2 - fr.left - 20, y1 = d.top + d.height / 2 - fr.top - 20;
+  const n = crit ? 3 : 1;
+  for (let i = 0; i < n; i++) {
+    const f2 = i ? fld.appendChild(fx.cloneNode(true)) : fx;
+    f2.animate([{ transform: `translate(${x0}px,${y0}px) scale(.6)` }, { transform: `translate(${x1}px,${y1}px) scale(${crit ? 1.6 : 1.2})` }], { duration: 420, delay: 150 + i * 90, easing: 'ease-in', fill: 'both' }).finished.then(() => f2.remove());
+  }
+  await wait(560 + (n - 1) * 90);
+  tgt.hp = Math.max(0, tgt.hp - dmg);
+  updHP();
+  defEl.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-6%)', filter: 'brightness(2.2)' }, { transform: 'translateX(6%)', filter: 'brightness(1)' }, { transform: 'translateX(-3%)', filter: 'brightness(2)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 420 });
+  const dn = document.createElement('div'); dn.className = 'dmg' + (crit ? ' crit' : ''); dn.textContent = '-' + dmg;
+  dn.style.left = (d.left + d.width / 2 - fr.left - 24) + 'px'; dn.style.top = (d.top + d.height * 0.25 - fr.top) + 'px';
+  fld.appendChild(dn);
+  dn.animate([{ transform: 'translateY(0) scale(.6)', opacity: 1 }, { transform: 'translateY(-50px) scale(1.15)', opacity: 1, offset: .5 }, { transform: 'translateY(-70px) scale(1)', opacity: 0 }], { duration: 1000, fill: 'both' }).finished.then(() => dn.remove());
+  if (mult > 1) say('こうかは ばつぐんだ！');
+  else if (mult < 1) say('こうかは いまひとつ…');
+  else say('');
+  await wait(450);
+  say('');
+}
+function tuneSpeed() {
+  if (B.slow >= 2) SV.tf = Math.min(2, +(SV.tf + 0.15).toFixed(2));
+  else if (B.n >= 3 && B.fast / B.n >= 0.6) SV.tf = Math.max(0.75, +(SV.tf - 0.05).toFixed(2));
+}
+async function battleEnd(win) {
+  B.over = true; stopTimer(); tuneSpeed();
+  const f = B.foe;
+  if (!win) {
+    save();
+    $('meMon')?.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(20%) rotate(-12deg)', opacity: .4 }], { duration: 600, fill: 'forwards' });
+    await wait(700);
+    sayJa('まけちゃった。とっくんで レベルを あげよう');
+    return overlay(`<h2>まけちゃった…</h2>${creatureSVG(B.me.sp, { size: 180, flip: true })}
+      <div class="lines">${B.me.sp.name}は めを まわした。\nとっくんで レベルを あげて\nもう いちど ちょうせんしよう！</div>
+      <div class="btnrow"><button class="go" data-act="train">📚 とっくん</button><button data-act="go" data-to="map">ちずへ</button></div>`);
+  }
+  $('foeMon')?.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(25%) scale(.8)', opacity: .3 }], { duration: 600, fill: 'forwards' });
+  SV.st.wins++;
+  sfx.fanfare();
+  const gain = Math.round((8 + f.lv * 3) * (f.boss ? 2 : 1));
+  const ups = addExp(SV.partner, gain);
+  let lines = `けいけんち ＋${gain}`;
+  if (ups.length) lines += `\n🎉 ${B.me.sp.name}は レベル ${ups[ups.length - 1]}に なった！`;
+  let after = '';
+  if (f.boss) {
+    const first = !SV.bossWon[B.area];
+    SV.bossWon[B.area] = 1;
+    if (B.area + 1 < AREAS.length && SV.area <= B.area) { SV.area = B.area + 1; lines += `\n🗺️ あたらしい ちず「${AREAS[B.area + 1].name}」に いけるように なった！`; }
+    if (!owned(f.sp.id)) { SV.team[f.sp.id] = { lv: f.lv, exp: 0 }; lines += `\n👑 ぬしの ${f.sp.name}が なかまに なった！`; }
+    if (B.area === AREAS.length - 1 && first) lines += `\n\n🏆 でんせつの まなモンに かった！\nきみは まなモン マスターだ！`;
+  } else if (!owned(f.sp.id)) after = 'catch';
+  save();
+  await wait(700);
+  sayJa(`${f.sp.name}に かった`);
+  overlay(`<h2>かった！</h2>${creatureSVG(B.me.sp, { size: 180, flip: true, cls: 'breathe' })}
+    <div class="lines">${lines}</div>
+    <div class="btnrow">${after === 'catch' ? `<button class="go" data-act="catch">✨ ${f.sp.name}を ゲット チャンス！</button>` : `<button class="go" data-act="again">⚔️ もう いちど</button><button data-act="go" data-to="map">ちずへ</button>`}</div>`);
+}
+
+// ---------- ゲット チャンス ----------
+let CATCH = null;
+function startCatch() {
+  const f = B.foe;
+  CATCH = { tries: 0, q: newQ() };
+  const bq = $('qbox'); if (bq) { bq.innerHTML = ''; bq.removeAttribute('id'); }  // うしろの バトルの もんだいは けす
+  overlay(`<h2>✨ ゲット チャンス！</h2>${creatureSVG(f.sp, { size: 160, cls: 'breathe' })}
+    <div class="lines" style="font-size:16px">もんだいに せいかいすると\n${f.sp.name}が なかまに なるよ（じかんは ゆっくりで いいよ）</div>
+    <div class="qbox" id="qbox" style="width:100%;min-height:300px"></div>`);
+  showCatchQ();
+}
+function showCatchQ() {
+  $('qbox').innerHTML = qHTML(CATCH.q, '✨ ゲット チャンス');
+  const t = $('tbar'); if (t) t.parentElement.hidden = true;
+  sayJa(CATCH.q.say?.[0]?.t || CATCH.q.prompt.text);
+}
+async function catchAnswer(o) {
+  if (!CATCH || CATCH.busy) return;
+  CATCH.busy = true;
+  const q = CATCH.q, ok = o === q.answer, f = B.foe;
+  markAnswer(q, o); logAnswer(q, o, ok);
+  if (ok) {
+    sfx.bonus();
+    SV.team[f.sp.id] = { lv: f.lv, exp: 0 }; save();
+    await wait(600);
+    sayJa(`${f.sp.name}が なかまに なった`);
+    overlay(`<h2 class="pop">🎉 ゲット！</h2>${creatureSVG(f.sp, { size: 200, cls: 'breathe pop' })}
+      <div class="lines">${f.sp.name}（レベル ${f.lv}）が\nなかまに なった！</div><p class="about">${f.sp.about}</p>
+      <div class="btnrow"><button class="go" data-act="setPartnerGo" data-id="${f.sp.id}">いっしょに たたかう</button><button data-act="go" data-to="map">ちずへ</button></div>`);
+    CATCH = null;
+  } else {
+    sfx.wrong();
+    $('explain').textContent = q.explain ? 'こたえ：' + q.explain : '';
+    CATCH.tries++;
+    await wait(1500);
+    if (CATCH.tries < 2) { CATCH.q = newQ(); CATCH.busy = false; showCatchQ(); $('explain').textContent = 'おしい！ もう いっかい！'; return; }
+    sayJa('にげちゃった');
+    overlay(`<h2>にげちゃった…</h2>${creatureSVG(f.sp, { size: 140, cls: 'sil' })}
+      <div class="lines">${f.sp.name}は にげて いった。\nまた あえるよ！</div>
+      <div class="btnrow"><button class="go" data-act="again">⚔️ もう いちど</button><button data-act="go" data-to="map">ちずへ</button></div>`);
+    CATCH = null;
+  }
+}
+
+// ---------- とっくん ----------
+let T = null;
+function startTrain() {
+  closeOv(); B = null;
+  T = { i: 0, total: 10, gained: 0, ok: 0, ups: [] };
+  screen = 'train'; render(); nextTrainQ();
+}
+function nextTrainQ() {
+  if (!T) return;
+  if (T.i >= T.total) return trainEnd();
+  T.q = newQ(); T.busy = false; T.limit = timeFor(T.q) * 1.2;
+  $('tcount').textContent = `${T.i + 1} / ${T.total}もん`;
+  $('qbox').innerHTML = qHTML(T.q);
+  sayJa(T.q.say?.[0]?.t || T.q.prompt.text);
+  startTimer(T.limit, () => { const t = $('tbar'); if (t) t.style.width = '0%'; T.late = true; });
+  T.late = false;
+}
+async function trainAnswer(o) {
+  if (!T || T.busy) return;
+  T.busy = true;
+  const el = T.late ? T.limit : stopTimer();
+  stopTimer();
+  const q = T.q, ok = o === q.answer, p = P();
+  markAnswer(q, o); logAnswer(q, o, ok);
+  SV.st.ans++;
+  if (ok) {
+    SV.st.ok++; T.ok++;
+    const fast = !T.late && el < T.limit * 0.42;
+    const n = 3 + Math.floor(p.lv / 4) + (fast ? 2 : 0);
+    T.gained += n;
+    const ups = addExp(SV.partner, n); T.ups.push(...ups);
+    sfx.correct();
+    $('tgain').textContent = `＋${n} けいけんち${fast ? ' ⚡はやい！' : ''}`;
+    $('texp').innerHTML = expBar(SV.team[SV.partner]);
+    $('tlv').textContent = `レベル ${SV.team[SV.partner].lv}`;
+    $('trainMon').animate([{ transform: 'none' }, { transform: 'translateY(-18px)' }, { transform: 'none' }], { duration: 400 });
+    if (ups.length) { sfx.bonus(); $('tgain').textContent = `🎉 レベル ${ups[ups.length - 1]}に なった！`; }
+  } else {
+    sfx.wrong();
+    $('tgain').textContent = '';
+    $('explain').textContent = q.explain ? 'こたえ：' + q.explain : 'ざんねん';
+  }
+  save();
+  T.i++;
+  await wait(ok ? 900 : 1900);
+  nextTrainQ();
+}
+function trainEnd() {
+  stopTimer();
+  const p = P();
+  sfx.fanfare();
+  sayJa('とっくん おわり');
+  overlay(`<h2>とっくん おわり！</h2>${creatureSVG(p.sp, { size: 180, flip: true, cls: 'breathe' })}
+    <div class="lines">${T.total}もん ちゅう ${T.ok}もん せいかい！\nけいけんち ＋${T.gained}${T.ups.length ? `\n🎉 ${p.sp.name}は レベル ${p.lv}に なった！` : ''}</div>
+    <div class="btnrow"><button class="go" data-act="train">📚 もう いちど</button><button data-act="go" data-to="map">⚔️ ぼうけん</button><button data-act="go" data-to="home">ホーム</button></div>`);
+  T = null;
+}
+
+// ---------- まく ----------
+function overlay(html) { ov.innerHTML = `<div class="card pop">${html}</div>`; ov.hidden = false; }
+function closeOv() { ov.hidden = true; ov.innerHTML = ''; }
+
+// ---------- そうさ ----------
+const ACT = {
+  go: d => { closeOv(); B = null; T = null; CATCH = null; go(d.to); },
+  starter: d => { sfx.tap(); pickStarter = +d.id; render(); sayJa(BY_NO[pickStarter].name); },
+  starterOk: () => {
+    const id = pickStarter; if (!id) return;
+    SV.team[id] = { lv: 3, exp: 0 }; SV.partner = id; SV.seen[id] = 1; save();
+    sfx.fanfare(); sayJa(`${BY_NO[id].name}、よろしくね`);
+    screen = 'home'; render();
+  },
+  poke: () => { sfx.tap(); const s = document.querySelector('.hero .mm-svg'); s?.animate([{ transform: 'none' }, { transform: 'translateY(-24px) rotate(-4deg)' }, { transform: 'none' }], { duration: 450 }); sayJa(P().sp.name); },
+  wild: d => { sfx.tap(); startBattle(+d.a, false); },
+  boss: d => { sfx.tap(); startBattle(+d.a, true); },
+  again: () => { const a = B.area, boss = B.foe.boss; closeOv(); startBattle(a, boss && !SV.bossWon[a] ? true : false); },
+  run: () => { if (!B || B.over || B.busy) return; stopTimer(); B = null; sfx.tap(); go('map'); },
+  ans: d => { if (CATCH) return catchAnswer(d.o); if (screen === 'battle') return battleAnswer(d.o); if (screen === 'train') return trainAnswer(d.o); },
+  sayq: () => { const q = CATCH?.q || (screen === 'battle' ? B?.q : T?.q); if (q) sayJa(q.say?.[0]?.t || q.prompt.text); },
+  train: () => { sfx.tap(); startTrain(); },
+  catch: () => { sfx.tap(); startCatch(); },
+  setPartner: d => { sfx.tap(); SV.partner = +d.id; save(); render(); sayJa(BY_NO[+d.id].name); },
+  setPartnerGo: d => { SV.partner = +d.id; save(); closeOv(); go('map'); },
+  zinfo: d => {
+    const c = BY_NO[+d.id], o = owned(c.id); sfx.tap();
+    if (!o) { overlay(`<h2>No.${String(c.id).padStart(2, '0')} ${SV.seen[c.id] ? c.name : '？？？'}</h2>${creatureSVG(c, { size: 160, cls: 'sil' })}<div class="lines">${SV.seen[c.id] ? 'たたかって かつと ゲット チャンス！' : 'まだ みたことが ない まなモン。\nどこに いるのかな？'}</div><div class="btnrow"><button data-act="close">とじる</button></div>`); return; }
+    const m = SV.team[c.id];
+    overlay(`<h2>No.${String(c.id).padStart(2, '0')} ${c.name}</h2>${creatureSVG(c, { size: 180, cls: 'breathe' })}${tbadge(c.type)}<div class="lines">レベル ${m.lv}　たいりょく ${statAt(c.hp, m.lv)}　こうげき ${statAt(c.atk, m.lv)}</div><p class="about">${c.about}</p><div class="btnrow"><button class="go" data-act="setPartnerGo2" data-id="${c.id}">いっしょに たたかう</button><button data-act="close">とじる</button></div>`);
+  },
+  setPartnerGo2: d => { SV.partner = +d.id; save(); closeOv(); go('home'); },
+  close: () => { sfx.tap(); closeOv(); },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const f = ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el.dataset); }
+});
+
+window.__mm = () => ({ B, T, CATCH, SV });  // たしかめ用
+render();
+
+/* ================= EndoGame の 時間の きまり ================= */
+// キャッスルクエストと 同じ データ（castleQuest.v1）を つかって、1日の 時間と 連続の 時間を かぞえる
+(function () {
+  const KEY = 'castleQuest.v1', STEP = 5;
+  function tick() {
+    if (document.visibilityState !== 'visible') return;
+    let db; try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return; }
+    if (!db || !db.profiles) return;
+    const p = db.profiles.find(x => x.id === db.activeId); if (!p) return;
+    const st = db.settings || {}, now = Date.now(), d = today();
+    if (p.breakUntil && now < p.breakUntil) { location.href = './'; return; }
+    p.play = p.play || {}; p.extra = p.extra || {};
+    p.play[d] = (p.play[d] || 0) + STEP;
+    const brk = (st.breakMin || 15) * 60000;
+    if (!p.lastPlay || now - p.lastPlay > brk) p.contSec = 0;
+    p.lastPlay = now; p.contSec = (p.contSec || 0) + STEP;
+    const contLim = (st.contMin || 0) * 60;
+    let leave = false;
+    if (contLim && p.contSec >= contLim) { p.breakUntil = now + brk; p.contSec = 0; leave = true; }
+    if (st.limitMin && p.play[d] >= (st.limitMin + (p.extra[d] || 0)) * 60) leave = true;
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+    if (leave) location.href = './';
+  }
+  setInterval(tick, STEP * 1000);
+})();
+</script>
+</body>
+</html>

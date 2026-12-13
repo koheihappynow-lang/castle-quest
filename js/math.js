@@ -31,15 +31,54 @@ export function numEn(n) {
 }
 const timeEn = (h, m) => m === 0 ? `${numEn(h)} o'clock` : m === 30 ? `half past ${numEn(h)}` : `${numEn(h)} ${m < 10 ? 'oh ' + numEn(m) : numEn(m)}`;
 
-// ---------- 絵（SVG） ----------
-const ITEMS = ['🍎', '🍓', '⭐', '🐶', '🐟', '🎈', '🚗', '🦖', '🍪', '🐥'];
-function itemsHTML(n, emoji, cls = '') {
-  return `<div class="m-items ${cls}">${Array.from({ length: n }, () => `<span>${emoji}</span>`).join('')}</div>`;
+// ---------- かずの かぞえかた（1ぴき・2ひき・3びき …） ----------
+// hi = 1,6,8,10 の とき／mi = 3 と「なん」の とき／ka = よみあげ用の 漢字
+const CNT = {
+  こ: { ka: '個' }, わ: { ka: '羽' }, だい: { ka: '台' }, とう: { ka: '頭' }, さら: { ka: '皿' }, ふくろ: { ka: '袋' }, はこ: { ka: '箱' },
+  にん: { ka: '人', one: 'ひとり', two: 'ふたり' },
+  ひき: { ka: '匹', hi: 'ぴき', mi: 'びき' }, ほん: { ka: '本', hi: 'ぽん', mi: 'ぼん' },
+  ふん: { ka: '分', hi: 'ぷん', mi: 'ぷん', four: 'ぷん' },
+};
+function cnt(n, c) {
+  const k = CNT[c], d = n % 10;
+  if (n === 1 && k.one) return k.one;
+  if (n === 2 && k.two) return k.two;
+  if (k.hi && (d === 1 || d === 6 || d === 8 || d === 0)) return n + k.hi;
+  if (k.mi && d === 3) return n + k.mi;
+  if (k.four && d === 4) return n + k.four;
+  return n + c;
 }
+const howMany = c => 'なん' + (CNT[c].mi || c);
+// おなじ 文を「がめん用（ひらがな）」と「よみあげ用（漢字の たんい）」の 2つ つくる
+const both = f => ({ text: f(cnt, howMany), ja: f((n, c) => n + CNT[c].ka, c => '何' + CNT[c].ka) });
+
+// ---------- 絵（SVG） ----------
+// 絵は かげ あて と おなじ 絵（cards/shadow/<id>.png）。id: [なまえ, たんい, いきもの なら 1]
+const NAMES = {
+  apple: ['りんご', 'こ'], strawberry: ['いちご', 'こ'], donut: ['ドーナツ', 'こ'], riceball: ['おにぎり', 'こ'], cupcake: ['カップケーキ', 'こ'], banana: ['バナナ', 'ほん'],
+  star: ['ほし', 'こ'], car: ['くるま', 'だい'], bus: ['バス', 'だい'], sunflower: ['ひまわり', 'ほん'],
+  dog: ['いぬ', 'ひき', 1], cat: ['ねこ', 'ひき', 1], fish: ['さかな', 'ひき', 1], frog: ['かえる', 'ひき', 1], ladybug: ['てんとうむし', 'ひき', 1], chick: ['ひよこ', 'わ', 1], penguin: ['ペンギン', 'わ', 1], trex: ['きょうりゅう', 'とう', 1],
+};
+const ITEMS = Object.keys(NAMES), FOODS = ['apple', 'strawberry', 'donut', 'riceball', 'cupcake'];
+export const artHTML = id => `<img class="m-i" src="cards/shadow/${id}.png" alt="" draggable="false">`;
+// 5こずつ ならべる（かぞえやすい）。r1〜r3 は 何だんか（大きさを きめる）
+function itemsHTML(n, id, cls = '', cols = 5, gone = 0) {
+  const c = Math.min(n, cols), rows = Math.ceil(n / cols);
+  return `<div class="m-items r${rows} ${cls}" style="--c:${c}">${Array.from({ length: n }, (_, i) => `<span${i >= n - gone ? ' class="gone"' : ''}>${artHTML(id)}</span>`).join('')}</div>`;
+}
+// 2つの なかま（たしざん）。op が なければ しきの きごうを 出さない
+function pairHTML(a, e1, b, e2, op) {
+  const k = 'p' + Math.ceil(Math.max(a, b) / 3);
+  return `<div class="m-eq ${k}"><div class="m-box">${itemsHTML(a, e1, 'sm', 3)}</div>${op ? `<span class="m-op">${op}</span>` : ''}<div class="m-box">${itemsHTML(b, e2, 'sm', 3)}</div></div>`;
+}
+// かずが おおい とき：絵と かずの ふだ
+const tagHTML = list => `<div class="m-tags">${list.map(([id, t]) => `<div class="m-tag">${artHTML(id)}<b>${t}</b></div>`).join('')}</div>`;
+// おなじ かずずつ の なかま
+const groupsHTML = (groups, each, id) => `<div class="m-groups g${groups <= 3 ? 1 : groups <= 5 ? 2 : 3}">${Array.from({ length: groups }, () => `<div class="m-grp" style="--c:${Math.min(3, each)}">${Array.from({ length: each }, () => artHTML(id)).join('')}</div>`).join('')}</div>`;
 // 10を ひとまとまりにした ならべ方（11〜20 を かぞえやすく）
 function tenFrameHTML(n, emoji) {
   const rows = [];
-  for (let i = 0; i < n; i += 5) rows.push(`<div class="m-row">${Array.from({ length: Math.min(5, n - i) }, () => `<span>${emoji}</span>`).join('')}</div>`);
+  for (let i = 0; i < n; i += 5) rows.push(`<div class="m-row">${Array.from({ length: Math.min(5, n - i) }, () => `<span>${artHTML(emoji)}</span>`).join('')}</div>`);
   const groups = [];
   for (let i = 0; i < rows.length; i += 2) groups.push(`<div class="m-ten">${rows.slice(i, i + 2).join('')}</div>`);
   return `<div class="m-tens">${groups.join('')}</div>`;
@@ -98,15 +137,15 @@ function Q(mtype, { html, text, ja, options, answer, after, explain }) {
 const GEN = {
   // かぞえる（絵）
   count: (max = 10) => {
-    const n = R(max > 10 ? 8 : 1, max), e = pick(ITEMS);
-    return Q('count', { html: n > 10 ? tenFrameHTML(n, e) : itemsHTML(n, e), text: `${e} は いくつ？`, ja: 'いくつ あるかな？', options: numOptions(n, { min: 1, max: 20, near: [1, -1, 2, -2] }), answer: n, after: `${numEn(n)}!`, explain: `${n}こ` });
+    const n = R(max > 10 ? 8 : 1, max), e = pick(ITEMS), [nm, c, live] = NAMES[e];
+    return Q('count', { html: n > 10 ? tenFrameHTML(n, e) : itemsHTML(n, e), ...both((_, q) => `${nm}は ${q(c)} ${live ? 'いる' : 'ある'}かな？`), options: numOptions(n, { min: 1, max: 20, near: [1, -1, 2, -2] }), answer: n, after: `${numEn(n)}!`, explain: cnt(n, c) });
   },
   // どっちが おおい
   compare: () => {
     let a = R(1, 9), b = R(1, 9); while (a === b) b = R(1, 9);
     const e1 = pick(ITEMS), e2 = pick(ITEMS.filter(x => x !== e1));
     const ans = a > b ? 'うえ' : 'した';
-    return Q('compare', { html: `<div class="m-cmp"><div class="m-cmp-row"><b>うえ</b>${itemsHTML(a, e1, 'sm')}</div><div class="m-cmp-row"><b>した</b>${itemsHTML(b, e2, 'sm')}</div></div>`, text: 'おおいのは どっち？', options: textOptions(ans, ['うえ', 'した', 'おなじ']).slice(0, 3), answer: ans, after: `${numEn(Math.max(a, b))} is more than ${numEn(Math.min(a, b))}.`, explain: `うえは ${a}こ、したは ${b}こ` });
+    return Q('compare', { html: `<div class="m-cmp"><div class="m-cmp-row"><b>うえ</b>${itemsHTML(a, e1, 'sm', 9)}</div><div class="m-cmp-row"><b>した</b>${itemsHTML(b, e2, 'sm', 9)}</div></div>`, text: 'おおいのは どっち？', options: textOptions(ans, ['うえ', 'した', 'おなじ']).slice(0, 3), answer: ans, after: `${numEn(Math.max(a, b))} is more than ${numEn(Math.min(a, b))}.`, explain: `うえは ${cnt(a, NAMES[e1][1])}、したは ${cnt(b, NAMES[e2][1])}` });
   },
   // かたち
   shape: () => {
@@ -124,13 +163,12 @@ const GEN = {
   // えで たしざん
   addPic: (max = 10) => {
     const a = R(1, max - 1), b = R(1, max - a), e = pick(ITEMS);
-    return Q('addPic', { html: `<div class="m-eq">${itemsHTML(a, e, 'sm')}<span class="m-op">＋</span>${itemsHTML(b, e, 'sm')}</div>`, text: 'あわせて いくつ？', options: numOptions(a + b, { min: 1, max: 20, near: [1, -1, 2] }), answer: a + b, after: `${numEn(a)} plus ${numEn(b)} is ${numEn(a + b)}.`, explain: `${a} ＋ ${b} ＝ ${a + b}` });
+    return Q('addPic', { html: pairHTML(a, e, b, e, '＋'), text: 'あわせて いくつ？', options: numOptions(a + b, { min: 1, max: 20, near: [1, -1, 2] }), answer: a + b, after: `${numEn(a)} plus ${numEn(b)} is ${numEn(a + b)}.`, explain: `${a} ＋ ${b} ＝ ${a + b}` });
   },
   // えで ひきざん（たべると のこりは？）
   subPic: (max = 10) => {
-    const a = R(2, max), b = R(1, a - 1), e = pick(['🍎', '🍓', '🍪', '🍩', '🍬']);
-    const icons = Array.from({ length: a }, (_, i) => `<span class="${i >= a - b ? 'gone' : ''}">${e}</span>`).join('');
-    return Q('subPic', { html: `<div class="m-items">${icons}</div>`, text: `${e} が ${a}こ。${b}こ たべると のこりは？`, options: numOptions(a - b, { min: 0, max: 20, near: [1, -1, 2] }), answer: a - b, after: `${numEn(a)} minus ${numEn(b)} is ${numEn(a - b)}.`, explain: `${a} − ${b} ＝ ${a - b}` });
+    const a = R(2, max), b = R(1, a - 1), e = pick(FOODS), [nm, c] = NAMES[e];
+    return Q('subPic', { html: itemsHTML(a, e, '', 5, b), ...both((n, q) => `${nm}が ${n(a, c)} あります。${n(b, c)} たべると、のこりは ${q(c)}？`), options: numOptions(a - b, { min: 0, max: 20, near: [1, -1, 2] }), answer: a - b, after: `${numEn(a)} minus ${numEn(b)} is ${numEn(a - b)}.`, explain: `${a} − ${b} ＝ ${a - b}` });
   },
   // しきの たしざん
   add: (lo, hi, carry = null) => {
@@ -152,13 +190,13 @@ const GEN = {
   seq: () => {
     const step = pick([1, 2, 5, 10]), start = step === 10 ? R(0, 5) * 10 : R(1, 80);
     const arr = [0, 1, 2, 3].map(i => start + i * step), hole = R(1, 3), ans = arr[hole];
-    return Q('seq', { html: `<div class="m-big">${arr.map((v, i) => i === hole ? '？' : v).join(' ・ ')}</div>`, text: '？に はいる かずは？', options: numOptions(ans, { near: [step, -step, 1, -1] }), answer: ans, after: `${numEn(ans)}!`, explain: `${step}ずつ ふえているよ` });
+    return Q('seq', { html: `<div class="m-big md">${arr.map((v, i) => i === hole ? '？' : v).join(' ・ ')}</div>`, text: '？に はいる かずは？', options: numOptions(ans, { near: [step, -step, 1, -1] }), answer: ans, after: `${numEn(ans)}!`, explain: `${step}ずつ ふえているよ` });
   },
   // とけい
   clock: (mode) => {
     const h = R(1, 12);
     const m = mode === 'hour' ? 0 : mode === 'half' ? pick([0, 30]) : mode === 'five' ? R(0, 11) * 5 : R(0, 59);
-    const label = (hh, mm) => mm === 0 ? `${hh}じ` : (mode === 'half' && mm === 30) ? `${hh}じはん` : `${hh}じ${mm}ふん`;
+    const label = (hh, mm) => mm === 0 ? `${hh}じ` : (mode === 'half' && mm === 30) ? `${hh}じはん` : `${hh}じ${cnt(mm, 'ふん')}`;
     const ans = label(h, m);
     const wrongs = new Set();
     const hp = h === 12 ? 1 : h + 1, hm = h === 1 ? 12 : h - 1;
@@ -167,15 +205,15 @@ const GEN = {
     else if (mode === 'half') wrongs.add(label(h, m === 0 ? 30 : 0));
     else { wrongs.add(label(h, (m + 30) % 60)); wrongs.add(label(Math.round(m / 5) % 12 || 12, (h * 5) % 60)); wrongs.add(label(h, (m + (mode === 'five' ? 5 : 1)) % 60)); }
     wrongs.delete(ans);
-    return Q('clock', { html: clockSVG(h, m), text: 'なんじ かな？', ja: 'とけいは なんじ かな？', options: textOptions(ans, [...wrongs]), answer: ans, after: `It's ${timeEn(h, m)}.`, explain: `みじかい はり（あか）が じ、ながい はり（あお）が ふんを さすよ → ${ans}` });
+    return Q('clock', { html: clockSVG(h, m), text: mode === 'hour' || mode === 'half' ? 'なんじ かな？' : 'なんじ なんぷん かな？', ja: mode === 'hour' || mode === 'half' ? 'とけいは 何時かな？' : 'とけいは 何時何分かな？', options: textOptions(ans, [...wrongs]), answer: ans, after: `It's ${timeEn(h, m)}.`, explain: `みじかい はり（あか）が じ、ながい はり（あお）が ふんを さすよ → ${ans}` });
   },
   // なんぷんご
   later: () => {
     const h = R(1, 11), m = R(0, 10) * 5, add = pick([10, 15, 20, 30, 40]);
     let mm = m + add, hh = h; if (mm >= 60) { mm -= 60; hh += 1; }
-    const fmt = (a, b) => b === 0 ? `${a}じ` : `${a}じ${b}ふん`;
+    const fmt = (a, b) => b === 0 ? `${a}じ` : `${a}じ${cnt(b, 'ふん')}`;
     const ans = fmt(hh, mm);
-    return Q('later', { html: clockSVG(h, m), text: `この とけいの ${add}ぷんごは？`, ja: `${add}分後は 何時かな？`, options: textOptions(ans, [fmt(h, (m + add) % 60), fmt(hh, (mm + 10) % 60), fmt(hh + 1 > 12 ? 1 : hh + 1, mm), fmt(hh, Math.max(0, mm - 5))]), answer: ans, after: `It's ${timeEn(hh, mm)}.`, explain: `${fmt(h, m)} から ${add}ぷん たつと ${ans}` });
+    return Q('later', { html: clockSVG(h, m), text: `この とけいの ${add}ぷんごは なんじ なんぷん？`, ja: `この とけいの ${add}分後は 何時何分かな？`, options: textOptions(ans, [fmt(h, (m + add) % 60), fmt(hh, (mm + 10) % 60), fmt(hh + 1 > 12 ? 1 : hh + 1, mm), fmt(hh, Math.max(0, mm - 5))]), answer: ans, after: `It's ${timeEn(hh, mm)}.`, explain: `${fmt(h, m)} から ${add}ぷん たつと ${ans}` });
   },
   // おかね
   money: (coins) => {
@@ -184,12 +222,13 @@ const GEN = {
   },
   // かけざん（九九）
   mul: (pic = false) => {
-    const a = R(2, 9), b = R(1, 9), e = pick(ITEMS);
+    const a = R(2, 9), b = R(pic ? 2 : 1, 9), e = pick(FOODS), [nm, c] = NAMES[e];
     const html = pic && a * b <= 30
-      ? `<div class="m-groups">${Array.from({ length: a }, () => `<div class="m-grp">${Array.from({ length: b }, () => `<span>${e}</span>`).join('')}</div>`).join('')}</div><div class="m-big sm">${b} × ${a} ＝ ？</div>`
+      ? `${groupsHTML(a, b, e)}<div class="m-big sm">${b} × ${a} ＝ ？</div>`
       : `<div class="m-big">${a} × ${b} ＝ ？</div>`;
     const ans = a * b, [x, y] = pic && a * b <= 30 ? [b, a] : [a, b];
-    return Q('mul', { html, text: pic && a * b <= 30 ? `${b}こずつ ${a}さら。ぜんぶで？` : 'かけざん しよう', ja: `${x}かける${y}は？`, options: numOptions(ans, { extra: [a * (b + 1), a * (b - 1), (a + 1) * b, a + b] }), answer: ans, after: `${numEn(x)} times ${numEn(y)} is ${numEn(ans)}.`, explain: `${x} × ${y} ＝ ${ans}` });
+    const words = pic && a * b <= 30 ? both((n, q) => `${nm}が 1さらに ${n(b, c)}ずつ、${n(a, 'さら')} あります。ぜんぶで ${q(c)}？`) : { text: 'かけざん しよう', ja: `${x}かける${y}は？` };
+    return Q('mul', { html, ...words, options: numOptions(ans, { extra: [a * (b + 1), a * (b - 1), (a + 1) * b, a + b] }), answer: ans, after: `${numEn(x)} times ${numEn(y)} is ${numEn(ans)}.`, explain: `${x} × ${y} ＝ ${ans}` });
   },
   mul2: () => {
     const a = R(11, 40), b = R(2, 9), ans = a * b;
@@ -207,40 +246,99 @@ const GEN = {
     const n = pick(dens), k = R(1, n - 1 || 1);
     const ans = `${k}/${n}`;
     const others = []; for (const d of [2, 3, 4, 5, 6, 8]) for (let j = 1; j < d; j++) others.push(`${j}/${d}`);
-    return Q('frac', { html: fractionSVG(k, n), text: 'いろを ぬった ところは ぜんたいの どれだけ？', ja: '色をぬったところは、全体のどれだけかな？', options: textOptions(ans, [`${n - k || 1}/${n}`, `${k}/${n + 1}`, `${n}/${k}`.replace(/^(\d+)\/1$/, `1/${n}`), ...others.filter(o => o !== ans).slice(0, 6)]), answer: ans, after: n === 2 ? 'One half.' : `${numEn(k)} over ${numEn(n)}.`, explain: `${n}つに わけた ${k}こ ぶん ＝ ${n}ぶんの${k}` });
+    return Q('frac', { html: fractionSVG(k, n), text: 'いろを ぬった ところは ぜんたいの どれだけ？', ja: '色をぬったところは、全体のどれだけかな？', options: textOptions(ans, [`${n - k || 1}/${n}`, `${k}/${n + 1}`, `${n}/${k}`.replace(/^(\d+)\/1$/, `1/${n}`), ...shuffle(others)].filter(o => { const [p, q] = o.split('/').map(Number); return p * n !== k * q; }).slice(0, 5)), answer: ans, after: n === 2 ? 'One half.' : `${numEn(k)} over ${numEn(n)}.`, explain: `${n}つに わけた ${k}こ ぶん ＝ ${n}ぶんの${k}` });
   },
   fracAdd: () => {
     const n = pick([3, 4, 5, 6, 7, 8]), sub = Math.random() < 0.4;
     let a = R(1, n - 1), b = R(1, n - 1);
-    if (!sub) { while (a + b > n) b = R(1, n - a); } else { if (b > a) [a, b] = [b, a]; if (a === b) a = Math.min(n - 1, a + 1); }
+    if (!sub) { while (a + b > n) b = R(1, n - a); } else { if (b > a) [a, b] = [b, a]; if (a === b) { if (b > 1) b--; else a++; } }
     const k = sub ? a - b : a + b, ans = k === n ? '1' : `${k}/${n}`;
     return Q('fracAdd', { html: `<div class="m-big">${a}/${n} ${sub ? '−' : '＋'} ${b}/${n} ＝ ？</div>`, text: 'ぶんすうの けいさん', ja: `${n}ぶんの${a} ${sub ? 'ひく' : 'たす'} ${n}ぶんの${b}は？`, options: textOptions(ans, [`${k}/${n * 2}`, `${sub ? a + b : Math.abs(a - b)}/${n}`, `${k + 1}/${n}`, `${k}/${n + 1}`]), answer: ans, after: `The answer is ${ans === '1' ? 'one' : `${numEn(k)} over ${numEn(n)}`}.`, explain: `ぶんぼは そのまま、ぶんしだけ ${sub ? 'ひく' : 'たす'}よ` });
   },
   // たんい
   unit: (lv) => {
     const U = lv >= 5
-      ? [['1kg は なん g？', '1000g', ['100g', '10g', '10000g']], ['1km は なん m？', '1000m', ['100m', '10m', '10000m']], ['1ふんは なんびょう？', '60びょう', ['100びょう', '10びょう', '30びょう']], ['1じかんは なんぷん？', '60ぷん', ['100ぷん', '30ぷん', '24ぷん']]]
-      : [['1cm は なん mm？', '10mm', ['100mm', '1mm', '5mm']], ['1m は なん cm？', '100cm', ['10cm', '1000cm', '50cm']], ['1L は なん dL？', '10dL', ['100dL', '1dL', '5dL']], ['1じかんは なんぷん？', '60ぷん', ['100ぷん', '30ぷん', '24ぷん']], ['1にちは なんじかん？', '24じかん', ['12じかん', '60じかん', '10じかん']]];
+      ? [['1kg は なんg？', '1000g', ['100g', '10g', '10000g']], ['1km は なんm？', '1000m', ['100m', '10m', '10000m']], ['1ぷんは なんびょう？', '60びょう', ['100びょう', '10びょう', '30びょう']], ['1じかんは なんぷん？', '60ぷん', ['100ぷん', '30ぷん', '24ぷん']]]
+      : [['1cm は なんmm？', '10mm', ['100mm', '1mm', '5mm']], ['1m は なんcm？', '100cm', ['10cm', '1000cm', '50cm']], ['1L は なんdL？', '10dL', ['100dL', '1dL', '5dL']], ['1じかんは なんぷん？', '60ぷん', ['100ぷん', '30ぷん', '24ぷん']], ['1にちは なんじかん？', '24じかん', ['12じかん', '60じかん', '10じかん']]];
     const [q, ans, wr] = pick(U);
     return Q('unit', { html: `<div class="m-big sm">${q}</div>`, text: 'たんいの もんだい', ja: q.replace('？', 'かな？'), options: textOptions(ans, wr), answer: ans, after: 'Great!', explain: q.replace('？', ` ${ans}`) });
   },
-  // おはなしの もんだい（たしざん・ひきざん）
-  story: (max = 10) => {
-    const e = pick([['🐟', 'さかな', 'ひき'], ['🍓', 'いちご', 'こ'], ['🐥', 'ひよこ', 'わ'], ['🎈', 'ふうせん', 'こ']]);
-    const add = Math.random() < 0.5;
-    const a = R(2, max - 2), b = add ? R(1, max - a) : R(1, a - 1), ans = add ? a + b : a - b;
-    const text = add ? `${e[1]}が ${a}${e[2]} いました。${b}${e[2]} きました。ぜんぶで なん${e[2]}？` : `${e[1]}が ${a}${e[2]} いました。${b}${e[2]} いなくなりました。のこりは なん${e[2]}？`;
-    return Q('story', { html: `<div class="m-story">${e[0]}</div>`, text, options: numOptions(ans, { min: 0, max: max + 5, extra: [add ? a - b : a + b] }), answer: ans, after: `${numEn(a)} ${add ? 'plus' : 'minus'} ${numEn(b)} is ${numEn(ans)}.`, explain: `${a} ${add ? '＋' : '−'} ${b} ＝ ${ans}` });
+  // おはなしの もんだい（したの STORY から えらぶ）
+  story: (max = 10) => storyQ(pick(max > 20 ? [...STORY.add, ...STORY.sub].filter(s => s.big) : max > 10 ? [...STORY.add, ...STORY.sub, ...STORY.diff] : [...STORY.add, ...STORY.sub]), max),
+  storyMul: () => {
+    const s = pick(STORY.mul), a = s.each || R(2, 9), b = R(2, 9), ans = a * b;
+    return Q('story', { html: s.each ? itemsHTML(b, s.e) : a * b <= 30 ? groupsHTML(b, a, s.e) : tagHTML([[s.e, cnt(a, s.c) + 'ずつ']]), ...both((n, q) => s.f(a, b, n, q)), options: numOptions(ans, { min: 1, extra: [a + b, a * (b + 1), a * (b - 1), (a + 1) * b] }), answer: ans, after: `${numEn(a)} times ${numEn(b)} is ${numEn(ans)}.`, explain: `${a} × ${b} ＝ ${ans}` });
+  },
+  storyDiv: () => {
+    const s = pick(STORY.div), b = R(2, 9), q0 = R(2, 9), a = b * q0;
+    return Q('story', { html: a <= 15 ? itemsHTML(a, s.e) : tagHTML([[s.e, cnt(a, s.c)]]), ...both((n, q) => s.f(a, b, n, q)), options: numOptions(q0, { min: 1, max: 81, extra: [q0 + 1, q0 - 1, b, a - b] }), answer: q0, after: `${numEn(a)} divided by ${numEn(b)} is ${numEn(q0)}.`, explain: `${a} ÷ ${b} ＝ ${q0}` });
   },
 };
+
+// ---------- おはなしの もんだいの ぶん ----------
+// ものに あった ことば（あります／います、もらう／くる、1ぴき／1わ）で ひとつずつ かく。
+// n(かず, たんい) と q(たんい)＝「なんこ」。big = 2けたの かずでも しぜんな もの
+const STORY = {
+  add: [
+    { e: 'strawberry', c: 'こ', big: 1, f: (a, b, n, q) => `いちごを きのう ${n(a, 'こ')}、きょう ${n(b, 'こ')} つみました。あわせて ${q('こ')}？` },
+    { e: 'chick', c: 'わ', f: (a, b, n, q) => `ひよこが ${n(a, 'わ')} います。あとから ${n(b, 'わ')} きました。みんなで ${q('わ')}？` },
+    { e: 'fish', c: 'ひき', f: (a, b, n, q) => `すいそうに さかなが ${n(a, 'ひき')} います。${n(b, 'ひき')} いれると、ぜんぶで ${q('ひき')}？` },
+    { e: 'car', c: 'だい', big: 1, f: (a, b, n, q) => `くるまが ${n(a, 'だい')} とまっています。${n(b, 'だい')} きました。ぜんぶで ${q('だい')}？` },
+    { e: 'donut', c: 'こ', f: (a, b, n, q) => `ドーナツが ${n(a, 'こ')} あります。${n(b, 'こ')} かってきました。ぜんぶで ${q('こ')}？` },
+    { e: 'sunflower', c: 'ほん', big: 1, f: (a, b, n, q) => `ひまわりが きのう ${n(a, 'ほん')}、きょう ${n(b, 'ほん')} さきました。あわせて ${q('ほん')}？` },
+    { e: 'ladybug', c: 'ひき', f: (a, b, n, q) => `はっぱの うえに てんとうむしが ${n(a, 'ひき')}、したに ${n(b, 'ひき')} います。あわせて ${q('ひき')}？` },
+    { e: 'penguin', c: 'わ', big: 1, f: (a, b, n, q) => `ペンギンが こおりの うえに ${n(a, 'わ')}、うみに ${n(b, 'わ')} います。みんなで ${q('わ')}？` },
+    { e: 'riceball', c: 'こ', f: (a, b, n, q) => `おにぎりを ママが ${n(a, 'こ')}、パパが ${n(b, 'こ')} つくりました。あわせて ${q('こ')}？` },
+    { e: 'apple', c: 'こ', big: 1, f: (a, b, n, q) => `りんごが かごに ${n(a, 'こ')}、はこに ${n(b, 'こ')} はいっています。あわせて ${q('こ')}？` },
+  ],
+  sub: [
+    { e: 'donut', c: 'こ', f: (a, b, n, q) => `ドーナツが ${n(a, 'こ')} あります。${n(b, 'こ')} たべました。のこりは ${q('こ')}？` },
+    { e: 'bird', c: 'わ', f: (a, b, n, q) => `きに とりが ${n(a, 'わ')} います。${n(b, 'わ')} とんでいきました。のこりは ${q('わ')}？` },
+    { e: 'car', c: 'だい', big: 1, f: (a, b, n, q) => `くるまが ${n(a, 'だい')} とまっています。${n(b, 'だい')} でていきました。のこりは ${q('だい')}？` },
+    { e: 'strawberry', c: 'こ', big: 1, f: (a, b, n, q) => `いちごを ${n(a, 'こ')} もっています。ともだちに ${n(b, 'こ')} あげました。のこりは ${q('こ')}？` },
+    { e: 'frog', c: 'ひき', f: (a, b, n, q) => `かえるが ${n(a, 'ひき')} います。${n(b, 'ひき')} いけに とびこみました。のこりは ${q('ひき')}？` },
+    { e: 'banana', c: 'ほん', f: (a, b, n, q) => `バナナが ${n(a, 'ほん')} あります。さるが ${n(b, 'ほん')} たべました。のこりは ${q('ほん')}？` },
+    { e: 'apple', c: 'こ', big: 1, f: (a, b, n, q) => `おみせに りんごが ${n(a, 'こ')} あります。${n(b, 'こ')} うれました。のこりは ${q('こ')}？` },
+    { e: 'penguin', c: 'わ', big: 1, f: (a, b, n, q) => `ペンギンが ${n(a, 'わ')} います。${n(b, 'わ')} うみに とびこみました。のこりは ${q('わ')}？` },
+  ],
+  diff: [
+    { e: 'apple', c: 'こ', e2: 'pear', f: (a, b, n, q) => `りんごが ${n(a, 'こ')}、なしが ${n(b, 'こ')} あります。りんごは なしより ${q('こ')} おおい？` },
+    { e: 'dog', c: 'ひき', e2: 'cat', f: (a, b, n, q) => `いぬが ${n(a, 'ひき')}、ねこが ${n(b, 'ひき')} います。いぬは ねこより ${q('ひき')} おおい？` },
+    { e: 'car', c: 'だい', e2: 'bus', f: (a, b, n, q) => `くるまが ${n(a, 'だい')}、バスが ${n(b, 'だい')} あります。くるまは バスより ${q('だい')} おおい？` },
+  ],
+  mul: [
+    { e: 'donut', c: 'こ', f: (a, b, n, q) => `ドーナツが 1はこに ${n(a, 'こ')}ずつ はいっています。${n(b, 'はこ')}では、ぜんぶで ${q('こ')}？` },
+    { e: 'strawberry', c: 'こ', f: (a, b, n, q) => `ケーキ 1こに いちごを ${n(a, 'こ')}ずつ のせます。ケーキ ${n(b, 'こ')}では、いちごは ぜんぶで ${q('こ')}？` },
+    { e: 'apple', c: 'こ', f: (a, b, n, q) => `りんごが 1ふくろに ${n(a, 'こ')}ずつ はいっています。${n(b, 'ふくろ')}では、ぜんぶで ${q('こ')}？` },
+    { e: 'car', c: 'にん', each: 4, f: (a, b, n, q) => `くるま 1だいに ${n(a, 'にん')}ずつ のります。${n(b, 'だい')}では、みんなで ${q('にん')}？` },
+    { e: 'octopus', c: 'ほん', each: 8, f: (a, b, n, q) => `たこの あしは ${n(a, 'ほん')}です。たこ ${n(b, 'ひき')}では、あしは ぜんぶで ${q('ほん')}？` },
+    { e: 'beetle', c: 'ほん', each: 6, f: (a, b, n, q) => `かぶとむしの あしは ${n(a, 'ほん')}です。かぶとむし ${n(b, 'ひき')}では、あしは ぜんぶで ${q('ほん')}？` },
+  ],
+  div: [
+    { e: 'strawberry', c: 'こ', f: (a, b, n, q) => `いちごが ${n(a, 'こ')} あります。${n(b, 'にん')}で おなじ かずずつ わけます。ひとりぶんは ${q('こ')}？` },
+    { e: 'donut', c: 'こ', f: (a, b, n, q) => `ドーナツが ${n(a, 'こ')} あります。1はこに ${n(b, 'こ')}ずつ いれると、${q('はこ')} できる？` },
+    { e: 'carrot', c: 'ほん', f: (a, b, n, q) => `にんじんが ${n(a, 'ほん')} あります。うさぎ ${n(b, 'ひき')}に おなじ かずずつ あげます。1ぴきぶんは ${q('ほん')}？` },
+    { e: 'apple', c: 'こ', f: (a, b, n, q) => `りんごが ${n(a, 'こ')} あります。1ふくろに ${n(b, 'こ')}ずつ いれると、${q('ふくろ')} できる？` },
+    { e: 'riceball', c: 'こ', f: (a, b, n, q) => `おにぎりが ${n(a, 'こ')} あります。${n(b, 'にん')}で おなじ かずずつ わけます。ひとりぶんは ${q('こ')}？` },
+  ],
+};
+function storyQ(s, max) {
+  const add = STORY.add.includes(s), lo = max > 20 ? 11 : 1;
+  const a = add ? R(Math.max(2, lo), max - Math.max(2, lo)) : R(Math.max(3, lo + 5), max), b = add ? R(lo, max - a) : R(lo, a - 1), ans = add ? a + b : a - b;
+  // かずが ちいさい ときは、かぞえて たしかめられる ように 絵を ならべる
+  const pic = s.e2 ? (a <= 9 ? pairHTML(a, s.e, b, s.e2) : tagHTML([[s.e, cnt(a, s.c)], [s.e2, cnt(b, s.c)]]))
+    : add ? (a <= 9 && b <= 9 ? pairHTML(a, s.e, b, s.e, '＋') : tagHTML([[s.e, cnt(a, s.c)], [s.e, cnt(b, s.c)]]))
+      : a <= 15 ? itemsHTML(a, s.e, `k${b}`) : tagHTML([[s.e, cnt(a, s.c)]]);
+  return Q('story', { html: pic, ...both((n, q) => s.f(a, b, n, q)), options: numOptions(ans, { min: 0, max: max + 10, extra: [add ? a - b : a + b] }), answer: ans, after: `${numEn(a)} ${add ? 'plus' : 'minus'} ${numEn(b)} is ${numEn(ans)}.`, explain: `${a} ${add ? '＋' : '−'} ${b} ＝ ${ans}` });
+}
 
 // レベルごとの もんだいの まぜかた（[作り方, おもさ]）
 const PLAN = {
   1: [[() => GEN.count(10), 4], [() => GEN.compare(), 2], [() => GEN.shape(), 2], [() => GEN.next(10), 2], [() => GEN.clock('hour'), 2], [() => GEN.addPic(5), 1]],
   2: [[() => GEN.count(20), 2], [() => GEN.addPic(10), 3], [() => GEN.subPic(10), 3], [() => GEN.next(20), 1], [() => GEN.clock('half'), 2], [() => GEN.story(10), 2], [() => GEN.compare(), 1], [() => GEN.add(1, 5), 2]],
   3: [[() => GEN.add(1, 9), 2], [() => GEN.add(2, 9, true), 3], [() => GEN.sub(1, 10), 2], [() => GEN.sub(11, 18, true), 2], [() => GEN.tens(), 1], [() => GEN.seq(), 2], [() => GEN.clock('five'), 2], [() => GEN.money([1, 5, 10, 50, 100]), 2], [() => GEN.story(20), 2]],
-  4: [[() => GEN.add(10, 99), 2], [() => GEN.sub(10, 99), 2], [() => GEN.mul(true), 2], [() => GEN.mul(false), 4], [() => GEN.clock('min'), 2], [() => GEN.later(), 1], [() => GEN.frac([2, 3, 4]), 2], [() => GEN.unit(4), 1], [() => GEN.money([10, 50, 100, 500]), 1]],
-  5: [[() => GEN.div(false), 3], [() => GEN.div(true), 2], [() => GEN.mul2(), 2], [() => GEN.mul(false), 1], [() => GEN.fracAdd(), 2], [() => GEN.frac([2, 3, 4, 5, 6, 8]), 1], [() => GEN.later(), 2], [() => GEN.unit(5), 1], [() => GEN.add(100, 999), 1], [() => GEN.sub(100, 999), 1]],
+  4: [[() => GEN.add(10, 99), 2], [() => GEN.sub(10, 99), 2], [() => GEN.mul(true), 2], [() => GEN.mul(false), 4], [() => GEN.clock('min'), 2], [() => GEN.later(), 1], [() => GEN.frac([2, 3, 4]), 2], [() => GEN.unit(4), 1], [() => GEN.money([10, 50, 100, 500]), 1], [() => GEN.story(99), 1], [() => GEN.storyMul(), 2]],
+  5: [[() => GEN.div(false), 3], [() => GEN.div(true), 2], [() => GEN.mul2(), 2], [() => GEN.mul(false), 1], [() => GEN.fracAdd(), 2], [() => GEN.frac([2, 3, 4, 5, 6, 8]), 1], [() => GEN.later(), 2], [() => GEN.unit(5), 1], [() => GEN.add(100, 999), 1], [() => GEN.sub(100, 999), 1], [() => GEN.storyMul(), 1], [() => GEN.storyDiv(), 2]],
 };
 function pickPlan(level) {
   const plan = PLAN[level] || PLAN[1], total = plan.reduce((s, x) => s + x[1], 0);
