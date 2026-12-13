@@ -6,7 +6,7 @@
 try { importScripts('./asset-hashes.js'); } catch (e) {}
 const HASH = self.ASSET_HASH || {};
 const SCOPE = new URL('./', self.location).pathname;
-const VERSION = 'cq-v98';
+const VERSION = 'cq-v99';
 const ASSETS = 'cq-assets-v2';
 const BG_FILES = ['top', 'dino-study', 'dino-result', 'dino-exchange', 'dino-home', 'dino-nest', 'dino-shop', 'dino-zukan', 'santa', 'papa', 'rest', 'night', 'endogame-adventure', 'hero', 'title', 'hub', 'study', 'select', 'build-day', 'build-sunset', 'build-night', 'exchange', 'ghosts', 'workshop', 'habitat-jungle', 'habitat-volcano', 'habitat-coast']
   .map(n => `./bg/${n}.jpg`);
@@ -22,7 +22,7 @@ const RALLY = ['chibi', 'taxi', 'truck', 'police', 'ambulance', 'bus', 'fire', '
 const TORIDE = ['tsuruga.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'hero.png', 'foe.png', 'boss.png', 'yagura.png', 'ozutsu.png'].map(f => `./cards/toride-${f}`);
 const MANAMON = Object.keys(HASH).filter(f => f.startsWith('cards/manamon/')).map(f => './' + f);
 // さんすうの もんだいの 絵（js/math.js）
-const MATH_ART = ['apple', 'banana', 'beetle', 'bird', 'bus', 'car', 'carrot', 'cat', 'chick', 'cupcake', 'dog', 'donut', 'fish', 'frog', 'ladybug', 'math', 'octopus', 'pear', 'penguin', 'riceball', 'star', 'strawberry', 'sunflower', 'trex'].map(n => `./cards/shadow/${n}.png`);
+const MATH_ART = ['apple', 'banana', 'beetle', 'bird', 'bus', 'car', 'carrot', 'cat', 'chick', 'cupcake', 'dog', 'donut', 'fish', 'frog', 'ladybug', 'octopus', 'pear', 'penguin', 'riceball', 'star', 'strawberry', 'sunflower', 'trex'].map(n => `./cards/shadow/${n}.png`);
 const IMAGES = [
   ...MANAMON, ...MATH_ART,
   './cards/himeji.jpg', './cards/dino-trex.jpg', './cards/dino-trex-baby.jpg', './cards/dino-care.jpg', './cards/santa.jpg', './cards/santa-card.jpg', './cards/rally-card.jpg', ...RALLY, ...TORIDE,
