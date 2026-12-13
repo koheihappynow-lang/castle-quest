@@ -97,6 +97,9 @@ body[data-screen="home"] .title{color:#ffe14d}
 .area .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .area .mini{width:54px;height:54px;background:rgba(255,255,255,.75);border-radius:14px;display:flex;align-items:center;justify-content:center}
 .area .mini .mm-svg{width:50px;height:50px}
+.area .mini.got{position:relative;box-shadow:0 0 0 3px #3ddc84}.area .mini.got::after{content:"✓";position:absolute;right:-5px;top:-7px;width:20px;height:20px;border-radius:50%;background:#1f9d57;color:#fff;font-size:13px;line-height:20px;text-align:center;font-weight:900}
+.area .cnt{background:rgba(0,0,0,.35);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.area .btns button.wait{background:#5b5875;color:#fff;box-shadow:0 4px 0 #3a3850}
 .area .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .area .btns button{font-size:17px;padding:10px 16px}
 .area.lock{filter:grayscale(.9) brightness(.7)}
@@ -270,10 +273,14 @@ function logAnswer(q, c, ok) {
 
 // ---------- セーブ（こどもごと） ----------
 const SKEY = 'manamon-v1' + (PROF ? ':' + PROF.id : '');
-const blank = () => ({ v: 1, team: {}, partner: null, area: 0, seen: {}, bossWon: {}, tf: 1, st: { battles: 0, wins: 0, ans: 0, ok: 0 } });
+const blank = () => ({ v: 1, team: {}, partner: null, area: 0, seen: {}, bossWon: {}, met: {}, last: 0, tf: 1, st: { battles: 0, wins: 0, ans: 0, ok: 0 } });
 let SV = (() => { try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (s && s.v) return { ...blank(), ...s }; } catch (e) {} return blank(); })();
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(SV)); } catch (e) {} };
 const owned = id => !!SV.team[id];
+// ぬし：その ちずの まなモンを ぜんぶ なかまに すると ちょうせん できる（まえに かった ぬしとは いつでも もう いちど）
+const leftIn = i => AREAS[i].pool.filter(id => !owned(id));
+const bossOpen = i => !!SV.bossWon[i] || !leftIn(i).length;
+const hiki = n => n + (n === 3 ? 'びき' : [1, 6, 8, 10].includes(n) ? 'ぴき' : 'ひき');
 const P = () => SV.partner ? { sp: BY_NO[SV.partner], ...SV.team[SV.partner] } : null;
 
 function addExp(id, n) {
@@ -334,7 +341,7 @@ const VIEWS = {
         </div>
       </div>
       <div class="menu">
-        <button class="gb adv" data-act="go" data-to="map"><span class="t"><b>ぼうけんに いく</b><small>${a.name}の ぬしを たおそう！</small></span>${creatureSVG(boss, { size: 110, cls: SV.seen[boss.id] || owned(boss.id) ? '' : 'sil' })}</button>
+        <button class="gb adv" data-act="go" data-to="map"><span class="t"><b>ぼうけんに いく</b><small>${bossOpen(SV.area) ? `${a.name}の ぬしを たおそう！` : `${a.name}：あと ${hiki(leftIn(SV.area).length)}で ぬしに ちょうせん`}</small></span>${creatureSVG(boss, { size: 110, cls: SV.seen[boss.id] || owned(boss.id) ? '' : 'sil' })}</button>
         <button class="gb tr" data-act="train"><img class="ic" src="icons/ui/icon-math.png" alt=""><b>とっくん</b><small>10もんで つよくなる</small></button>
         <button class="gb fr" data-act="go" data-to="team"><span class="duo">${mates.map(i => creatureSVG(BY_NO[i], { size: 80 })).join('')}</span><b>なかま</b><small>${n}ひき いるよ</small></button>
         <button class="gb zu" data-act="go" data-to="zukan"><img class="ic" src="icons/ui/icon-dinobook.png" alt=""><b>ずかん</b><small>${n} / ${CREATURES.length} あつめた</small></button>
@@ -349,10 +356,10 @@ const VIEWS = {
       const lock = i > SV.area, b = BY_NO[a.boss];
       return `<div class="area ${lock ? 'lock' : ''}" style="background:linear-gradient(90deg,rgba(20,16,50,.62),rgba(20,16,50,.38) 55%,rgba(20,16,50,.08)),${bgUrl(i)} center 12%/cover no-repeat,${a.ground[1]}">
         <h3>${a.icon} ${i + 1}. ${a.name}</h3>
-        <div class="lv">やせいの まなモン：レベル ${a.lv[0]}〜${a.lv[1]}</div>
-        <div class="row">${a.pool.map(id => `<span class="mini ${SV.seen[id] || owned(id) ? '' : 'sil'}" title="${SV.seen[id] ? BY_NO[id].name : '？'}">${creatureSVG(BY_NO[id], { size: 50 })}</span>`).join('')}
+        <div class="lv">やせいの まなモン：レベル ${a.lv[0]}〜${a.lv[1]}　<b class="cnt">なかま ${a.pool.length - leftIn(i).length} / ${a.pool.length}</b></div>
+        <div class="row">${a.pool.map(id => `<span class="mini ${owned(id) ? 'got' : ''} ${SV.seen[id] || owned(id) ? '' : 'sil'}" title="${SV.seen[id] ? BY_NO[id].name : '？'}">${creatureSVG(BY_NO[id], { size: 50 })}</span>`).join('')}
           <span class="boss ${SV.bossWon[i] ? 'won' : ''}"><span class="mini ${SV.seen[a.boss] || owned(a.boss) ? '' : 'sil'}">${creatureSVG(b, { size: 50 })}</span>ぬし：${SV.seen[a.boss] || owned(a.boss) ? b.name : '？？？'} Lv${a.bossLv}</span></div>
-        ${lock ? `<div class="lv" style="margin-top:8px">🔒 まえの ちずの ぬしを たおすと いけるよ</div>` : `<div class="btns"><button data-act="wild" data-a="${i}">🌿 やせいと たたかう</button><button class="red" data-act="boss" data-a="${i}">👑 ぬしに ちょうせん</button></div>`}
+        ${lock ? `<div class="lv" style="margin-top:8px">🔒 まえの ちずの ぬしを たおすと いけるよ</div>` : `<div class="btns"><button data-act="wild" data-a="${i}">🌿 やせいと たたかう</button>${bossOpen(i) ? `<button class="red" data-act="boss" data-a="${i}">👑 ぬしに ちょうせん</button>` : `<button class="wait" data-act="bossLock" data-a="${i}">🔒 ぬし：あと ${hiki(leftIn(i).length)} なかまに しよう</button>`}</div>`}
       </div>`;
     }).join('')}</div></div>`;
   },
@@ -435,9 +442,21 @@ function markAnswer(q, chosen) {
 
 // ---------- バトル ----------
 let B = null;
+// やせいの まなモンの えらびかた：まだ なかまに していない まなモンを、あった かずの すくない じゅんに まんべんなく。
+// たまに（20%）なかまの まなモンも でる。おなじ まなモンは できるだけ つづけて ださない
+function pickWild(i) {
+  const pool = AREAS[i].pool, left = leftIn(i), have = pool.filter(owned), met = id => SV.met[id] || 0;
+  const rest = have.filter(id => id !== SV.last);
+  const again = left.length && rest.length && !SV.lastHad && Math.random() < .2;   // なかまは 2かい つづけて ださない
+  let c = again ? rest : left.length ? left : pool;
+  if (c.length > 1) c = c.filter(id => id !== SV.last);
+  const min = Math.min(...c.map(met)), id = pick(c.filter(x => met(x) === min));
+  SV.met[id] = met(id) + 1; SV.last = id; SV.lastHad = again;
+  return id;
+}
 function makeFoe(areaIdx, boss) {
   const a = AREAS[areaIdx];
-  const id = boss ? a.boss : pick(a.pool);
+  const id = boss ? a.boss : pickWild(areaIdx);
   const lv = boss ? a.bossLv : R(a.lv[0], a.lv[1]);
   const sp = BY_NO[id];
   const max = Math.round(statAt(sp.hp, lv) * (boss ? 1.5 : 1));
@@ -602,10 +621,11 @@ async function catchAnswer(o) {
     sfx.bonus();
     SV.team[f.sp.id] = { lv: f.lv, exp: 0 }; save();
     await wait(600);
-    sayJa(`${f.sp.name}が なかまに なった`);
+    const left = leftIn(B.area).length, open = bossOpen(B.area);
+    sayJa(`${f.sp.name}が なかまに なった。` + (left ? (open ? '' : `あと${hiki(left)}で、ぬしに挑戦できるよ`) : 'ぬしに挑戦できるよ！'));
     overlay(`<h2 class="pop">🎉 ゲット！</h2>${creatureSVG(f.sp, { size: 200, cls: 'breathe pop' })}
-      <div class="lines">${f.sp.name}（レベル ${f.lv}）が\nなかまに なった！</div><p class="about">${f.sp.about}</p>
-      <div class="btnrow"><button class="go" data-act="setPartnerGo" data-id="${f.sp.id}">いっしょに たたかう</button><button data-act="go" data-to="map">ちずへ</button></div>`);
+      <div class="lines">${f.sp.name}（レベル ${f.lv}）が\nなかまに なった！${left ? (open ? '' : `\nあと ${hiki(left)}で ぬしに ちょうせん！`) : '\n👑 ぬしに ちょうせん できるよ！'}</div><p class="about">${f.sp.about}</p>
+      <div class="btnrow">${left ? '' : `<button class="red" data-act="bossGo" data-a="${B.area}">👑 ぬしに ちょうせん</button>`}<button class="go" data-act="setPartnerGo" data-id="${f.sp.id}">いっしょに たたかう</button><button data-act="go" data-to="map">ちずへ</button></div>`);
     CATCH = null;
   } else {
     sfx.wrong();
@@ -696,7 +716,9 @@ const ACT = {
   },
   poke: () => { sfx.tap(); const s = document.querySelector('.hero .mm-svg'); s?.animate([{ transform: 'none' }, { transform: 'translateY(-24px) rotate(-4deg)' }, { transform: 'none' }], { duration: 450 }); sayJa(P().sp.name); },
   wild: d => { sfx.tap(); startBattle(+d.a, false); },
-  boss: d => { sfx.tap(); startBattle(+d.a, true); },
+  boss: d => { if (!bossOpen(+d.a)) return ACT.bossLock(d); sfx.tap(); startBattle(+d.a, true); },
+  bossLock: d => { sfx.tap(); sayJa(`あと${hiki(leftIn(+d.a).length)}、仲間にすると、ぬしに挑戦できるよ`); },
+  bossGo: d => { closeOv(); ACT.boss(d); },
   again: () => { const a = B.area, boss = B.foe.boss; closeOv(); startBattle(a, !!boss); },
   run: () => { if (!B || B.over || B.busy) return; stopTimer(); B = null; sfx.tap(); go('map'); },
   ans: d => { if (CATCH) return catchAnswer(d.o); if (screen === 'battle') return battleAnswer(d.o); if (screen === 'train') return trainAnswer(d.o); },
