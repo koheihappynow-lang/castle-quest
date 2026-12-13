@@ -93,7 +93,7 @@ export class GLBDino extends DinoBase {
     }
     // まえ足（四本足の 恐竜）：cfg.frontLegsLR = { L: {hip（かた）, knee（ひじ）, ankle（てくび）, toe}, R: {...} }
     if (cfg.frontLegsLR) {
-      const F = cfg.frontLegsLR, near = Math.min(K - 1, polyInfo(V(F.L.hip[0], F.L.hip[1]), sp).i + 1);
+      const F = cfg.frontLegsLR, near = Math.min((cfg.neckFrom ?? K - 3) - 1, polyInfo(V(F.L.hip[0], F.L.hip[1]), sp).i + 1);
       for (const side of [-1, 1]) {
         const c = F[side > 0 ? 'L' : 'R'], zOf = q => (q[2] ?? c.hip[2]);
         const pts = [V(c.hip[0], c.hip[1], zOf(c.hip)), V(c.knee[0], c.knee[1], zOf(c.knee)), V(c.ankle[0], c.ankle[1], zOf(c.ankle)), V(c.toe[0], c.toe[1], zOf(c.toe))];
@@ -138,6 +138,10 @@ export class GLBDino extends DinoBase {
         const ws = [];
         const f = sstep(0, 1, spi.f);
         let spineW = 1;
+        if (cfg.headOver) {
+          const h = cfg.headOver, w = sstep(h.x - 0.15, h.x + 0.25, v.x) * sstep(h.y - 0.15, h.y + 0.15, v.y);
+          if (w > 0) { ws.push([K - 1, w]); spineW = 1 - w; }
+        }
         // 足
         for (const L2 of legDefs) {
           if (v.z * L2.side < -0.05 || v.y > L2.pts[0].y + (cfg.legTop ?? 0.25)) continue;
@@ -380,4 +384,92 @@ export const IGUANO_BABY_RIG = {
   neckX: 0.7, fluff: false,
   scale: [0.2, 0.4], headScale: [1, 1], eyeScale: [1, 1],
   acc: { head: { pos: [-0.5, 0.05, 0], scale: 2.1 }, neck: { pos: [0, -0.1, 0], scale: 1.8 }, back: { pos: [0, 0.6, 0], scale: 1.6 } },
+};
+// ---------- パラサウロロフス（2026-12-13・とさかは あたまと いっしょに うごく） ----------
+export const PARA_ADULT_RIG = {
+  length: 10, yaw: Math.PI / 2, hip: 6, neckFrom: 8,
+  spine: [[0.1, 1.76], [1.05, 1.93], [2.0, 2.0], [2.94, 2.17], [3.89, 2.4], [4.84, 2.62], [5.79, 2.77], [6.52, 2.75], [7.24, 2.5], [7.9, 2.5], [8.5, 3.2]],
+  headOver: { x: 7.3, y: 3.3 },
+  legsLR: {
+    L: { hip: [5.79, 2.35, 0.43], knee: [5.82, 1.32, 0.54], ankle: [5.66, 0.59, 0.52], toe: [6.12, 0.15, 0.62] },
+    R: { hip: [5.79, 2.35, -0.51], knee: [5.56, 1.32, -0.55], ankle: [5.32, 0.59, -0.5], toe: [5.54, 0.15, -0.65] },
+  },
+  legTop: 0.15,
+  arms: { shoulder: [7.12, 2.1, 0.33], hand: [7.52, 1.21] },
+  jaw: { pivot: [8.85, 3.25], tip: [9.92, 3.1] }, jawMul: 0.3,
+  snout: [9.95, 3.23],
+  neckX: 0.8, fluff: false,
+  scale: [0.2, 0.55], headScale: [1, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [0.1, 0.5, 0], scale: 1.1 }, neck: { pos: [0, 0, 0], scale: 1.1 }, back: { pos: [0, 0.35, 0], scale: 1.1 } },
+};
+// あかちゃんは 四本足で 立っている
+export const PARA_BABY_RIG = {
+  length: 10, yaw: Math.PI / 2, hip: 6, neckFrom: 8,
+  spine: [[0.1, 2.87], [0.78, 3.03], [1.46, 3.15], [2.14, 3.11], [2.82, 3.31], [3.51, 3.53], [4.19, 3.66], [5.32, 3.71], [6.2, 3.65], [6.9, 4.1], [7.5, 4.5]],
+  headOver: { x: 6.9, y: 4.2 },
+  legsLR: {
+    L: { hip: [4.1, 2.6, 0.85], knee: [3.72, 1.4, 0.85], ankle: [3.7, 0.65, 0.9], toe: [4.15, 0.15, 1.05] },
+    R: { hip: [4.1, 2.6, -0.85], knee: [3.75, 1.4, -0.87], ankle: [3.74, 0.65, -0.86], toe: [4.16, 0.15, -1.02] },
+  },
+  frontLegsLR: {
+    L: { hip: [6.4, 2.6, 0.85], knee: [6.19, 1.4, 0.89], ankle: [6.22, 0.65, 0.85], toe: [6.75, 0.15, 1.03] },
+    R: { hip: [6.4, 2.6, -0.85], knee: [6.2, 1.4, -0.92], ankle: [6.24, 0.65, -0.82], toe: [6.7, 0.15, -1.08] },
+  },
+  legTop: 0.15,
+  jaw: { pivot: [8.85, 4.5], tip: [9.92, 4.1] }, jawMul: 0.3,
+  snout: [9.95, 4.28],
+  neckX: 0.7, fluff: false,
+  scale: [0.2, 0.4], headScale: [1, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [0.7, 0.85, 0], scale: 2.1 }, neck: { pos: [0, -0.1, 0], scale: 1.8 }, back: { pos: [0, 0.6, 0], scale: 1.6 } },
+};
+// ---------- フクイラプトル（2026-12-13） ----------
+export const FUKUI_ADULT_RIG = {
+  length: 10, yaw: Math.PI / 2, hip: 6, neckFrom: 8,
+  spine: [[0.1, 2.08], [1.07, 2.22], [2.03, 2.26], [3, 2.23], [3.97, 2.21], [4.93, 2.29], [5.9, 2.42], [6.6, 2.39], [7.3, 2.3], [8, 2.4], [8.7, 2.8]],
+  legsLR: {
+    L: { hip: [5.9, 2.11, 0.32], knee: [5.49, 1.18, 0.49], ankle: [5.1, 0.53, 0.45], toe: [5.47, 0.15, 0.58] },
+    R: { hip: [5.9, 2.11, -0.37], knee: [6.01, 1.18, -0.44], ankle: [5.89, 0.53, -0.46], toe: [6.38, 0.15, -0.57] },
+  },
+  legTop: 0.15,
+  arms: { shoulder: [7.04, 2.05, 0.45], hand: [7.44, 0.82] },
+  jaw: { pivot: [8.85, 2.65], tip: [9.92, 2.48] }, jawMul: 0.35,
+  snout: [9.95, 2.53],
+  neckX: 0.8, fluffLen: 0.07,
+  scale: [0.2, 0.55], headScale: [1.3, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [-0.2, 0.05, 0], scale: 1.1 }, neck: { pos: [0, 0, 0], scale: 1.0 }, back: { pos: [0, 0.3, 0], scale: 1.0 } },
+};
+export const FUKUI_BABY_RIG = {
+  length: 10, yaw: Math.PI / 2, hip: 6, neckFrom: 8,
+  spine: [[0.1, 2.38], [0.93, 2.61], [1.77, 2.78], [2.6, 2.67], [3.44, 2.69], [4.27, 2.67], [5.1, 2.72], [6, 2.59], [6.9, 3.2], [7.8, 3.85], [8.7, 4.14]],
+  legsLR: {
+    L: { hip: [5.1, 2.25, 0.75], knee: [4.85, 1.26, 0.85], ankle: [4.46, 0.56, 0.75], toe: [4.89, 0.15, 0.9] },
+    R: { hip: [5.3, 2.25, -0.75], knee: [5.5, 1.26, -0.85], ankle: [5.45, 0.56, -0.85], toe: [6.05, 0.15, -0.9] },
+  },
+  legTop: 0.12,
+  arms: { shoulder: [7.01, 2.49, 0.6], hand: [7.41, 1.3] },
+  jaw: { pivot: [8.85, 3.6], tip: [9.92, 3.2] }, jawMul: 0.3,
+  snout: [9.95, 3.33],
+  neckX: 0.7, fluffLen: 0.14,
+  scale: [0.2, 0.4], headScale: [1, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [-0.5, 0.05, 0], scale: 2.1 }, neck: { pos: [0, -0.1, 0], scale: 1.8 }, back: { pos: [0, 0.6, 0], scale: 1.6 } },
+};
+// ---------- トリケラトプス（2026-12-13・はじめての 四本足。えりかざりと つのは あたまと いっしょに うごく） ----------
+// あかちゃんの モデルは 足が 5本に なって しまったので つくりなおし。それまでは おとなを ちいさくして つかう
+export const TRICERA_ADULT_RIG = {
+  length: 10, yaw: Math.PI / 2, hip: 6, neckFrom: 9,
+  spine: [[0.1, 1.45], [0.6, 1.5], [1.1, 1.65], [1.6, 1.88], [2.1, 2.12], [2.65, 2.4], [3.3, 2.6], [4.5, 2.8], [5.7, 2.75], [6.7, 2.65], [7.5, 2.6]],
+  headOver: { x: 7.15, y: 1.75 },
+  legsLR: {
+    L: { hip: [3.8, 2.0, 0.9], knee: [3.96, 1.2, 1.0], ankle: [3.91, 0.5, 1.02], toe: [4.1, 0.15, 1.01] },
+    R: { hip: [2.8, 2.0, -0.55], knee: [2.5, 1.2, -0.54], ankle: [2.4, 0.5, -0.51], toe: [2.42, 0.15, -0.56] },
+  },
+  frontLegsLR: {
+    L: { hip: [6.4, 2.1, 0.8], knee: [6.45, 1.2, 0.81], ankle: [6.63, 0.5, 0.81], toe: [6.87, 0.15, 0.76] },
+    R: { hip: [5.8, 2.1, -0.82], knee: [5.5, 1.2, -0.85], ankle: [5.38, 0.5, -0.88], toe: [5.45, 0.15, -0.88] },
+  },
+  legTop: 0.1,
+  snout: [9.45, 1.9],
+  neckX: 0.8, fluff: false, tint: [1.35, 1.3, 1.2],
+  scale: [0.2, 0.55], headScale: [1.2, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [0.6, 1.0, 0], scale: 1.1 }, neck: { pos: [0, 0, 0], scale: 1.3 }, back: { pos: [0, 0.6, 0], scale: 1.2 } },
 };

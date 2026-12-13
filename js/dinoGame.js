@@ -7,7 +7,7 @@ import {
 import { CURRENCIES } from './castles.js';
 
 // 3Dが できている 恐竜（ほかは「じゅんびちゅう」）
-const READY = new Set(['trex', 'velociraptor', 'spinosaurus', 'iguanodon']);
+const READY = new Set(['trex', 'velociraptor', 'spinosaurus', 'iguanodon', 'parasaurolophus', 'triceratops', 'fukuiraptor']);
 // その恐竜の 国の おかね（すみかを 買うときに つかう）
 const DINO_CUR = { iguanodon: 'euro', fukuiraptor: 'yen' };
 const curOf = id => DINO_CUR[id] || 'dollar';
@@ -369,7 +369,8 @@ export function installDino(api) {
     const d = p.dino;
     if (!d.giftedFor) d.giftedFor = ['trex'];   // ティラノは さいしょの たまご
     let n = 0;
-    for (const id of READY) if (!d.giftedFor.includes(id)) { d.giftedFor.push(id); if (!d.owned[id]) { d.eggs++; n++; } }
+    for (const id of READY) if (!d.giftedFor.includes(id) && (id !== 'fukuiraptor' || rareOpen(p))) {   // ちょうレアは ひらいてから
+      d.giftedFor.push(id); if (!d.owned[id]) { d.eggs++; n++; } }
     if (d.giftedFor.length && n) save();
     return n;
   }

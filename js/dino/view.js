@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { initAssets, M, TEX, Batch, palm, roundTree, rr, setSeed } from '../diorama/engine.js';
 import { TRex } from './trex.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { GLBDino, TREX_ADULT_RIG, TREX_BABY_RIG, VELO_ADULT_RIG, VELO_BABY_RIG, SPINO_ADULT_RIG, SPINO_BABY_RIG, IGUANO_ADULT_RIG, IGUANO_BABY_RIG } from './rig.js';
+import { GLBDino, TREX_ADULT_RIG, TREX_BABY_RIG, VELO_ADULT_RIG, VELO_BABY_RIG, SPINO_ADULT_RIG, SPINO_BABY_RIG, IGUANO_ADULT_RIG, IGUANO_BABY_RIG, PARA_ADULT_RIG, PARA_BABY_RIG, FUKUI_ADULT_RIG, FUKUI_BABY_RIG, TRICERA_ADULT_RIG } from './rig.js';
 
 // AIで 作った 3Dモデル（ある 恐竜だけ）。swapAt：この そだち（0〜1）から おとなの モデルに かわる
 const GLB_MODELS = {
@@ -13,6 +13,9 @@ const GLB_MODELS = {
   // あかちゃんの モデルが まだ ない 恐竜は、おとなの モデルを ちいさく して つかう
   velociraptor: { baby: ['models/velociraptor-baby.glb', VELO_BABY_RIG], adult: ['models/velociraptor-adult.glb', VELO_ADULT_RIG], swapAt: 0.55 },
   spinosaurus: { baby: ['models/spinosaurus-baby.glb', SPINO_BABY_RIG], adult: ['models/spinosaurus-adult.glb', SPINO_ADULT_RIG], swapAt: 0.55 },
+  parasaurolophus: { baby: ['models/parasaurolophus-baby.glb', PARA_BABY_RIG], adult: ['models/parasaurolophus-adult.glb', PARA_ADULT_RIG], swapAt: 0.55 },
+  fukuiraptor: { baby: ['models/fukuiraptor-baby.glb', FUKUI_BABY_RIG], adult: ['models/fukuiraptor-adult.glb', FUKUI_ADULT_RIG], swapAt: 0.55 },
+  triceratops: { baby: ['models/triceratops-adult.glb', TRICERA_ADULT_RIG], adult: ['models/triceratops-adult.glb', TRICERA_ADULT_RIG], swapAt: 0.55 },
   iguanodon: { baby: ['models/iguanodon-baby.glb', IGUANO_BABY_RIG], adult: ['models/iguanodon-adult.glb', IGUANO_ADULT_RIG], swapAt: 0.55 },
 };
 const glbCache = {};
