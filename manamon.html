@@ -132,7 +132,7 @@ body[data-screen="home"] .title{color:#ffe14d}
 .qtype{font-weight:900;color:var(--soft);font-size:15px}
 .qhead button{font-size:15px;padding:6px 12px;box-shadow:0 3px 0 rgba(0,0,0,.15);background:#eef0ff}
 .qtext{font-weight:900;font-size:clamp(17px,3.6vw,23px);text-align:center;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-.qpic{flex:1;min-height:0;display:flex;flex-direction:column;gap:2cqh;align-items:center;justify-content:center;overflow:hidden;container-type:size;border-radius:20px;border:3px solid #d5e6f5;
+.qpic{flex:1;min-height:96px;display:flex;flex-direction:column;gap:2cqh;align-items:center;justify-content:center;overflow:hidden;container-type:size;border-radius:20px;border:3px solid #d5e6f5;
   background:radial-gradient(60% 34% at 50% 100%,rgba(255,255,255,.5),transparent),linear-gradient(180deg,#c9ecff 0,#eefaff 56%,#cfeeb0 56%,#a9dc84 100%)}
 .qpic>*{max-height:100%}
 .qpic svg{height:88cqh;max-width:92cqw;width:auto}
@@ -196,6 +196,16 @@ body[data-screen="home"] .title{color:#ffe14d}
 /* まく（けっか・ゲット） */
 .ov{position:fixed;inset:0;background:rgba(20,18,50,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .ov .card{width:min(480px,100%);max-height:100%;overflow-y:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+/* ゲット チャンス：もんだいの 絵の わくに かならず 高さを もたせる（ないと 絵が きえる） */
+.ov .card:has(.catchq){width:min(680px,100%)}
+.catchq{display:grid;gap:8px;width:100%;justify-items:center}
+.catchq .who{display:flex;flex-direction:column;align-items:center;gap:6px}
+.catchq .mm-svg{width:min(34vw,17dvh,180px)}
+.catchq .lines{font-size:16px;line-height:1.45}
+.catchq .qbox{width:100%;box-sizing:border-box;box-shadow:none;padding:6px 4px}
+.catchq .qpic{flex:none;width:100%;box-sizing:border-box;height:clamp(150px,27dvh,300px)}
+@media (min-width:700px) and (min-aspect-ratio:5/4){.ov .card:has(.catchq){width:min(960px,100%)}.catchq{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);align-items:center}.catchq h2{font-size:clamp(20px,2.5vw,30px);white-space:nowrap}.catchq .mm-svg{width:min(26vw,36dvh,260px)}.catchq .qpic{height:clamp(130px,38dvh,340px)}}
+@media (max-width:480px){.catchq .mm-svg{width:min(26vw,11dvh)}.catchq .qpic{height:clamp(130px,23dvh,200px)}.catchq .lines{font-size:14px}}
 .ov h2{margin:0;font-size:clamp(24px,6vw,34px)}
 .ov .mm-svg{width:min(48vw,200px);height:auto}
 .ov .lines{font-weight:900;font-size:18px;line-height:1.6;white-space:pre-line}
@@ -571,9 +581,9 @@ function startCatch() {
   const f = B.foe;
   CATCH = { tries: 0, q: newQ() };
   const bq = $('qbox'); if (bq) { bq.innerHTML = ''; bq.removeAttribute('id'); }  // うしろの バトルの もんだいは けす
-  overlay(`<h2>✨ ゲット チャンス！</h2>${creatureSVG(f.sp, { size: 160, cls: 'breathe' })}
-    <div class="lines" style="font-size:16px">もんだいに せいかいすると\n${f.sp.name}が なかまに なるよ（じかんは ゆっくりで いいよ）</div>
-    <div class="qbox" id="qbox" style="width:100%;min-height:300px"></div>`);
+  overlay(`<div class="catchq"><div class="who"><h2>✨ ゲット チャンス！</h2>${creatureSVG(f.sp, { size: 160, cls: 'breathe' })}
+    <div class="lines">もんだいに せいかいすると\n${f.sp.name}が なかまに なるよ\n（じかんは ゆっくりで いいよ）</div></div>
+    <div class="qbox" id="qbox"></div></div>`);
   showCatchQ();
 }
 function showCatchQ() {

@@ -183,35 +183,30 @@ const SCREENS = {
       </header>
       <h2 class="games-title">どの ゲームで あそぶ？</h2>
       <div class="game-cards">
+        <button class="game-card manamon" data-act="playGame" data-g="manamon">
+          <span class="gc-art manamon-art">${creatureSVG(MANAMON[3], { size: 110, flip: true })}${creatureSVG(MANAMON[1], { size: 130, flip: true })}${creatureSVG(MANAMON[2], { size: 110 })}</span>
+          <span class="gc-badge">📕 ${manamonCount(p)} / ${Object.keys(MANAMON).length}ぴき</span>
+          <span class="gc-cap"><span class="gc-name">まなモン バトル</span><span class="gc-sub">さんすうで たたかって なかまを ふやそう</span></span>
+        </button>
         <button class="game-card castle" data-act="playGame" data-g="castle">
           <span class="gc-art" style="background-image:url(cards/himeji.jpg)"></span>
-          <span class="gc-name">キャッスルクエスト</span>
-          <span class="gc-sub">えいごで せかいの おしろを たてよう</span>
           <span class="gc-badge">🏰 かんせい ${doneN}</span>
+          <span class="gc-cap"><span class="gc-name">キャッスルクエスト</span><span class="gc-sub">えいごで せかいの おしろを たてよう</span></span>
         </button>
         <button class="game-card dino" data-act="playGame" data-g="dino">
           <span class="gc-art dino-art" role="img" aria-label="子どもたちが赤ちゃん恐竜をお世話している"></span>
-          <span class="gc-name">ダイナソークエスト</span>
-          <span class="gc-sub">えいごで きょうりゅうを そだてよう</span>
           <span class="gc-badge soon">🥚 おためし ちゅう</span>
+          <span class="gc-cap"><span class="gc-name">ダイナソークエスト</span><span class="gc-sub">えいごで きょうりゅうを そだてよう</span></span>
         </button>
         <button class="game-card rally" data-act="playGame" data-g="rally">
           <span class="gc-art rally-art"><img src="cards/rally-card.jpg" alt="" onload="this.nextElementSibling.remove()" onerror="this.remove()"><span>🚗</span></span>
-          <span class="gc-name">ぶーぶーラリー</span>
-          <span class="gc-sub">コインを あつめて くるまを ふやそう</span>
-          <span class="gc-badge">🏁 コース 10・くるま 15</span>
+          <span class="gc-badge">🏁 コース 10</span>
+          <span class="gc-cap"><span class="gc-name">ぶーぶーラリー</span><span class="gc-sub">コインを あつめて くるまを ふやそう</span></span>
         </button>
         <button class="game-card toride" data-act="playGame" data-g="toride">
           <span class="gc-art" style="background-image:url(cards/toride-tsuruga.jpg)"></span>
-          <span class="gc-name">あかつきの とりで</span>
-          <span class="gc-sub">あいづの さむらいで おしろを まもろう</span>
-          <span class="gc-badge">⚔️ くに 14・れきし まめちしき</span>
-        </button>
-        <button class="game-card manamon" data-act="playGame" data-g="manamon">
-          <span class="gc-art manamon-art">${creatureSVG(MANAMON[3], { size: 110, flip: true })}${creatureSVG(MANAMON[1], { size: 130, flip: true })}${creatureSVG(MANAMON[2], { size: 110 })}</span>
-          <span class="gc-name">まなモン バトル</span>
-          <span class="gc-sub">さんすうで たたかって なかまを ふやそう</span>
-          <span class="gc-badge">📕 ${manamonCount(p)} / ${Object.keys(MANAMON).length}ぴき</span>
+          <span class="gc-badge">⚔️ くに 14</span>
+          <span class="gc-cap"><span class="gc-name">あかつきの とりで</span><span class="gc-sub">あいづの さむらいで おしろを まもろう</span></span>
         </button>
       </div>
     </div>`;
