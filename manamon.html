@@ -288,7 +288,13 @@ function tuneLevel(q, ok, fast) {
 const owned = id => !!SV.team[id];
 // ぬし：その ちずの まなモンを ぜんぶ なかまに すると ちょうせん できる（まえに かった ぬしとは いつでも もう いちど）
 const leftIn = i => AREAS[i].pool.filter(id => !owned(id));
-const bossOpen = i => !!SV.bossWon[i] || !leftIn(i).length;
+// ちず：まえの ちずの ぬしに かつと ひらく。SV.open＝ならびが かわる まえから ひらいて いた ちず（k）
+if (!SV.open) { SV.open = {}; for (let n = 0; n <= (SV.area || 0); n++) SV.open[n] = 1; }
+const won = i => !!SV.bossWon[AREAS[i].k];
+const areaOpen = i => i === 0 || !!SV.open[AREAS[i].k] || won(i - 1);
+// いま すすんで いる ちず：ひらいて いて、まだ ぬしに かって いない いちばん はじめ
+const curArea = () => { const i = AREAS.findIndex((_, n) => areaOpen(n) && !won(n)); return i < 0 ? AREAS.length - 1 : i; };
+const bossOpen = i => won(i) || !leftIn(i).length;
 const hiki = n => n + (n === 3 ? 'びき' : [1, 6, 8, 10].includes(n) ? 'ぴき' : 'ひき');
 const P = () => SV.partner ? { sp: BY_NO[SV.partner], ...SV.team[SV.partner] } : null;
 
@@ -310,7 +316,7 @@ const sayJa = t => { try { speech.ja(t); } catch (e) {} };
 const tbadge = t => `<span class="tbadge" style="background:${TYPES[t].col}">${TYPES[t].icon} ${TYPES[t].ja}</span>`;
 const expBar = m => `<div class="expbar" title="けいけんち"><i style="width:${m.lv >= 50 ? 100 : Math.round(m.exp / expNeed(m.lv) * 100)}%"></i></div>`;
 const hpCol = r => r > 0.5 ? '#35c76b' : r > 0.2 ? '#ffb020' : '#ff5a5f';
-const bgUrl = i => `url(cards/manamon/bg${i + 1}.webp)`;  // ちずごとの 背景
+const bgUrl = i => `url(cards/manamon/bg${AREAS[i].k + 1}.webp)`;  // ちずごとの 背景
 const backLink = `<a class="back" href="./#games" aria-label="EndoGame に もどる">⬅ もどる</a>`;
 const backBtn = to => `<button class="back" data-act="go" data-to="${to}">⬅ もどる</button>`;
 
@@ -320,7 +326,7 @@ function go(s) { screen = s; stopTimer(); render(); }
 function render() {
   if (!SV.partner && screen !== 'starter') screen = 'starter';
   document.body.dataset.screen = screen;
-  document.body.style.setProperty('--bgi', bgUrl(SV.area));
+  document.body.style.setProperty('--bgi', bgUrl(curArea()));
   app.innerHTML = VIEWS[screen]();
 }
 
@@ -337,7 +343,7 @@ const VIEWS = {
   },
 
   home: () => {
-    const p = P(), ids = Object.keys(SV.team).map(Number), n = ids.length, a = AREAS[SV.area], boss = BY_NO[a.boss];
+    const p = P(), ids = Object.keys(SV.team).map(Number), n = ids.length, ci = curArea(), a = AREAS[ci], boss = BY_NO[a.boss];
     const mates = [...ids.filter(i => i !== p.sp.id).slice(-1), p.sp.id];   // なかまボタンの 絵
     return `<div class="bar">${backLink}<h1 class="title">まなモン バトル</h1><span class="chip">${n} / ${CREATURES.length}ひき</span></div>
     <div class="home">
@@ -350,7 +356,7 @@ const VIEWS = {
         </div>
       </div>
       <div class="menu">
-        <button class="gb adv" data-act="go" data-to="map"><span class="t"><b>ぼうけんに いく</b><small>${bossOpen(SV.area) ? `${a.name}の ぬしを たおそう！` : `${a.name}：あと ${hiki(leftIn(SV.area).length)}で ぬしに ちょうせん`}</small></span>${creatureSVG(boss, { size: 110, cls: SV.seen[boss.id] || owned(boss.id) ? '' : 'sil' })}</button>
+        <button class="gb adv" data-act="go" data-to="map"><span class="t"><b>ぼうけんに いく</b><small>${bossOpen(ci) ? `${a.name}の ぬしを たおそう！` : `${a.name}：あと ${hiki(leftIn(ci).length)}で ぬしに ちょうせん`}</small></span>${creatureSVG(boss, { size: 110, cls: SV.seen[boss.id] || owned(boss.id) ? '' : 'sil' })}</button>
         <button class="gb tr" data-act="train"><img class="ic" src="icons/ui/icon-math.png" alt=""><b>とっくん</b><small>10もんで つよくなる</small></button>
         <button class="gb fr" data-act="go" data-to="team"><span class="duo">${mates.map(i => creatureSVG(BY_NO[i], { size: 80 })).join('')}</span><b>なかま</b><small>${n}ひき いるよ</small></button>
         <button class="gb zu" data-act="go" data-to="zukan"><img class="ic" src="icons/ui/icon-dinobook.png" alt=""><b>ずかん</b><small>${n} / ${CREATURES.length} あつめた</small></button>
@@ -362,12 +368,12 @@ const VIEWS = {
     const p = P();
     return `<div class="bar">${backBtn('home')}<h1 class="title">ぼうけんの ちず</h1><span class="chip">${p.sp.name} Lv${p.lv}</span></div>
     <div class="scroll"><div class="areas">${AREAS.map((a, i) => {
-      const lock = i > SV.area, b = BY_NO[a.boss];
+      const lock = !areaOpen(i), b = BY_NO[a.boss];
       return `<div class="area ${lock ? 'lock' : ''}" style="background:linear-gradient(90deg,rgba(20,16,50,.62),rgba(20,16,50,.38) 55%,rgba(20,16,50,.08)),${bgUrl(i)} center 12%/cover no-repeat,${a.ground[1]}">
         <h3>${a.icon} ${i + 1}. ${a.name}</h3>
         <div class="lv">やせいの まなモン：レベル ${a.lv[0]}〜${a.lv[1]}　<b class="cnt">なかま ${a.pool.length - leftIn(i).length} / ${a.pool.length}</b></div>
         <div class="row">${a.pool.map(id => `<span class="mini ${owned(id) ? 'got' : ''} ${SV.seen[id] || owned(id) ? '' : 'sil'}" title="${SV.seen[id] ? BY_NO[id].name : '？'}">${creatureSVG(BY_NO[id], { size: 50 })}</span>`).join('')}
-          <span class="boss ${SV.bossWon[i] ? 'won' : ''}"><span class="mini ${SV.seen[a.boss] || owned(a.boss) ? '' : 'sil'}">${creatureSVG(b, { size: 50 })}</span>ぬし：${SV.seen[a.boss] || owned(a.boss) ? b.name : '？？？'} Lv${bossLvOf(i)}</span></div>
+          <span class="boss ${won(i) ? 'won' : ''}"><span class="mini ${SV.seen[a.boss] || owned(a.boss) ? '' : 'sil'}">${creatureSVG(b, { size: 50 })}</span>ぬし：${SV.seen[a.boss] || owned(a.boss) ? b.name : '？？？'} Lv${bossLvOf(i)}</span></div>
         ${lock ? `<div class="lv" style="margin-top:8px">🔒 まえの ちずの ぬしを たおすと いけるよ</div>` : `<div class="btns"><button data-act="wild" data-a="${i}">🌿 やせいと たたかう</button>${bossOpen(i) ? `<button class="red" data-act="boss" data-a="${i}">👑 ぬしに ちょうせん</button>` : `<button class="wait" data-act="bossLock" data-a="${i}">🔒 ぬし：あと ${hiki(leftIn(i).length)} なかまに しよう</button>`}</div>`}
       </div>`;
     }).join('')}</div></div>`;
@@ -601,9 +607,9 @@ async function battleEnd(win) {
   if (ups.length) lines += `\n🎉 ${B.me.sp.name}は レベル ${ups[ups.length - 1]}に なった！`;
   let after = '';
   if (f.boss) {
-    const first = !SV.bossWon[B.area];
-    SV.bossWon[B.area] = 1;
-    if (B.area + 1 < AREAS.length && SV.area <= B.area) { SV.area = B.area + 1; lines += `\n🗺️ あたらしい ちず「${AREAS[B.area + 1].name}」に いけるように なった！`; }
+    const first = !won(B.area), had = B.area + 1 < AREAS.length && areaOpen(B.area + 1);
+    SV.bossWon[AREAS[B.area].k] = 1;
+    if (B.area + 1 < AREAS.length && !had) { lines += `\n🗺️ あたらしい ちず「${AREAS[B.area + 1].name}」に いけるように なった！`; }
     if (!owned(f.sp.id)) { SV.team[f.sp.id] = { lv: f.lv, exp: 0 }; lines += `\n👑 ぬしの ${f.sp.name}が なかまに なった！`; }
     if (B.area === AREAS.length - 1 && first) lines += `\n\n🏆 でんせつの まなモンに かった！\nきみは まなモン マスターだ！`;
   } else if (!owned(f.sp.id)) after = 'catch';
