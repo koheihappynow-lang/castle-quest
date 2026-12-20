@@ -581,7 +581,9 @@ function pickWild(i) {
 function makeFoe(areaIdx, boss) {
   const a = AREAS[areaIdx];
   const id = boss ? a.boss : pickWild(areaIdx);
-  const lv = boss ? bossLvOf(areaIdx) : R(a.lv[0], a.lv[1]);
+  // やせいは なかまの レベルの ちかく（-2〜+1）まで あがる。ちずの レベルより ひくくは ならない
+  const pl = SV.partner ? SV.team[SV.partner].lv : 0;
+  const lv = boss ? bossLvOf(areaIdx) : Math.min(50, Math.max(R(a.lv[0], a.lv[1]), pl + R(-2, 1)));
   const sp = BY_NO[id];
   const max = Math.round(statAt(sp.hp, lv) * (boss ? 1.5 : 1));
   return { sp, lv, max, hp: max, atk: Math.round(statAt(sp.atk, lv) * (boss ? 1.1 : 1)), boss };
@@ -632,7 +634,8 @@ async function battleAnswer(o) {
     sfx.correct();
     addExp(SV.partner, q.hard ? 6 : 2);
     const mult = typeMult(B.me.sp.type, B.foe.sp.type);
-    const dmg = Math.max(1, Math.round(B.me.atk * (fast ? 1.5 : 1) * (q.hard ? 1.5 : 1) * mult * (0.9 + Math.random() * 0.2)));
+    // 1かいで へらせるのは あいての さいだい たいりょくの 34%（はやい！は 45%）まで。つよく なっても 3かいは たたかう
+    const dmg = Math.max(1, Math.min(Math.ceil(B.foe.max * (fast ? .45 : .34)), Math.round(B.me.atk * (fast ? 1.5 : 1) * (q.hard ? 1.5 : 1) * mult * (0.9 + Math.random() * 0.2))));
     $('explain').innerHTML = fast ? '<span class="speedtag">⚡ はやい！ クリティカル！</span>' : 'せいかい！';
     afterOk(q);
     await attack('me', dmg, fast, mult);
