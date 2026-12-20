@@ -341,6 +341,11 @@ if (!SV.ord) {   // v106 までの ならび。つぎに すすんで いた ち
   old.forEach((k, n) => { if (n && SV.bossWon[old[n - 1]]) SV.open[k] = 1; });
   SV.ord = 1;
 }
+if ((SV.ord || 0) < 2) {   // 2026-12-20 までの ならび（ちずを とちゅうに 6つ たした）。すすんで いた ちずは ひらいた まま
+  const old = [0, 1, 2, 3, 4, 6, 7, 12, 8, 9, 13, 10, 5, 11];
+  old.forEach((k, n) => { if (n && SV.bossWon[old[n - 1]]) SV.open[k] = 1; });
+  SV.ord = 2;
+}
 const won = i => !!SV.bossWon[AREAS[i].k];
 const areaOpen = i => i === 0 || !!SV.open[AREAS[i].k] || won(i - 1);
 // いま すすんで いる ちず：ひらいて いて、まだ ぬしに かって いない いちばん はじめ
