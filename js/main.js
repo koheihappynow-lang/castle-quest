@@ -161,9 +161,9 @@ const SCREENS = {
               <span class="pname">${esc(p.name)}</span>
               <span class="plevel">${LEVEL_NAMES[p.level]}</span>
             </button>`).join('')}
-          <button class="top-card add ${ps.length ? '' : 'big'}" data-act="go" data-to="newProfile">
+          ${ps.length < maxKids() ? `<button class="top-card add ${ps.length ? '' : 'big'}" data-act="go" data-to="newProfile">
             <span class="avatar">＋</span><span class="pname">${ps.length ? 'あたらしく つくる' : 'ぼうけんしゃを つくる'}</span>
-          </button>
+          </button>` : ''}
         </div>
         <button class="parent-link" data-act="parent">⚙️ おうちのひと</button>
         <div class="app-ver">${APP_VERSION}</div>
@@ -661,6 +661,8 @@ function startQuiz(mode) {
 // さんすうの レベル（おうちのひとが かえられる。きめていなければ ねんれいから）
 // まなモン：あつめた かず（manamon.html の こどもごとの セーブ）
 function manamonCount(p) { try { return Object.keys(JSON.parse(localStorage.getItem('manamon-v1:' + p.id) || '{}').team || {}).length; } catch (e) { return 0; } }
+// この iPad で つくれる こどもの 人数（おうちのひとの せってい。きめていなければ 1人）
+function maxKids() { return db().settings.maxKids || 1; }
 function mathLevelOf(p) { return p.mathLevel || mathLevelForAge(p.age); }
 // やさしい モード：0＝つかわない・1・2。きめていなければ 4さい いかは 1
 function easyLevelOf(p) { return p ? (p.easy ?? (p.age <= 4 ? 1 : 0)) : 0; }
@@ -1028,7 +1030,12 @@ function parentScreen() {
         <div class="row wrap"><button class="btn sm primary" data-act="saveRates">ほぞん</button><button class="btn sm ghost" data-act="resetRates">しょきち（${RATES_DATE}）に もどす</button></div>
         <small class="hint">いまのレート：${d.settings.ratesDate} 更新。5円単位で入れてください。</small>
       </div>
+      <div class="card"><h3>👪 この iPad の子どもの人数</h3>
+        <p class="hint">トップ画面で子どもが自分で作れる人数です。この人数になると「あたらしく つくる」が出なくなります（今は ${d.profiles.length}人）。</p>
+        <div class="row wrap">${[1, 2, 3, 4].map(n => `<button class="pill ${maxKids() === n ? 'on' : ''}" data-act="setMaxKids" data-v="${n}">${n}人まで</button>`).join('')}</div>
+      </div>
       <div class="card"><h3>🗑️ こどもの データを けす</h3>
+        <p class="hint">間違えて作った子どもを消します。お城・恐竜・まなモン・カートの記録も一緒に消えます。</p>
         <div class="sub-list">${d.profiles.map(p => `<div class="row between"><span>${esc(p.name)}</span><button class="btn sm danger" data-act="delProfile" data-id="${p.id}">けす</button></div>`).join('') || '<p class="hint">まだ いません</p>'}</div></div>
       <div class="card"><h3>🔒 あんしょうばんごう</h3><p class="hint">この「せってい」を ひらくときだけ ひつようです。</p><button class="btn" data-act="changePin">ばんごうを かえる</button></div>`;
   } else if (tab === 'voice') {
@@ -1188,6 +1195,7 @@ const ACTIONS = {
   avatar: d => { S.newProfile.name = document.getElementById('pname')?.value || S.newProfile.name; S.newProfile.avatar = d.v; render(); },
   clearPhoto: () => { S.newProfile.photo = null; render(); },
   createProfile: () => {
+    if (db().profiles.length >= maxKids()) { toast('この iPad では これいじょう つくれないよ（おうちのひとに きいてね）'); go('profiles'); return; }
     const n = S.newProfile;
     const name = (document.getElementById('pname')?.value || n.name).trim();
     if (!name) { toast('なまえを いれてね'); return; }
@@ -1253,13 +1261,17 @@ const ACTIONS = {
   removePhoto: d => { const p = db().profiles.find(x => x.id === d.id); p.photo = null; save(); render(); },
   delProfile: d => {
     const p = db().profiles.find(x => x.id === d.id);
-    if (confirm(`${p.name} の データを けします。もとに もどせません。よろしいですか？`)) { deleteProfile(d.id); render(); }
+    if (confirm(`${p.name} の データを けします。もとに もどせません。よろしいですか？`)) {
+      try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.endsWith(':' + d.id)) localStorage.removeItem(k); } } catch (e) {}
+      deleteProfile(d.id); toast(`${p.name} を消しました`); render();
+    }
   },
   setLimit: d => { db().settings.limitMin = Number(d.v); save(); render(); },
   setCont: d => { db().settings.contMin = Number(d.v); save(); render(); },
   setBreak: d => { db().settings.breakMin = Number(d.v); save(); render(); },
   clearBreak: d => { const p = db().profiles.find(x => x.id === d.id); p.breakUntil = 0; p.contSec = 0; save(); toast(`${p.name}：きゅうけいを おわりに しました`); render(); },
   extend: d => { const p = db().profiles.find(x => x.id === d.id); const t = today(); p.extra[t] = (p.extra[t] || 0) + 15; save(); toast(`${p.name}：きょうは あと15ふん ふえました`); render(); },
+  setMaxKids: d => { db().settings.maxKids = Number(d.v); save(); render(); },
   setGate: d => { db().settings.reviewGate = Number(d.v); save(); render(); },
   saveRates: () => {
     const r = db().settings.rates;
