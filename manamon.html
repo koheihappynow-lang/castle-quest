@@ -153,6 +153,39 @@ body[data-screen="home"] .title{color:#ffe14d}
 .opts button.ok::after{content:"◯";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:1.1em}
 .opts button.ng{--a:#b9b9c8;--b:#83839a;--c:#4a4a60;opacity:1}
 .opts button.ng::after{content:"×";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:1.1em}
+/* えいご（js/quiz.js）・パズル（js/puzzle.js）・おまけ（js/mix.js） */
+.e-ph{object-fit:cover;border-radius:16px;background:#fff;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.e-ph.big{height:min(84cqh,60cqw);width:min(84cqh,60cqw);border-radius:24px}
+.e-em{line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji",var(--font)}.e-em.num{font-family:var(--font);font-weight:900}
+.e-em.big{font-size:min(66cqh,46cqw)}.e-em.num.big{color:#2478ea;background:#fff;border-radius:24px;padding:0 .3em}
+.qpic:has(.e-sen) .big{height:min(54cqh,44cqw);width:auto;aspect-ratio:1}.qpic:has(.e-sen) .e-em.big{font-size:min(44cqh,34cqw);height:auto}
+.e-row{font-size:min(22cqh,7.4cqw);line-height:1.25;text-align:center;overflow-wrap:anywhere;max-width:94cqw}
+.e-sen{font:900 min(19cqh,6.2cqw)/1.3 var(--font);color:#1d3557;background:rgba(255,255,255,.92);border-radius:20px;padding:.3em .7em;text-align:center;max-width:95cqw}
+.e-sen u{display:inline-block;min-width:2.6em;text-decoration:none;border-bottom:4px solid #e8324a;color:#e8324a}
+.e-sub{font-weight:900;font-size:min(13cqh,5cqw);color:#2b2b4a;background:rgba(255,255,255,.85);border-radius:12px;padding:.1em .6em}
+.e-listen{font-size:min(44cqh,24cqw);line-height:1;padding:.22em .34em;border-radius:50%;background:linear-gradient(180deg,#5cc8ff,#2478ea);box-shadow:0 5px 0 #123f94}
+.opts.pics .e-ph{height:1.5em;width:1.5em;border-radius:14px}
+.opts.pics .e-em{font-size:.84em;line-height:1}.opts.pics .e-em.num{font-size:.8em}
+.opts.pz button{font-family:"Apple Color Emoji","Segoe UI Emoji",var(--font);font-size:clamp(22px,5.4vw,42px);letter-spacing:-.02em;text-shadow:none}
+.pz-row{display:flex;gap:1.6cqw;align-items:flex-end;justify-content:center;background:rgba(255,255,255,.88);border-radius:20px;padding:3cqh 3cqw;font-size:min(34cqh,7.6cqw);line-height:1.1}
+.pz-row:has(>.pz-cell:nth-child(8)){font-size:min(34cqh,5.4cqw);gap:1.2cqw}.pz-cell{position:relative}.pz-tag{position:absolute;top:-.35em;left:-.2em;font:900 .32em/1 sans-serif;background:#2b2b4a;color:#fff;border-radius:999px;padding:2px 6px}
+.pz-sizes{gap:4cqw;font-size:min(22cqh,6cqw);padding-top:6cqh}
+.pz-grid{--s:min(82cqh,80cqw);display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1cqh;width:var(--s);height:var(--s);background:#b8e0a0;border-radius:16px;padding:1.6cqh;flex:none}
+.qpic:has(.pz-note) .pz-grid{--s:min(74cqh,80cqw)}
+.pz-g{background:#eaf7dd;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)/var(--n)*.56);line-height:1;min-width:0;min-height:0}
+.pz-note{font-weight:800;font-size:min(9cqh,4.2cqw);color:#4a2b10;background:rgba(255,255,255,.88);border-radius:12px;padding:.1em .8em}
+.pz-if{display:flex;flex-direction:column;gap:1.5cqh;font-weight:900;font-size:min(17cqh,7cqw);line-height:1.25;color:#2b2b4a;background:rgba(255,255,255,.9);border-radius:18px;padding:2cqh 5cqw}
+.pz-now{color:#d9343a;border-top:2px dashed #ccc;padding-top:1cqh}
+.pz-scales{display:flex;gap:3cqw;justify-content:center}
+.pz-scale{display:flex;align-items:center;gap:1cqw;background:rgba(255,255,255,.9);border-radius:18px;padding:7cqh 3cqw;font-size:min(26cqh,8.5cqw);line-height:1}
+.pz-scale .lo{transform:translateY(.3em)}.pz-scale .hi{transform:translateY(-.3em)}
+.opts.long button{font-size:clamp(17px,3.9vw,27px);line-height:1.2}
+.opts.pics button{min-height:clamp(62px,11dvh,112px);display:flex;align-items:center;justify-content:center;font-size:clamp(48px,8.6dvh,92px);line-height:1;padding:4px}
+.opts.pics button::before{display:none}
+.opts.pics button::after{font-size:.6em!important}
+.opts.pics .m-i{background:rgba(255,255,255,.92);border-radius:16px;padding:3px;width:1.3em;filter:none}
+.m-ask{font:900 min(26cqh,6.4cqw)/1.35 var(--font);color:#2b2b4a;background:rgba(255,255,255,.9);border:3px solid #fff;border-radius:24px;padding:.35em .8em;max-width:94cqw;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;box-shadow:0 4px 12px rgba(30,60,90,.18)}
+.m-row b{color:#e8324a;font-weight:900}.m-row.mx{font-size:min(40cqh,10.6cqw)}.m-items.solo{font-size:min(72cqh,40cqw)}
 .explain{text-align:center;font-weight:900;color:#2f6fd8;font-size:clamp(16px,3.4vw,21px);min-height:1.3em}
 .speedtag{font-weight:900;font-size:14px;color:#fff;background:var(--blue);border-radius:999px;padding:2px 10px}
 
@@ -244,6 +277,11 @@ body[data-screen="home"] .title{color:#ffe14d}
 <script type="module">
 import { CREATURES, BY_NO, STARTERS, AREAS, TYPES, typeMult, statAt, expNeed, creatureSVG } from './js/manamon.js';
 import { makeMathQuestion, mathLevelForAge, MATH_TYPE_NAMES } from './js/math.js';
+import { buildSession, TYPE_NAMES } from './js/quiz.js';
+import { BY_ID } from './js/words.js';
+import { makePuzzle } from './js/puzzle.js';
+import { markWrong, markCorrect } from './js/review.js';
+import { makeMixQuestion } from './js/mix.js';
 import { sfx } from './js/sfx.js';
 import * as speech from './js/speech.js';
 
@@ -259,6 +297,7 @@ const CQ = 'castleQuest.v1';
 const cqDB = () => { try { return JSON.parse(localStorage.getItem(CQ) || 'null'); } catch (e) { return null; } };
 const DB0 = cqDB();
 const PROF = DB0?.profiles?.find(p => p.id === DB0.activeId) || null;
+const EL = PROF?.level || 2;   // えいごの レベル（1〜3。おうちのひとが きめた もの）
 const ML = PROF ? (PROF.mathLevel || mathLevelForAge(PROF.age || 6)) : 2;
 if (DB0?.settings?.voice) speech.setPrefs(DB0.settings.voice);
 // こたえた きろく（おうちのひとの みまもりに 「さんすう」として でる）
@@ -266,7 +305,12 @@ function logAnswer(q, c, ok) {
   const d = cqDB(); if (!d) return;
   const p = d.profiles?.find(x => x.id === d.activeId); if (!p) return;
   p.history = p.history || [];
-  p.history.push({ d: today(), ts: Date.now(), w: 'math:' + q.mtype, ty: 'math', c, ok, m: 'math', r: 0, ch: 0, ml: q.mlevel });
+  const h = { d: today(), ts: Date.now(), c, ok, r: 0, ch: q.eng && q.hard ? 1 : 0 };
+  if (q.eng) {   // えいご：本体の「えいごに ちょうせん」と おなじ きろく。まちがえた ことばは ふくしゅうに はいる
+    p.history.push({ ...h, w: q.wid, ty: q.type, m: 'normal' });
+    p.recent = [...(p.recent || []).filter(x => x !== q.wid), q.wid].slice(-50); p.review = p.review || {};
+    if (ok) markCorrect(p, q.wid); else markWrong(p, q.wid);
+  } else p.history.push({ ...h, w: (q.mix ? 'mix:' : 'math:') + q.mtype, ty: q.mix ? 'mix' : 'math', m: q.mix ? 'mix' : q.puzzle ? 'puzzle' : 'math', ml: q.mlevel });
   if (p.history.length > 4000) p.history.splice(0, p.history.length - 4000);
   try { localStorage.setItem(CQ, JSON.stringify(d)); } catch (e) {}
 }
@@ -282,14 +326,21 @@ if (typeof SV.up !== 'number') SV.up = SV.st.ans >= 20 && SV.st.ok / SV.st.ans >
 const clampUp = x => Math.max(Math.max(-1, 1 - ML), Math.min(5 - ML, x));
 SV.up = clampUp(SV.up);
 function tuneLevel(q, ok, fast) {
-  if (q.hard) { if (ok) SV.up = clampUp(+(SV.up + .03).toFixed(2)); return; }   // ちょうせん もんだいは まちがえても 下げない
-  SV.up = clampUp(+(SV.up + (ok ? (fast ? .07 : .04) : -.24)).toFixed(2));
+  if (q.eng) { SV.en = Math.max(0, Math.min(3 - EL, +((SV.en || 0) + (ok ? .06 : q.hard ? 0 : -.2)).toFixed(2))); return; }   // えいごは えいごの レベルだけ うごかす
+  const k = q.mix || q.puzzle ? .5 : 1;   // パズルなどは、レベルを うごかす ちからを 半分に する
+  if (q.hard) { if (ok) SV.up = clampUp(+(SV.up + .03 * k).toFixed(3)); return; }   // ちょうせん もんだいは まちがえても 下げない
+  SV.up = clampUp(+(SV.up + (ok ? (fast ? .07 : .04) : -.24) * k).toFixed(3));
 }
 const owned = id => !!SV.team[id];
 // ぬし：その ちずの まなモンを ぜんぶ なかまに すると ちょうせん できる（まえに かった ぬしとは いつでも もう いちど）
 const leftIn = i => AREAS[i].pool.filter(id => !owned(id));
 // ちず：まえの ちずの ぬしに かつと ひらく。SV.open＝ならびが かわる まえから ひらいて いた ちず（k）
 if (!SV.open) { SV.open = {}; for (let n = 0; n <= (SV.area || 0); n++) SV.open[n] = 1; }
+if (!SV.ord) {   // v106 までの ならび。つぎに すすんで いた ちずを ひらいた ままに する
+  const old = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 5, 11];
+  old.forEach((k, n) => { if (n && SV.bossWon[old[n - 1]]) SV.open[k] = 1; });
+  SV.ord = 1;
+}
 const won = i => !!SV.bossWon[AREAS[i].k];
 const areaOpen = i => i === 0 || !!SV.open[AREAS[i].k] || won(i - 1);
 // いま すすんで いる ちず：ひらいて いて、まだ ぬしに かって いない いちばん はじめ
@@ -311,6 +362,7 @@ function addExp(id, n) {
 let unlocked = false;
 document.addEventListener('pointerdown', () => { if (!unlocked) { unlocked = true; speech.unlock(); sfx.unlock(); } }, { capture: true });
 const sayJa = t => { try { speech.ja(t); } catch (e) {} };
+const sayQ = q => { try { if (q.mix || q.eng) speech.say(q.say); else speech.ja(q.say?.[0]?.t || q.prompt.text); } catch (e) {} };
 
 // ---------- 小さな 部品 ----------
 const tbadge = t => `<span class="tbadge" style="background:${TYPES[t].col}">${TYPES[t].icon} ${TYPES[t].ja}</span>`;
@@ -418,28 +470,69 @@ const VIEWS = {
 // ---------- もんだい ----------
 const SLOW = new Set(['count', 'compare', 'clock', 'later', 'story', 'money', 'frac', 'fracAdd', 'div', 'mul2', 'addPic', 'subPic', 'unit', 'shape']);
 const BASE_T = { 1: 14, 2: 13, 3: 10, 4: 10, 5: 13 };
-function timeFor(q) { return ((BASE_T[q.mlevel || ML] || 12) * (q.mtype === 'story' ? 2 : SLOW.has(q.mtype) ? 1.4 : 1) * SV.tf * (q.hard ? 1.4 : 1) + 2) * 1000; }
+function timeFor(q) { return ((BASE_T[q.mlevel || ML] || 12) * (q.mtype === 'story' || q.puzzle || (q.eng && [8, 9, 10, 13].includes(q.type)) ? 2 : q.eng ? 1.4 : (q.mix ? q.slow : SLOW.has(q.mtype)) ? 1.4 : 1) * SV.tf * (q.hard ? 1.4 : 1) + 2) * 1000; }
 let lastKey = '';
 // いまの むずかしさ（ML＋SV.up）に あわせて えらぶ。たとえば 2.6 なら レベル3が 6わり・レベル2が 4わり
 // ときどき（7〜8もんに 1もん）もう ひとつ 上の「🔥 むずかしい もんだい」。つづけては ださない
-let lastHard = true;
+// もんだいの まぜかた：EndoGame 本体の さんすう・えいご・パズルを つかう。おまけ（かんじ・りか・なぞなぞ）は すこしだけ
+let lastHard = true, kinds = [];
+const MIXW = [['math', .42], ['en', .3], ['puzzle', .15], ['mix', .13]];
+function pickKind() {
+  for (;;) {
+    let r = Math.random(), k = 'math';
+    for (const [n, w] of MIXW) { if ((r -= w) <= 0) { k = n; break; } }
+    if (kinds[1] === k && (k === 'puzzle' || k === 'mix' || kinds[0] === k)) continue;   // さんすう・えいごは 2かい まで、ほかは つづけない
+    kinds = [...kinds, k].slice(-2);
+    return k;
+  }
+}
+// えいご：本体の「えいごに ちょうせん」の 10もんを つくり、1もんずつ つかう（ふくしゅうの ことばも まざる）
+let enBuf = [];
+const picHTML = (w, cls = '') => w.photo ? `<img class="e-ph ${cls}" src="${w.photo}" alt="" draggable="false">` : `<span class="e-em ${w.isNum ? 'num' : ''} ${cls}">${w.pic || '🔤'}</span>`;
+function englishQ(canHard) {
+  if (!enBuf.length) {
+    const d = cqDB(), p = d?.profiles?.find(x => x.id === d.activeId) || {}, x = EL + (SV.en || 0);
+    enBuf = buildSession({ ...p, level: Math.min(3, Math.floor(x) + (Math.random() < x % 1 ? 1 : 0)), review: p.review || {}, recent: p.recent || [] }, 'normal');
+  }
+  const i = Math.max(0, enBuf.findIndex(q => canHard || !q.challenge)), [q] = enBuf.splice(i, 1), P = q.prompt;
+  const ans = q.answer.startsWith('txt:') ? BY_ID[q.wid] : BY_ID[q.answer];
+  const html = [
+    P.pic ? picHTML(BY_ID[P.pic], 'big') : '', P.emojiRow ? `<span class="e-row">${P.emojiRow}</span>` : '', P.big ? `<span class="m-big">${P.big}</span>` : '',
+    P.listen ? '<button class="e-listen" data-act="sayq" aria-label="もういちど きく">🔊</button>' : '',
+    P.word ? `<span class="m-big ${P.word.length > 9 ? 'sm' : 'md'}">${P.word}</span>` : '', P.sub ? `<span class="e-sub">（${P.sub}）</span>` : '',
+    P.sentence ? `<span class="e-sen">${P.sentence.replace('___', '<u>？</u>')}</span>` : '', P.hintJa && !P.pic ? `<span class="e-sub">ヒント：${P.hintJa}</span>` : '',
+  ].join('');
+  const pics = q.optMode === 'pic';
+  return {
+    ...q, eng: true, mtype: 'en' + q.type, hard: !!q.challenge, label: '🔤 ' + TYPE_NAMES[q.type], pics,
+    prompt: { text: P.word && !P.ja && q.type !== 12 ? `「${P.word}」${P.text}` : P.text, html },
+    optHTML: q.options.map(id => id.startsWith('txt:') ? id.slice(4) : pics ? picHTML(BY_ID[id]) : q.optMode === 'ja' ? BY_ID[id].ja : BY_ID[id].en),
+    explain: `${ans.en} ＝ ${ans.ja}`,
+  };
+}
 function newQ(canHard = true) {
   const x = ML + SV.up, base = Math.max(1, Math.min(5, Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0)));
   const hard = canHard && !lastHard && base < 5 && Math.random() < .16;
-  lastHard = hard;
+  const wasHard = lastHard; lastHard = hard;
+  const kind = pickKind(), lv = hard ? base + 1 : base;
+  if (kind === 'en') { const e = englishQ(canHard && !wasHard); lastHard = e.hard; return e; }
+  if (kind === 'mix') { const m = makeMixQuestion(lv); m.hard = hard; return m; }
+  if (kind === 'puzzle') { let p; do p = makePuzzle(lv); while (p.play || (lv > 1 && p.mtype === 'order')); p.hard = hard; p.label = '🧩 ' + MATH_TYPE_NAMES[p.mtype]; return p; }
   let q;
   for (let i = 0; i < 12; i++) { q = makeMathQuestion(hard ? base + 1 : base); const k = q.mtype + '|' + q.prompt.html; if (k !== lastKey) { lastKey = k; break; } }
   q.hard = hard;
   return q;
 }
 function qHTML(q, label) {
-  const opts = q.options.map(o => `<button data-act="ans" data-o="${o.replace(/"/g, '&quot;')}">${o.startsWith('txt:') ? o.slice(4) : o}</button>`).join('');
-  return `<div class="qhead"><span class="qtype ${q.hard ? 'hard' : ''}">${label || (q.hard ? '🔥 むずかしい もんだい！ ' : '🔢 ') + (MATH_TYPE_NAMES[q.mtype] || 'もんだい')}</span><span>${screen === 'battle' && !CATCH ? '<button data-act="run">🏃 にげる</button> ' : ''}<button data-act="sayq">🔊 よむ</button></span></div>
-    <div class="qtext">${q.prompt.text || ''}</div>
+  const opts = q.options.map((o, i) => `<button data-act="ans" data-o="${o.replace(/"/g, '&quot;')}">${q.optHTML ? q.optHTML[i] : o.startsWith('txt:') ? o.slice(4) : o}</button>`).join('');
+  const len = Math.max(...q.options.map((o, i) => (q.eng ? q.optHTML[i] : o.slice(4)).length));
+  const cls = q.pics ? 'pics' : q.puzzle ? 'pz' : (q.mix || q.eng) && len > (q.eng ? 8 : 5) ? 'long' : '';
+  return `<div class="qhead"><span class="qtype ${q.hard ? 'hard' : ''}">${label || (q.hard ? '🔥 むずかしい！ ' : q.label ? '' : '🔢 ') + (q.label || MATH_TYPE_NAMES[q.mtype] || 'もんだい')}</span><span>${screen === 'battle' && !CATCH ? '<button data-act="run">🏃 にげる</button> ' : ''}<button data-act="sayq">🔊 よむ</button></span></div>
+    <div class="qtext"${q.prompt.text ? '' : ' hidden'}>${q.prompt.text || ''}</div>
     <div class="qpic">${q.prompt.html}</div>
     <div class="timer"><i id="tbar"></i></div>
     <div class="explain" id="explain"></div>
-    <div class="opts">${opts}</div>`;
+    <div class="opts ${cls}">${opts}</div>`;
 }
 let TM = null; // { t0, limit, onEnd }
 function startTimer(limit, onEnd) {
@@ -458,6 +551,14 @@ function stopTimer() { if (TM) { cancelAnimationFrame(TM.raf); const el = perfor
 // 画面を とじて いる あいだは 時間を とめる
 let hidAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = performance.now(); else if (hidAt) { if (TM) TM.t0 += performance.now() - hidAt; hidAt = 0; } });
+// せいかいの あと：えいごは ことばと いみを 見せて、えいごで いう
+function afterOk(q) {
+  if (!q.eng) return;
+  $('explain').innerHTML += ` <span>${q.explain}</span>`;
+  try { speech.en(q.after); } catch (e) {}
+}
+// まちがいの あと：えいごは ただしい ことばを いう
+function afterNg(q) { if (q.eng) try { speech.say([{ t: '正解は、', l: 'ja' }, { t: q.after, l: 'en' }]); } catch (e) {} }
 function markAnswer(q, chosen) {
   document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.dataset.o === q.answer) b.classList.add('ok'); else if (b.dataset.o === chosen) b.classList.add('ng'); });
 }
@@ -512,7 +613,7 @@ function nextBattleQ() {
   const q = B.q = newQ();
   B.limit = timeFor(q); B.busy = false;
   $('qbox').innerHTML = qHTML(q);
-  sayJa(q.say?.[0]?.t || q.prompt.text);
+  sayQ(q);
   startTimer(B.limit, () => battleAnswer(null));
 }
 async function battleAnswer(o) {
@@ -533,15 +634,19 @@ async function battleAnswer(o) {
     const mult = typeMult(B.me.sp.type, B.foe.sp.type);
     const dmg = Math.max(1, Math.round(B.me.atk * (fast ? 1.5 : 1) * (q.hard ? 1.5 : 1) * mult * (0.9 + Math.random() * 0.2)));
     $('explain').innerHTML = fast ? '<span class="speedtag">⚡ はやい！ クリティカル！</span>' : 'せいかい！';
+    afterOk(q);
     await attack('me', dmg, fast, mult);
   } else {
     tuneLevel(q, false);
     if (o === null && !q.hard) B.slow++;
     sfx.wrong();
     $('explain').textContent = (o === null ? '⏰ じかん ぎれ！ ' : 'ざんねん… ') + (q.explain ? 'こたえ：' + q.explain : '');
-    await wait(700);
+    afterNg(q);
+    await wait(q.eng ? 1400 : 700);
     const mult = typeMult(B.foe.sp.type, B.me.sp.type);
-    const dmg = Math.max(1, Math.round(B.foe.atk * (q.hard ? .5 : 1) * mult * (0.9 + Math.random() * 0.2)));
+    // うける ダメージは ゆるやかに：1かいで へるのは さいだい たいりょくの 20%（ぬしは 25%）。4かい まちがえても まけない（ぬしは 3かい）
+    const raw = B.foe.atk * .7 * mult * (0.9 + Math.random() * 0.2), cap = B.me.max * (B.foe.boss ? .25 : .2);
+    const dmg = Math.max(1, Math.round(Math.min(raw, cap) * (q.hard ? .5 : 1)));
     await attack('foe', dmg, false, mult);
     await wait(500);
   }
@@ -635,7 +740,7 @@ function startCatch() {
 function showCatchQ() {
   $('qbox').innerHTML = qHTML(CATCH.q, '✨ ゲット チャンス');
   const t = $('tbar'); if (t) t.parentElement.hidden = true;
-  sayJa(CATCH.q.say?.[0]?.t || CATCH.q.prompt.text);
+  sayQ(CATCH.q);
 }
 async function catchAnswer(o) {
   if (!CATCH || CATCH.busy) return;
@@ -654,7 +759,7 @@ async function catchAnswer(o) {
     CATCH = null;
   } else {
     sfx.wrong();
-    $('explain').textContent = q.explain ? 'こたえ：' + q.explain : '';
+    $('explain').textContent = q.explain ? 'こたえ：' + q.explain : ''; afterNg(q);
     CATCH.tries++;
     await wait(1500);
     if (CATCH.tries < 2) { CATCH.q = newQ(false); CATCH.busy = false; showCatchQ(); $('explain').textContent = 'おしい！ もう いっかい！'; return; }
@@ -680,7 +785,7 @@ function nextTrainQ() {
   T.q = newQ(); T.busy = false; T.limit = timeFor(T.q) * 1.2;
   $('tcount').textContent = `${T.i + 1} / ${T.total}もん`;
   $('qbox').innerHTML = qHTML(T.q);
-  sayJa(T.q.say?.[0]?.t || T.q.prompt.text);
+  sayQ(T.q);
   startTimer(T.limit, () => { const t = $('tbar'); if (t) t.style.width = '0%'; T.late = true; });
   T.late = false;
 }
@@ -708,11 +813,12 @@ async function trainAnswer(o) {
   } else {
     sfx.wrong(); tuneLevel(q, false);
     $('tgain').textContent = '';
-    $('explain').textContent = q.explain ? 'こたえ：' + q.explain : 'ざんねん';
+    $('explain').textContent = q.explain ? 'こたえ：' + q.explain : 'ざんねん'; afterNg(q);
   }
+  if (ok) { $('explain').textContent = ''; afterOk(q); }
   save();
   T.i++;
-  await wait(ok ? 900 : 1900);
+  await wait(ok ? (q.eng ? 1500 : 900) : q.eng ? 2600 : 1900);
   nextTrainQ();
 }
 function trainEnd() {
@@ -748,7 +854,7 @@ const ACT = {
   again: () => { const a = B.area, boss = B.foe.boss; closeOv(); startBattle(a, !!boss); },
   run: () => { if (!B || B.over || B.busy) return; stopTimer(); B = null; sfx.tap(); go('map'); },
   ans: d => { if (CATCH) return catchAnswer(d.o); if (screen === 'battle') return battleAnswer(d.o); if (screen === 'train') return trainAnswer(d.o); },
-  sayq: () => { const q = CATCH?.q || (screen === 'battle' ? B?.q : T?.q); if (q) sayJa(q.say?.[0]?.t || q.prompt.text); },
+  sayq: () => { const q = CATCH?.q || (screen === 'battle' ? B?.q : T?.q); if (q) sayQ(q); },
   train: () => { sfx.tap(); startTrain(); },
   catch: () => { sfx.tap(); startCatch(); },
   setPartner: d => { sfx.tap(); SV.partner = +d.id; save(); render(); sayJa(BY_NO[+d.id].name); },

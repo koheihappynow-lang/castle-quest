@@ -96,6 +96,60 @@ export const CREATURES = [
   { id: 70, name: 'フブキドラ', type: 'water', hp: 92, atk: 25, about: 'はばたくと ふぶきが おきる。ほんとうは さびしがりや。' },
   { id: 71, name: 'イカズドラ', type: 'elec', hp: 90, atk: 27, about: 'くろい くもを まとう りゅう。かみなりより はやく とぶ。' },
   { id: 72, name: 'テンリュウオー', type: 'fire', hp: 108, atk: 28, about: 'りゅうの しろの おう。6まいの つばさで あさひを よぶ。' },
+
+  // 73〜124：6つの ちずの ついかと、おかしの くに・きょうりゅうの しま
+  { id: 73, name: 'アチドリ', type: 'fire', hp: 70, atk: 21, about: 'はしると しっぽの はねが あかく もえて みえる。さばくで いちばん はやい。' },
+  { id: 74, name: 'ピョンズク', type: 'water', hp: 68, atk: 20, about: 'しっぽの しずくは ぜったいに こぼさない。ひとっとびで 5メートル！' },
+  { id: 75, name: 'アロダチ', type: 'grass', hp: 74, atk: 19, about: 'はっぱの はねは ひんやり。けがを した なかまに わけて くれる。' },
+  { id: 76, name: 'デンサソ', type: 'elec', hp: 72, atk: 21, about: 'しっぽの あかりで よみちを てらす。さしたり しないよ。' },
+  { id: 77, name: 'ピラモグ', type: 'rock', hp: 80, atk: 18, about: 'せなかの ピラミッドは まいにち ちょっとずつ ふえる。' },
+  { id: 78, name: 'ヒクイドン', type: 'fire', hp: 78, atk: 21, about: 'あたまの とさかは おこると まっかに ひかる。キックが とくい。' },
+  { id: 79, name: 'カバプール', type: 'water', hp: 84, atk: 18, about: 'せなかの プールで ことりが みずあびを する。' },
+  { id: 80, name: 'バナッキー', type: 'grass', hp: 72, atk: 21, about: 'バナナの かんむりは ごちそう。なかまに 1ぽんずつ くばる。' },
+  { id: 81, name: 'ホタロン', type: 'elec', hp: 70, atk: 22, about: 'おしりの ひかりで なかまと おはなしを する。' },
+  { id: 82, name: 'アリクイシ', type: 'rock', hp: 82, atk: 19, about: 'ながい はなで いせきの あなを しらべる たんけんか。' },
+  { id: 83, name: 'ホットケン', type: 'fire', hp: 76, atk: 20, about: 'おなかが すくと あまい においが する。あたまの バターは とけない。' },
+  { id: 84, name: 'ポップコケ', type: 'fire', hp: 74, atk: 22, about: 'びっくりすると ポンポン はじける。' },
+  { id: 85, name: 'ゼリンコ', type: 'water', hp: 82, atk: 18, about: 'からの なかの フルーツは きせつで かわる。' },
+  { id: 86, name: 'アイスカン', type: 'water', hp: 78, atk: 20, about: 'おなかの ふくろは いつも つめたい。アイスを はこぶ めいじん。' },
+  { id: 87, name: 'マッチャラ', type: 'grass', hp: 80, atk: 20, about: 'おちゃの はっぱが だいすき。のむと ねむく なくなる。' },
+  { id: 88, name: 'イチゴブー', type: 'grass', hp: 78, atk: 21, about: 'はしると いちごの いい においが ひろがる。' },
+  { id: 89, name: 'アメドリ', type: 'elec', hp: 70, atk: 24, about: 'あめの はねに ひかりが あたると にじいろに かがやく。' },
+  { id: 90, name: 'コンペリン', type: 'elec', hp: 78, atk: 20, about: 'ふくらむと こんぺいとうが キラキラ ひかる。' },
+  { id: 91, name: 'チョコカブ', type: 'rock', hp: 84, atk: 20, about: 'あつい ひは とけない ように こかげで やすむ。' },
+  { id: 92, name: 'クッキモウ', type: 'rock', hp: 86, atk: 19, about: 'あるくと サクサク おとが する。ぎゅうにゅうが だいすき。' },
+  { id: 93, name: 'ケーキング', type: 'fire', hp: 92, atk: 23, about: 'おかしの くにの ぬし。たんじょうびの こに おしろの ケーキを くれる。' },
+  { id: 94, name: 'ユタンチ', type: 'fire', hp: 82, atk: 20, about: 'おなかが ゆたんぽ。さむい よるは みんなが あつまる。' },
+  { id: 95, name: 'ダルニャン', type: 'water', hp: 78, atk: 21, about: 'ゆきの なかに かくれるのが じょうず。バケツの ぼうしが おきにいり。' },
+  { id: 96, name: 'ユキオコ', type: 'grass', hp: 72, atk: 23, about: 'ゆきの したから さく はなを みつけて くる。' },
+  { id: 97, name: 'ハスキラ', type: 'elec', hp: 76, atk: 23, about: 'ゆきの うえを イナズマの ように はしる。' },
+  { id: 98, name: 'カチコウシ', type: 'rock', hp: 90, atk: 19, about: 'こおりの つので ふぶきの なかも まっすぐ すすむ。' },
+  { id: 99, name: 'ホノエビ', type: 'fire', hp: 74, atk: 23, about: 'はさみを パチンと ならすと ひばなが とぶ。' },
+  { id: 100, name: 'クリオネル', type: 'water', hp: 74, atk: 23, about: 'むねの ハートは やさしい きもちに なると ひかる。' },
+  { id: 101, name: 'ハッパウシ', type: 'grass', hp: 82, atk: 20, about: 'せなかの はっぱに ひかりを あびて げんきを ためる。' },
+  { id: 102, name: 'ビリエイ', type: 'elec', hp: 76, atk: 23, about: 'うみの そこを ひこうきの ように とぶ。' },
+  { id: 103, name: 'タコツボン', type: 'rock', hp: 88, atk: 20, about: 'おおむかしの つぼが おうち。なかは ひみつきち。' },
+  { id: 104, name: 'チビレックス', type: 'fire', hp: 82, atk: 23, about: 'ちいさくても きもちは おうさま。ほえると ひのこが でる。' },
+  { id: 105, name: 'スピメラ', type: 'fire', hp: 84, atk: 23, about: 'せなかの ほは ゆうやけの いろ。さかなとりが うまい。' },
+  { id: 106, name: 'パラシャワ', type: 'water', hp: 82, atk: 21, about: 'とさかから みずを だして むしあつい ひに シャワーを あびる。' },
+  { id: 107, name: 'モサザン', type: 'water', hp: 88, atk: 22, about: 'おおむかしの うみを およいで いた。なみに のるのが とくい。' },
+  { id: 108, name: 'ブラキッパ', type: 'grass', hp: 92, atk: 20, about: 'くびの はっぱが ことりの やすみばしょに なる。' },
+  { id: 109, name: 'イグアノハ', type: 'grass', hp: 84, atk: 22, about: 'おやゆびを たてて 「いいね！」と ほめて くれる。' },
+  { id: 110, name: 'プテビリ', type: 'elec', hp: 76, atk: 25, about: 'かみなりぐもの うえを すいすい とぶ。' },
+  { id: 111, name: 'ビリラプト', type: 'elec', hp: 78, atk: 25, about: 'あしの はやさは きょうりゅうの しまで いちばん。' },
+  { id: 112, name: 'パキゴツ', type: 'rock', hp: 90, atk: 21, about: 'あたまは いわより かたい。あいさつは ゴッツン。' },
+  { id: 113, name: 'ケントゲ', type: 'rock', hp: 88, atk: 22, about: 'せなかの すいしょうは よるに むらさきに ひかる。' },
+  { id: 114, name: 'ティラノオー', type: 'rock', hp: 100, atk: 25, about: 'きょうりゅうの しまの ぬし。あしおとだけで かざんが ゆれる。' },
+  { id: 115, name: 'ロケコッコ', type: 'fire', hp: 78, atk: 24, about: 'あさ いちばんに ほしぞらへ とびたつ。コケコッコー！ はっしゃ！' },
+  { id: 116, name: 'キンギョラ', type: 'water', hp: 80, atk: 23, about: 'よぞらを およぐ きんぎょ。ひれに ぎんがが みえる。' },
+  { id: 117, name: 'ネムバク', type: 'grass', hp: 86, atk: 21, about: 'こわい ゆめを たべて たのしい ゆめに かえて くれる。' },
+  { id: 118, name: 'サテライヌ', type: 'elec', hp: 78, atk: 24, about: 'みみの アンテナで とおい ほしの こえを きく。' },
+  { id: 119, name: 'メテダンゴ', type: 'rock', hp: 92, atk: 21, about: 'まるまると いんせきに そっくり。うちゅうを ころがる。' },
+  { id: 120, name: 'マグマドラ', type: 'fire', hp: 92, atk: 25, about: 'からだの なかを マグマが ながれる。おふろは かざん。' },
+  { id: 121, name: 'サンゴドラ', type: 'water', hp: 94, atk: 24, about: 'しんじゅの かざりは うみの なかまからの おくりもの。' },
+  { id: 122, name: 'キノコドラ', type: 'grass', hp: 94, atk: 24, about: 'つばさの うらが よるに ひかって もりを てらす。' },
+  { id: 123, name: 'ネオンドラ', type: 'elec', hp: 88, atk: 27, about: 'やみの なかを ひかりの せんに なって とぶ。' },
+  { id: 124, name: 'ヨロイドラ', type: 'rock', hp: 104, atk: 23, about: 'りゅうの しろの もんばん。やさしい こは とおして くれる。' },
 ];
 export const BY_NO = Object.fromEntries(CREATURES.map(c => [c.id, c]));
 export const STARTERS = [1, 2, 3];
@@ -108,13 +162,15 @@ export const AREAS = [
   { k: 2, name: 'あおい みずうみ', icon: '🏞️', pool: [12, 13, 14, 15, 32], lv: [9, 13], boss: 11, bossLv: 15, sky: ['#8fd0ff', '#d8f1ff'], ground: ['#59b3ea', '#2f84c7'] },
   { k: 3, name: 'かざんの ふもと', icon: '🌋', pool: [16, 17, 18, 20, 31, 34], lv: [14, 18], boss: 19, bossLv: 20, sky: ['#ffb08a', '#ffe0c8'], ground: ['#9a6248', '#6b3f2e'] },
   { k: 4, name: 'くもの うえ', icon: '☁️', pool: [21, 23, 24, 25, 36], lv: [19, 24], boss: 22, bossLv: 26, sky: ['#b9c9ff', '#f2f5ff'], ground: ['#ffffff', '#dfe6f7'] },
-  { k: 6, name: 'さばくの オアシス', icon: '🌵', pool: [37, 38, 39, 40, 41], lv: [24, 27], boss: 42, bossLv: 29, ground: ['#f2b866', '#c98a3c'] },
-  { k: 7, name: 'ジャングルの いせき', icon: '🗿', pool: [43, 44, 45, 46, 47], lv: [26, 29], boss: 48, bossLv: 31, ground: ['#8fbf45', '#4f7f2f'] },
-  { k: 8, name: 'こおりの くに', icon: '🧊', pool: [49, 50, 51, 52, 53], lv: [30, 33], boss: 54, bossLv: 35, ground: ['#cfd4ff', '#7f88c9'] },
-  { k: 9, name: 'しんかいの しろ', icon: '🐚', pool: [55, 56, 57, 58, 59], lv: [32, 35], boss: 60, bossLv: 37, ground: ['#cfe9ee', '#3f9fb8'] },
-  { k: 10, name: 'ほしぞらの おか', icon: '🌌', pool: [61, 62, 63, 64, 65], lv: [36, 39], boss: 66, bossLv: 41, ground: ['#5fb98a', '#2f6a66'] },
+  { k: 6, name: 'さばくの オアシス', icon: '🌵', pool: [37, 38, 39, 40, 41, 73, 74, 75, 76, 77], lv: [24, 27], boss: 42, bossLv: 29, ground: ['#f2b866', '#c98a3c'] },
+  { k: 7, name: 'ジャングルの いせき', icon: '🗿', pool: [43, 44, 45, 46, 47, 78, 79, 80, 81, 82], lv: [26, 29], boss: 48, bossLv: 31, ground: ['#8fbf45', '#4f7f2f'] },
+  { k: 12, name: 'おかしの くに', icon: '🍰', pool: [83, 84, 85, 86, 87, 88, 89, 90, 91, 92], lv: [28, 31], boss: 93, bossLv: 33, ground: ['#f0b068', '#c9803c'] },
+  { k: 8, name: 'こおりの くに', icon: '🧊', pool: [49, 50, 51, 52, 53, 94, 95, 96, 97, 98], lv: [30, 33], boss: 54, bossLv: 35, ground: ['#cfd4ff', '#7f88c9'] },
+  { k: 9, name: 'しんかいの しろ', icon: '🐚', pool: [55, 56, 57, 58, 59, 99, 100, 101, 102, 103], lv: [32, 35], boss: 60, bossLv: 37, ground: ['#cfe9ee', '#3f9fb8'] },
+  { k: 13, name: 'きょうりゅうの しま', icon: '🦖', pool: [104, 105, 106, 107, 108, 109, 110, 111, 112, 113], lv: [34, 37], boss: 114, bossLv: 39, ground: ['#e0ad74', '#a8743f'] },
+  { k: 10, name: 'ほしぞらの おか', icon: '🌌', pool: [61, 62, 63, 64, 65, 115, 116, 117, 118, 119], lv: [36, 39], boss: 66, bossLv: 41, ground: ['#5fb98a', '#2f6a66'] },
   { k: 5, name: 'りゅうの たに', icon: '🐉', pool: [26, 27, 28, 29], lv: [39, 42], boss: 30, bossLv: 44, sky: ['#6a5acd', '#c3b5f0'], ground: ['#5e4a72', '#3e3050'] },
-  { k: 11, name: 'りゅうの しろ', icon: '🏰', pool: [67, 68, 69, 70, 71], lv: [43, 47], boss: 72, bossLv: 50, ground: ['#d9b8a4', '#9a6f66'] },
+  { k: 11, name: 'りゅうの しろ', icon: '🏰', pool: [67, 68, 69, 70, 71, 120, 121, 122, 123, 124], lv: [43, 47], boss: 72, bossLv: 50, ground: ['#d9b8a4', '#9a6f66'] },
 ];
 
 // レベルごとの つよさ
@@ -169,7 +225,7 @@ function wingShape(kind, x, y, side, c1, c2, ol) {
 }
 
 // 絵の ファイル（cards/manamon/NN.webp）が ある 番号。tools/manamon-import.cjs が 書きかえる。ない 子は 下の SVG で かく
-export const ART = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72];
+export const ART = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124];
 let UID = 0;
 export function creatureSVG(sp, { size = 160, flip = false, cls = '' } = {}) {
   if (ART.includes(sp.id)) return `<span class="mm-svg mm-art ${cls}" style="--w:${size}px"><img src="cards/manamon/${String(sp.id).padStart(2, '0')}.webp" alt="${sp.name}" draggable="false"${flip ? ' style="transform:scaleX(-1)"' : ''}></span>`;
