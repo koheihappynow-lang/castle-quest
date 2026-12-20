@@ -904,3 +904,6 @@ body[data-bg="night"]::before { background-image: url(../bg/night.jpg); }
 }
 /* よこむきは はばが せまいので 2ひきだけ（もじと かさならない） */
 @media (orientation: landscape) and (min-width: 700px) { .manamon-art .mm-svg:first-child { display: none; } }
+/* 恐竜の きりかえ：なかまが ふえても 名前は 横書き 1行。入りきらない ときは 2だんに（2026-12-20） */
+.d-switch { width: max-content; max-width: calc(100% - 150px); flex-wrap: wrap; justify-content: center; }
+.d-switch .pill { flex: none; display: inline-flex; align-items: center; white-space: nowrap; padding: 5px 12px 5px 5px; font-size: .9rem; line-height: 1.2; }
