@@ -14,7 +14,7 @@ for (const name of process.argv.slice(2)) {
       for (let i = 0; i < a.getCount(); i++) {
         a.getElement(i, v);
         const x = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12], y = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13], z = m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14];
-        P.push([z, y, -x]);   // yaw 90°
+        P.push(process.env.YAW0 ? [x, y, z] : [z, y, -x]);   // ふつうは yaw 90°（YAW0=1 で yaw 0）
       }
     }
   }

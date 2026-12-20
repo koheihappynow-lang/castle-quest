@@ -144,7 +144,7 @@ export class GLBDino extends DinoBase {
         }
         // 足
         for (const L2 of legDefs) {
-          if (v.z * L2.side < -0.05 || v.y > L2.pts[0].y + (cfg.legTop ?? 0.25)) continue;
+          if (v.z * L2.side < (cfg.legMinZ ?? -0.05) || v.y > L2.pts[0].y + (cfg.legTop ?? 0.25)) continue;   // legMinZ：まんなかの 小さな かけらを 足に つけない
           const li = polyInfo(v, L2.pts);
           const dSpine = spi.d;
           const w = sstep(0.9, 0.45, li.d / Math.max(0.001, dSpine));
@@ -472,4 +472,78 @@ export const TRICERA_ADULT_RIG = {
   neckX: 0.8, fluff: false, tint: [1.35, 1.3, 1.2],
   scale: [0.2, 0.55], headScale: [1.2, 1], eyeScale: [1, 1],
   acc: { head: { pos: [0.6, 1.0, 0], scale: 1.1 }, neck: { pos: [0, 0, 0], scale: 1.3 }, back: { pos: [0, 0.6, 0], scale: 1.2 } },
+};
+// ---------- ステゴサウルス（2026-12-20・四本足。モデルの むきが ちがうので yaw 0。せなかの 板で せぼねが 上がるので 手で さげた） ----------
+export const STEGO_ADULT_RIG = {
+  length: 10, yaw: 0, hip: 6, neckFrom: 9,
+  spine: [[0.1, 2.3], [0.73, 2.25], [1.35, 2.15], [1.98, 2.35], [2.61, 2.55], [3.23, 2.75], [3.86, 2.85], [5.07, 2.85], [6.28, 2.7], [7.49, 2.3], [8.5, 2.05]],
+  legsLR: {
+    L: { hip: [3.86, 2.3, 0.6], knee: [4.34, 1.62, 0.55], ankle: [3.9, 0.73, 0.81], toe: [4.14, 0.15, 0.95] },
+    R: { hip: [3.86, 2.3, -0.6], knee: [3.83, 1.62, -0.49], ankle: [3.49, 0.73, -0.73], toe: [3.49, 0.15, -0.65] },
+  },
+  frontLegsLR: {
+    L: { hip: [7.1, 2.1, 0.6], knee: [7.06, 1.43, 0.5], ankle: [6.53, 0.64, 0.72], toe: [6.52, 0.15, 0.75] },
+    R: { hip: [7.1, 2.1, -0.6], knee: [7.01, 1.43, -0.5], ankle: [7.14, 0.64, -0.7], toe: [7.47, 0.15, -0.8] },
+  },
+  legTop: 0.1,
+  jaw: { pivot: [8.85, 2.04], tip: [9.92, 1.77] }, jawMul: 0.25,
+  snout: [9.95, 1.82],
+  neckX: 0.8, fluff: false,
+  scale: [0.2, 0.5], headScale: [1.2, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [0.3, 0.3, 0], scale: 1.0 }, neck: { pos: [0, 0, 0], scale: 1.1 }, back: { pos: [0, 0.9, 0], scale: 1.2 } },
+};
+export const STEGO_BABY_RIG = {
+  length: 10, yaw: 0, hip: 6, neckFrom: 9,
+  spine: [[0.1, 2.44], [0.58, 2.47], [1.07, 2.55], [1.55, 2.65], [2.03, 2.75], [2.52, 2.8], [3.0, 2.85], [4.43, 2.9], [5.85, 2.9], [7.0, 3.0], [8.0, 3.3]],
+  legsLR: {
+    L: { hip: [3.0, 2.4, 0.9], knee: [2.86, 1.6, 1.21], ankle: [2.83, 0.5, 1.19], toe: [2.95, 0.15, 1.36] },
+    R: { hip: [3.0, 2.4, -0.9], knee: [2.89, 1.6, -1.26], ankle: [2.8, 0.5, -1.25], toe: [2.96, 0.15, -1.31] },
+  },
+  frontLegsLR: {
+    L: { hip: [7.0, 2.4, 0.9], knee: [6.78, 1.6, 1.22], ankle: [7.04, 0.5, 1.29], toe: [7.12, 0.15, 1.35] },
+    R: { hip: [7.0, 2.4, -0.9], knee: [6.85, 1.6, -1.29], ankle: [7.01, 0.5, -1.36], toe: [7.13, 0.15, -1.35] },
+  },
+  legTop: 0.1,
+  jaw: { pivot: [8.85, 3.3], tip: [9.92, 2.65] }, jawMul: 0.25,
+  snout: [9.95, 2.7],
+  neckX: 0.7, fluff: false,
+  scale: [0.2, 0.4], headScale: [1, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [0.6, 0.6, 0], scale: 1.8 }, neck: { pos: [0, -0.1, 0], scale: 1.8 }, back: { pos: [0, 0.9, 0], scale: 1.6 } },
+};
+// ---------- ブラキオサウルス（2026-12-20・四本足・ながい くび） ----------
+export const BRACHIO_ADULT_RIG = {
+  length: 10, yaw: Math.PI / 2, hip: 6, neckFrom: 8,
+  spine: [[0.1, 2.07], [0.74, 2.41], [1.38, 2.41], [2.02, 2.5], [2.66, 2.67], [3.3, 2.83], [3.94, 3.01], [5.13, 3.23], [6.32, 3.78], [7.51, 4.87], [8.7, 7.5]],
+  legsLR: {
+    L: { hip: [3.94, 2.14, 0.36], knee: [3.77, 1.2, 0.77], ankle: [3.47, 0.54, 0.76], toe: [3.57, 0.15, 0.77] },
+    R: { hip: [3.94, 2.14, -0.42], knee: [4.07, 1.2, -0.68], ankle: [4.32, 0.54, -0.69], toe: [4.49, 0.15, -0.66] },
+  },
+  frontLegsLR: {
+    L: { hip: [6.96, 3.33, 0.73], knee: [6.7, 1.86, 0.63], ankle: [6.56, 0.83, 0.49], toe: [6.73, 0.15, 0.54] },
+    R: { hip: [6.96, 3.33, -0.77], knee: [6.86, 1.86, -0.77], ankle: [7.17, 0.83, -0.76], toe: [7.48, 0.15, -0.84] },
+  },
+  legTop: 0.15,
+  snout: [9.95, 8.2],
+  neckX: 0.8, fluff: false,
+  scale: [0.2, 0.6], headScale: [1.3, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [0, 0.2, 0], scale: 0.9 }, neck: { pos: [0, 0, 0], scale: 1.0 }, back: { pos: [0, 0.4, 0], scale: 1.1 } },
+};
+export const BRACHIO_BABY_RIG = {
+  length: 10, yaw: 0, hip: 6, neckFrom: 8,
+  legMinZ: 0.25,   // おなかの 下の 地面に 小さな かけらが あり、足に ひっぱられて のびていた
+  spine: [[0.1, 1.91], [0.52, 2.12], [0.94, 2.26], [1.36, 2.33], [1.77, 2.46], [2.19, 2.62], [3.2, 2.9], [4.13, 3.42], [5.66, 3.56], [7.18, 5.19], [8.7, 6.35]],
+  legsLR: {
+    L: { hip: [3.3, 2.1, 0.7], knee: [3.9, 1.2, 1.2], ankle: [3.96, 0.5, 1.2], toe: [4.15, 0.15, 1.27] },
+    R: { hip: [3.3, 2.1, -0.7], knee: [2.38, 1.2, -0.57], ankle: [2.32, 0.5, -0.55], toe: [2.53, 0.15, -0.64] },
+  },
+  frontLegsLR: {
+    L: { hip: [6.6, 3.2, 0.7], knee: [6.77, 1.9, 0.57], ankle: [7.0, 0.5, 0.5], toe: [7.2, 0.15, 0.57] },
+    R: { hip: [6.3, 3.2, -0.8], knee: [5.48, 1.9, -1.11], ankle: [5.49, 0.5, -1.18], toe: [5.61, 0.15, -1.14] },
+  },
+  legTop: 0.12,
+  jaw: { pivot: [8.85, 5.85], tip: [9.92, 5.14] }, jawMul: 0.25,
+  snout: [9.95, 5.19],
+  neckX: 0.7, fluff: false,
+  scale: [0.2, 0.42], headScale: [1, 1], eyeScale: [1, 1],
+  acc: { head: { pos: [-0.3, 0.3, 0], scale: 1.8 }, neck: { pos: [0, -0.1, 0], scale: 1.8 }, back: { pos: [0, 0.6, 0], scale: 1.6 } },
 };
