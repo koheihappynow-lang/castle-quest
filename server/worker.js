@@ -8,6 +8,7 @@
 //   POST /api/status {kid,name,device,rep} … こどもの iPad から ようす（1ぷんごと）。へんじに「おやすみ」の じょうたい
 //   GET  /api/status              … おうちのひとの スマホ：みんなの ようす
 //   POST /api/control {kid,until,msg} … おやすみ（until＝ミリ秒、0で かいじょ）
+//   /api/kart/*                   … まなモン カートの へや（下に せつめい）
 import { sendPush } from './webpush.js';
 const KEEP_DAYS = 180, MAX_AUDIO = 3_000_000, MAX_IMAGE = 2_000_000;
 const THREADS = ['santa', 'papa', 'mama'], FROMS = ['kid', 'papa', 'santa', 'mama'];
@@ -136,6 +137,45 @@ export default {
       // ふるい もの（180日）は ときどき けす
       if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM msgs WHERE ts < ?').bind(now - KEEP_DAYS * 86400000).run();
       return J({ ok: true, u: now });
+    }
+    // ---------- まなモン カート：iPad どうしを つなぐ ----------
+    // サーバーは へやの あんない（WebRTC の offer / answer）だけ。レースの やりとりは iPad どうしで ちょくせつ
+    //   POST /api/kart/host {id,host,kid,offer} … へやを つくる
+    //   GET  /api/kart/rooms                     … あいている へや（20びょう いないに うごいた もの）
+    //   GET  /api/kart/room?id=                  … へやの ぬしが answer を まつ（へやを いきている ことに する）
+    //   POST /api/kart/join {id,guest,answer}    … へやに はいる（さきに はいった ひと だけ）
+    //   POST /api/kart/close {id}                … へやを けす
+    if (url.pathname.startsWith('/api/kart/')) {
+      const now = Date.now(), sub = url.pathname.slice('/api/kart/'.length);
+      if (Math.random() < 0.05) await env.DB.prepare('DELETE FROM kart_rooms WHERE ts < ?').bind(now - 600000).run();
+      if (req.method === 'GET' && sub === 'rooms') {
+        const { results } = await env.DB.prepare('SELECT id, host, kid, offer FROM kart_rooms WHERE answer IS NULL AND ts > ? ORDER BY ts DESC LIMIT 10').bind(now - 20000).all();
+        return J({ now, rooms: results });
+      }
+      if (req.method === 'GET' && sub === 'room') {
+        const id = String(url.searchParams.get('id') || '').slice(0, 20);
+        await env.DB.prepare('UPDATE kart_rooms SET ts = ? WHERE id = ?').bind(now, id).run();
+        const r = await env.DB.prepare('SELECT answer, guest FROM kart_rooms WHERE id = ?').bind(id).first();
+        return r ? J({ answer: r.answer || null, guest: r.guest || '' }) : J({ error: 'not found' }, 404);
+      }
+      let body; try { body = await req.json(); } catch (e) { return J({ error: 'bad json' }, 400); }
+      const id = String(body?.id || '').slice(0, 20);
+      if (!id) return J({ error: 'bad id' }, 400);
+      if (req.method === 'POST' && sub === 'host') {
+        const offer = String(body.offer || '');
+        if (!offer || offer.length > 20000) return J({ error: 'bad offer' }, 400);
+        await env.DB.prepare('INSERT INTO kart_rooms (id, host, kid, offer, answer, guest, ts) VALUES (?,?,?,?,NULL,NULL,?) ON CONFLICT(id) DO UPDATE SET host = excluded.host, kid = excluded.kid, offer = excluded.offer, answer = NULL, guest = NULL, ts = excluded.ts')
+          .bind(id, String(body.host || '').slice(0, 20), String(body.kid || '').slice(0, 40), offer, now).run();
+        return J({ ok: true });
+      }
+      if (req.method === 'POST' && sub === 'join') {
+        const answer = String(body.answer || '');
+        if (!answer || answer.length > 20000) return J({ error: 'bad answer' }, 400);
+        const r = await env.DB.prepare('UPDATE kart_rooms SET answer = ?, guest = ? WHERE id = ? AND answer IS NULL').bind(answer, String(body.guest || '').slice(0, 20), id).run();
+        return J({ ok: (r.meta?.changes || 0) > 0 });
+      }
+      if (req.method === 'POST' && sub === 'close') { await env.DB.prepare('DELETE FROM kart_rooms WHERE id = ?').bind(id).run(); return J({ ok: true }); }
+      return J({ error: 'not found' }, 404);
     }
     // ---------- みまもり ----------
     if (req.method === 'POST' && url.pathname === '/api/status') {

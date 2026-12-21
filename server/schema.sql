@@ -8,3 +8,5 @@ CREATE INDEX IF NOT EXISTS msgs_u ON msgs(u);
 CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, sub TEXT, role TEXT, created INTEGER);
 CREATE TABLE IF NOT EXISTS status (kid TEXT, device TEXT, name TEXT, rep TEXT, ts INTEGER, PRIMARY KEY (kid, device));
 CREATE TABLE IF NOT EXISTS control (kid TEXT PRIMARY KEY, until INTEGER, msg TEXT, ts INTEGER);
+-- まなモン カート：iPad どうしを つなぐ へや（10ぷんで けす）
+CREATE TABLE IF NOT EXISTS kart_rooms (id TEXT PRIMARY KEY, host TEXT, kid TEXT, offer TEXT, answer TEXT, guest TEXT, ts INTEGER);

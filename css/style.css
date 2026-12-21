@@ -907,3 +907,17 @@ body[data-bg="night"]::before { background-image: url(../bg/night.jpg); }
 /* 恐竜の きりかえ：なかまが ふえても 名前は 横書き 1行。入りきらない ときは 2だんに（2026-12-20） */
 .d-switch { width: max-content; max-width: calc(100% - 150px); flex-wrap: wrap; justify-content: center; }
 .d-switch .pill { flex: none; display: inline-flex; align-items: center; white-space: nowrap; padding: 5px 12px 5px 5px; font-size: .9rem; line-height: 1.2; }
+
+/* まなモン カート の カード（2026-12-20）。ゲームが 6こ の ときは 2れつ×3だん（たて）／3れつ×2だん（よこ） */
+.kart-art { display: flex; align-items: flex-end; justify-content: center; gap: 1%; padding-bottom: 58px; background: linear-gradient(180deg, #8fd3ff 0 42%, #7ccf52 42% 58%, #5b5e66 58%); }
+.kart-art::after { content: ''; position: absolute; left: 0; right: 0; top: 74%; height: 6px; background: repeating-linear-gradient(90deg, #fff 0 22px, transparent 22px 40px); opacity: .85; }
+.kart-art .mm-svg { position: relative; z-index: 1; height: 70%; width: auto; aspect-ratio: 1; animation: logoFloat 2.2s ease-in-out infinite; }
+.kart-art .mm-svg:nth-child(2) { height: 84%; animation-delay: .3s; }
+.kart-art .mm-svg:nth-child(3) { animation-delay: .6s; }
+.kart-art .mm-svg img { height: 100%; width: 100%; object-fit: contain; }
+.game-cards:has(> .game-card:nth-child(6)) > .game-card { grid-column: span 3; }
+@media (orientation: landscape) and (min-width: 700px) {
+  .game-cards:has(> .game-card:nth-child(6)) > .game-card { grid-column: span 2; }
+  .kart-art .mm-svg:first-child { display: none; }
+}
+.game-card:nth-child(6) { animation-delay: .35s; }
