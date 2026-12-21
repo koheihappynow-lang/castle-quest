@@ -558,11 +558,17 @@ function layout() {
   const d = $('divider'); d.style.cssText = tall ? `left:0;right:0;top:${H / 2 - 2}px;height:4px` : `top:0;bottom:0;left:${W / 2 - 2}px;width:4px`;
 }
 addEventListener('resize', layout);
+// カメラと じぶんの あいだに はいった カートは、その ひとの がめんでだけ かくす（まえが みえなく なるので）
+function renderFor(p) {
+  const m = p.cam.position, hid = [];
+  if (R && !p.c.fin) for (const c of R.cars) if (c !== p.c && c.k.g.visible && Math.hypot(c.x - m.x, c.z - m.z) < 6.5) { c.k.g.visible = false; hid.push(c); }
+  renderer.render(scene, p.cam); for (const c of hid) c.k.g.visible = true;
+}
 function renderViews() {
   const H = innerHeight;
-  if (PL.length === 1) { renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, H); renderer.render(scene, PL[0].cam); return; }
+  if (PL.length === 1) { renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, H); renderFor(PL[0]); return; }
   renderer.setScissorTest(true);
-  for (const p of PL) { const r = p.rect, y = H - r.y - r.h; renderer.setViewport(r.x, y, r.w, r.h); renderer.setScissor(r.x, y, r.w, r.h); renderer.render(scene, p.cam); }
+  for (const p of PL) { const r = p.rect, y = H - r.y - r.h; renderer.setViewport(r.x, y, r.w, r.h); renderer.setScissor(r.x, y, r.w, r.h); renderFor(p); }
   renderer.setScissorTest(false);
 }
 
