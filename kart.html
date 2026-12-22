@@ -85,6 +85,7 @@ h1,h2{margin:0;font-family:var(--display);font-weight:400;color:var(--yel);text-
 #divider{position:absolute;background:#11141f;display:none}
 #hud.two #divider{display:block}
 .pad{display:flex;gap:12px;pointer-events:auto}
+.pad.lr{padding:34px 26px 26px 26px;margin:-34px -26px -26px -26px;touch-action:none}
 .cb{width:clamp(64px,calc(var(--u)*12.5),128px);height:clamp(64px,calc(var(--u)*12.5),128px);border-radius:50%;background:rgba(255,255,255,.22);border:3px solid rgba(255,255,255,.7);color:#fff;font-size:clamp(28px,calc(var(--u)*5),52px);display:flex;align-items:center;justify-content:center;box-shadow:none;padding:0;touch-action:none;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .cb.on{background:rgba(255,210,63,.55)}
 .cb.sm{width:clamp(60px,calc(var(--u)*10),104px);height:clamp(60px,calc(var(--u)*10),104px);font-size:clamp(12px,calc(var(--u)*2),20px);font-family:var(--body);font-weight:800;flex-direction:column;line-height:1.1}
@@ -871,7 +872,10 @@ const KEYMAP = {
   p2: { L: ['ArrowLeft'], R: ['ArrowRight'], D: ['ShiftRight'], I: ['Enter'], B: ['ArrowDown'] },
 };
 const km = pi => !R?.two || R?.net ? KEYMAP.one : pi ? KEYMAP.p2 : KEYMAP.p1;
-const kd = (pi, a) => km(pi)[a].some(k => keys[k]);
+// おした じゅんばんの ばんごう（おして いなければ 0）
+const kd = (pi, a) => Math.max(...km(pi)[a].map(k => keys[k] || 0));
+// ひだりと みぎが かさなったら、あとから おした ほうに まがる
+const steerOf = (pi, tc) => { const l = Math.max(kd(pi, 'L'), tc.L || 0), r = Math.max(kd(pi, 'R'), tc.R || 0); return l > r ? -1 : r > l ? 1 : 0; };
 
 function posAt(s, lat) {
   s = ((s % T.L) + T.L) % T.L; const f = s / T.seg, i = Math.floor(f) % N, j = (i + 1) % N, t = f - Math.floor(f);
@@ -919,17 +923,18 @@ function startRace(ci) {
 
 /* ---------- ひとりぶんの 画面（ふたりの ときは 2つ） ---------- */
 function buildHUD() {
+  releaseAll();
   GV.shots.length = 0; GV.muds.length = 0;
   const hud = $('hud'); hud.querySelectorAll('.hp').forEach(e => e.remove());
   hud.classList.toggle('two', R.two && !R.net);
   PL = R.humans.filter(c => !c.remote).map(c => { const pi = c.pi;
     const el = document.createElement('div'); el.className = 'hp';
     el.innerHTML = `<div class="spd"></div><div class="mudE"></div><div class="fl"></div><div class="rank"></div><div class="lap"></div><div class="itemBox"></div><canvas class="mini" width="200" height="200"></canvas><div class="msg"></div>
-      <div class="ctrl"><div class="pad"><button class="cb" data-k="L" aria-label="ひだり">◀</button><button class="cb" data-k="R" aria-label="みぎ">▶</button></div>
+      <div class="ctrl"><div class="pad lr"><button class="cb" data-k="L" aria-label="ひだり">◀</button><button class="cb" data-k="R" aria-label="みぎ">▶</button></div>
       <div class="pad"><button class="cb sm" data-k="D"><span>💨</span>ドリフト</button><button class="cb sm" data-k="I"><span>🎁</span>つかう</button></div></div>`;
     hud.insertBefore(el, $('topR'));
-    TOUCH[pi] = { L: false, R: false, D: false };
-    el.querySelectorAll('[data-k]').forEach(b => { if (b.dataset.k === 'I') b.addEventListener('pointerdown', e => { e.preventDefault(); itemBtn(c); }); else holdBtn(b, pi, b.dataset.k); });
+    el.querySelector('[data-k="I"]').addEventListener('pointerdown', e => { e.preventDefault(); itemBtn(c); });
+    holdPad(el.querySelector('.pad.lr'), pi, true); holdPad(el.querySelector('[data-k="D"]'), pi, false);
     const q = x => el.querySelector(x);
     const p = { c, pi, el, rank: q('.rank'), lap: q('.lap'), item: q('.itemBox'), mini: q('.mini').getContext('2d'), msg: q('.msg'), ctrl: q('.ctrl'), spd: q('.spd'), mudE: q('.mudE'), fl: q('.fl'), mudT: 0, shake: 0, msgT: 0,
       cam: new THREE.PerspectiveCamera(70, 1, 0.5, 1600), camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camInit: false, rect: { x: 0, y: 0, w: 1, h: 1 } };
@@ -1054,6 +1059,9 @@ function updateCar(c, dt, inp) {
       if (c.charge > 1.5) { c.boost = Math.max(c.boost, 1.2); sfxFor(c, 'boost'); } else if (c.charge > 0.75) { c.boost = Math.max(c.boost, 0.6); sfxFor(c, 'boost'); }
       c.drift = 0; c.charge = 0;
     } else c.charge += dt * (0.6 + 0.6 * Math.abs(c.steer));
+    // ドリフトの まま ぎゃくに きりつづけたら、そっちへ まがれるように ドリフトを おわる
+    c.cs = c.drift !== 0 && steer * c.drift < -0.5 ? (c.cs || 0) + dt : 0;
+    if (c.cs > 0.22) { c.drift = 0; c.charge = 0; c.cs = 0; }
   }
 
   // くうちゅうで ドリフトを おすと くるっと かいてん → ちゃくちで ダッシュ
@@ -1130,8 +1138,9 @@ function aiInput(c, dt) {
 }
 
 function playerInput(c) {
-  const rin = c.remote ? (NET?.rin || {}) : null, tc = TOUCH[c.pi];
-  let steer = rin ? clamp(Number(rin.s) || 0, -1, 1) : (kd(c.pi, 'L') || tc.L ? -1 : 0) + (kd(c.pi, 'R') || tc.R ? 1 : 0);
+  // あいての ボタンが 0.6びょう とどかなければ、はなした ことに する
+  const rin = c.remote ? (NET?.rin && performance.now() - (NET.rinT || 0) < 600 ? NET.rin : { a: true }) : null, tc = TOUCH[c.pi];
+  let steer = rin ? clamp(Number(rin.s) || 0, -1, 1) : steerOf(c.pi, tc);
   if (c.fin || (window.__auto && !c.remote)) return aiInput(c, 1 / 60);
   const assist = rin ? !!rin.a : SV.assist;
   // おたすけ ハンドル：みちから はみでそうなら すこし もどす
@@ -1145,7 +1154,7 @@ function playerInput(c) {
     const i2 = (c.idx + 12) % N, d = angDiff(c.h, Math.atan2(T.P[i2].x - c.x, T.P[i2].z - c.z));
     const W2 = T.W / 2, edge = clamp((Math.abs(c.lat) - W2 * 0.7) / (W2 * 0.4), 0, 1); steer = clamp(steer + clamp(-d * 1.2, -1, 1) * 0.4 * edge, -1, 1);
   }
-  return { steer: clamp(steer, -1, 1), gas: true, brake: rin ? !!rin.b : kd(c.pi, 'B'), drift: rin ? !!rin.d : kd(c.pi, 'D') || tc.D, rubber: 1 };
+  return { steer: clamp(steer, -1, 1), gas: true, brake: rin ? !!rin.b : !!kd(c.pi, 'B'), drift: rin ? !!rin.d : !!(kd(c.pi, 'D') || tc.D), rubber: 1 };
 }
 
 function update(dt) {
@@ -1303,6 +1312,7 @@ $('resNext').onclick = () => { if (netOk()) startRace(Math.min(COURSES.length - 
 $('resMenu').onclick = toMenu;
 let paused = false;
 function setPause(p) {
+  if (p) releaseAll();
   // つないで いる ときは とめない（メニューだけ だす）
   if (R?.net) { $('pauseOv').hidden = !p; $('retryB').hidden = R.net === 'guest'; return; }
   $('retryB').hidden = false;
@@ -1351,12 +1361,34 @@ $('assistB').onclick = () => { SV.assist = !SV.assist; save(); renderMenu(); };
 $('muteB').onclick = () => { mute = !mute; SV.mute = mute; save(); renderMenu(); };
 
 /* ---------- そうさ ---------- */
-addEventListener('keydown', e => { keys[e.code] = true; if (!R) return; R.humans.forEach(c => { if (!c.remote && km(c.pi).I.includes(e.code)) itemBtn(c); }); if (e.code === 'Escape' || e.code === 'KeyP') setPause(!paused); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
-addEventListener('keyup', e => { keys[e.code] = false; });
-function holdBtn(el, pi, key) {
-  const on = e => { e.preventDefault(); TOUCH[pi][key] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (x) {} audio(); if (AC?.state === 'suspended') AC.resume(); };
-  const off = () => { TOUCH[pi][key] = false; el.classList.remove('on'); };
-  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
+let inSeq = 0;
+addEventListener('keydown', e => { if (!keys[e.code]) keys[e.code] = ++inSeq; if (!R) return; if (!e.repeat) R.humans.forEach(c => { if (!c.remote && km(c.pi).I.includes(e.code)) itemBtn(c); }); if (e.code === 'Escape' || e.code === 'KeyP') setPause(!paused); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.code] = 0; });
+// いま さわって いる ゆび：ゆびの ばんごう → どの ボタンか。ゆびごとに おぼえるので、1ぽん はなしても ほかの ゆびは のこる
+const PTR = new Map();
+function syncTouch() {
+  for (const t of TOUCH) t.L = t.R = t.D = 0;
+  for (const p of PTR.values()) TOUCH[p.pi][p.key] = Math.max(TOUCH[p.pi][p.key], p.seq);
+  for (const p of PL) p.el.querySelectorAll('[data-k]').forEach(b => { if (b.dataset.k !== 'I') b.classList.toggle('on', !!TOUCH[p.pi][b.dataset.k]); });
+}
+function dropPtr(e) { if (PTR.delete(e.pointerId)) syncTouch(); }
+// ぜんぶ はなした ことに する（がめんが きりかわると「はなした」あいずが とどかない ことが ある）
+function releaseAll() { PTR.clear(); for (const k in keys) keys[k] = 0; syncTouch(); }
+addEventListener('pointerup', dropPtr, true); addEventListener('pointercancel', dropPtr, true);
+for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { if (e.touches.length === 0 && PTR.size) { PTR.clear(); syncTouch(); } }, { capture: true, passive: true });
+addEventListener('blur', releaseAll); addEventListener('pagehide', releaseAll);
+document.addEventListener('visibilitychange', releaseAll);
+// lr = ◀▶ の ばん（ゆびを すべらせても きりかわる。ボタンの まわりも すこし きく）
+function holdPad(el, pi, lr) {
+  const keyAt = (e, old) => {
+    if (!lr) return 'D';
+    const a = el.querySelector('[data-k="L"]').getBoundingClientRect(), b = el.querySelector('[data-k="R"]').getBoundingClientRect(), d = e.clientX - (a.right + b.left) / 2;
+    return old && Math.abs(d) < 8 ? old : d < 0 ? 'L' : 'R';
+  };
+  const set = e => { const p = PTR.get(e.pointerId), key = keyAt(e, p?.key); if (p && p.key === key && p.pi === pi) return; PTR.set(e.pointerId, { pi, key, seq: ++inSeq }); syncTouch(); };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); PTR.delete(e.pointerId); set(e); try { el.setPointerCapture(e.pointerId); } catch (x) {} audio(); if (AC?.state === 'suspended') AC.resume(); });
+  el.addEventListener('pointermove', e => { if (PTR.has(e.pointerId) || (e.pointerType === 'touch' && el.hasPointerCapture(e.pointerId))) set(e); });
+  el.addEventListener('lostpointercapture', dropPtr);
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 
@@ -1535,7 +1567,7 @@ function onNet(m) {
   if (m.t === 'hi') { n.peerName = String(m.name || 'ともだち').slice(0, 10); n.peerSel = BY_NO[m.sel] ? m.sel : 1; n.peerLeft = Number(m.left ?? 5); n.peerOwn = Array.isArray(m.own) ? m.own.map(Number).filter(id => BY_NO[id]).slice(0, 256) : []; crowdAtlas(crowdIds()); renderMenu(); }
   else if (m.t === 'left') n.peerLeft = Number(m.n);
   else if (m.t === 'sel') { if (BY_NO[m.sel]) { n.peerSel = m.sel; if (!$('menu').hidden) renderMenu(); } }
-  else if (m.t === 'in') n.rin = m;
+  else if (m.t === 'in') { n.rin = m; n.rinT = performance.now(); }
   else if (m.t === 'use') { const c = R?.humans.find(h => h.remote); if (c) useItem(c); }
   else if (m.t === 'start' && n.role === 'guest') { n.hostSel = BY_NO[m.hs] ? m.hs : 1; if (BY_NO[m.gs]) sel = m.gs; startRace(m.ci); }
   else if (m.t === 'st' && R?.net === 'guest') guestApply(m);
@@ -1579,7 +1611,7 @@ function guestStep(dt) {
   else if (R.lastCount > 0) { R.lastCount = 0; SFX.go(); showMsg(null, 'スタート！', 1); }
   // ボタンを おくる（かわった とき と 0.1びょう ごと）
   const me = R.me, tc = TOUCH[me.pi];
-  const inp = { t: 'in', s: (kd(0, 'L') || tc.L ? -1 : 0) + (kd(0, 'R') || tc.R ? 1 : 0), d: !!(kd(0, 'D') || tc.D), b: kd(0, 'B'), a: !!SV.assist };
+  const inp = { t: 'in', s: steerOf(0, tc), d: !!(kd(0, 'D') || tc.D), b: !!kd(0, 'B'), a: !!SV.assist };
   const key = inp.s + '' + inp.d + inp.b + inp.a, now = performance.now();
   if (key !== NET?.gs || now - (NET?.gsT || 0) > 100) { netSend(inp); if (NET) { NET.gs = key; NET.gsT = now; } }
   // なめらかに うごかす
