@@ -891,7 +891,6 @@ function putCar(c, s, lat) {
 function startRace(ci) {
   // 1日に はしれる かずを こえたら はじめない（つないで いる ときは へやの ぬしが あいての のこりも みる）
   if (racesLeft() <= 0 && R?.net !== 'guest' && !(NET?.role === 'guest' && NET.st === 'on')) { toMenu(); netNote('きょうは もう おしまい！ また あした はしろうね'); return; }
-  useRace(); if (NET?.role === 'guest' && NET.st === 'on') netSend({ t: 'left', n: racesLeft() });
   curCi = ci; buildTrack(ci);
   if (R) R.cars.forEach(c => scene.remove(c.k.g));
   fxClear();
@@ -1452,6 +1451,11 @@ const DAILY = 5;
 const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const racesLeft = () => window.__nolimit ? 99 : SV.day?.d === todayStr() ? Math.max(0, DAILY - SV.day.n) : DAILY;
 function useRace() { if (window.__nolimit) return; const d = todayStr(); if (SV.day?.d !== d) SV.day = { d, n: 0 }; SV.day.n++; save(); }
+// 1しゅう はしったら 1かいと かぞえる（すぐ やめた・やりなおした・つうしんが きれた ときは かぞえない）
+function countRace() {
+  if (!R || R.counted || !R.humans.some(c => !c.remote && (c.lap >= 2 || c.fin))) return;
+  R.counted = true; useRace(); if (R.net === 'guest') netSend({ t: 'left', n: racesLeft() });
+}
 
 /* ================= iPad どうしで つなぐ ================= */
 // へやの あんないは かぞくの サーバー（おてがみと おなじ かぎ）。レースの やりとりは WebRTC で iPad どうし ちょくせつ。
@@ -1674,7 +1678,7 @@ function frame(ts) {
     if (R.net === 'guest') { guestStep(dt); fxFrame(dt); PL.forEach(p => updateCam(p, dt)); drawHUD(dt); }
     else if (!paused) { update(dt); if (R?.net === 'host') hostSend(); if (R) { fxFrame(dt); PL.forEach(p => updateCam(p, dt)); drawHUD(dt); } }
     if (!R) { requestAnimationFrame(frame); return; }
-    renderViews();
+    countRace(); renderViews();
     bgmTick();
   } else {
     // メニューの うしろで コースを ゆっくり まわる

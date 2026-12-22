@@ -669,6 +669,9 @@ function kartMedals(p) { try { const b = JSON.parse(localStorage.getItem('kart-v
 // まなモン：あつめた かず（manamon.html の こどもごとの セーブ）
 function manamonCount(p) { try { return Object.keys(JSON.parse(localStorage.getItem('manamon-v1:' + p.id) || '{}').team || {}).length; } catch (e) { return 0; } }
 // この iPad で つくれる こどもの 人数（おうちのひとの せってい。きめていなければ 1人）
+// まなモン カートの きろく（kart.html と おなじ ばしょ）。day.n = きょう はしった かず
+const kartSave = id => { try { const s = JSON.parse(localStorage.getItem('kart-v1:' + id) || 'null'); if (s && s.v) return s; } catch (e) {} return { v: 1, sel: 1, best: {}, assist: false, mute: false }; };
+const kartLeft = id => { const y = kartSave(id).day; return y?.d === today() ? Math.max(0, 5 - y.n) : 5; };
 function maxKids() { return db().settings.maxKids || 1; }
 function mathLevelOf(p) { return p.mathLevel || mathLevelForAge(p.age); }
 // やさしい モード：0＝つかわない・1・2。きめていなければ 4さい いかは 1
@@ -1022,6 +1025,11 @@ function parentScreen() {
         ${lm ? `<div class="sub-list">${d.profiles.map(p => `<div class="row between"><span>${esc(p.name)}：きょう ${Math.floor(playedSec(p) / 60)} / ${Math.round(limitSec(p) / 60)}ふん</span>
           <button class="btn sm" data-act="extend" data-id="${p.id}">＋15ふん（きょうだけ）</button></div>`).join('')}</div>` : ''}
       </div>
+      ${d.profiles.length ? `<div class="card"><h3>🏎️ まなモン カートの回数</h3>
+        <p class="hint">1日5回までです。1周以上走ったレースだけを数えます。足りないときは、今日だけ5回増やせます。</p>
+        <div class="sub-list">${d.profiles.map(p => `<div class="row between"><span>${esc(p.name)}：今日はあと ${kartLeft(p.id)}回</span>
+          <button class="btn sm" data-act="kartMore" data-id="${p.id}">＋5回（今日だけ）</button></div>`).join('')}</div>
+      </div>` : ''}
       <div class="card"><h3>☕ れんぞくで あそべる じかん と きゅうけい</h3>
         <div class="field"><span>れんぞくで あそべる じかん</span><div class="row wrap">${[[0, 'せいげん なし'], [30, '30ぷん'], [60, '1じかん'], [90, '1じかん30ぷん'], [120, '2じかん']].map(([m, l]) => `<button class="pill ${(d.settings.contMin || 0) === m ? 'on' : ''}" data-act="setCont" data-v="${m}">${l}</button>`).join('')}</div></div>
         <div class="field"><span>きゅうけい（さいてい）</span><div class="row wrap">${[15, 20, 30, 45, 60].map(m => `<button class="pill ${(d.settings.breakMin || 15) === m ? 'on' : ''}" data-act="setBreak" data-v="${m}">${m}ふん</button>`).join('')}</div></div>
@@ -1278,6 +1286,7 @@ const ACTIONS = {
   setCont: d => { db().settings.contMin = Number(d.v); save(); render(); },
   setBreak: d => { db().settings.breakMin = Number(d.v); save(); render(); },
   clearBreak: d => { const p = db().profiles.find(x => x.id === d.id); p.breakUntil = 0; p.contSec = 0; save(); toast(`${p.name}：きゅうけいを おわりに しました`); render(); },
+  kartMore: d => { const p = db().profiles.find(x => x.id === d.id), s = kartSave(p.id), t = today(); s.day = { d: t, n: (s.day?.d === t ? s.day.n : 0) - 5 }; localStorage.setItem('kart-v1:' + p.id, JSON.stringify(s)); toast(`${p.name}：カートの回数を5回増やしました`); render(); },
   extend: d => { const p = db().profiles.find(x => x.id === d.id); const t = today(); p.extra[t] = (p.extra[t] || 0) + 15; save(); toast(`${p.name}：きょうは あと15ふん ふえました`); render(); },
   setMaxKids: d => { db().settings.maxKids = Number(d.v); save(); render(); },
   setGate: d => { db().settings.reviewGate = Number(d.v); save(); render(); },
