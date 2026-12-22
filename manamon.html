@@ -639,8 +639,8 @@ async function battleAnswer(o) {
     sfx.correct();
     addExp(SV.partner, q.hard ? 6 : 2);
     const mult = typeMult(B.me.sp.type, B.foe.sp.type);
-    // 1かいで へらせるのは あいての さいだい たいりょくの 34%（はやい！は 45%）まで。つよく なっても 3かいは たたかう
-    const dmg = Math.max(1, Math.min(Math.ceil(B.foe.max * (fast ? .45 : .34)), Math.round(B.me.atk * (fast ? 1.5 : 1) * (q.hard ? 1.5 : 1) * mult * (0.9 + Math.random() * 0.2))));
+    // 1かいで へらせるのは あいての さいだい たいりょくの 20%（はやい！は 25%）まで。つよく なっても 5かい くらい（ぜんぶ はやい！なら 4かい）たたかう
+    const dmg = Math.max(1, Math.min(Math.ceil(B.foe.max * (fast ? .25 : .2)), Math.round(B.me.atk * (fast ? 1.5 : 1) * (q.hard ? 1.5 : 1) * mult * (0.9 + Math.random() * 0.2))));
     $('explain').innerHTML = fast ? '<span class="speedtag">⚡ はやい！ クリティカル！</span>' : 'せいかい！';
     afterOk(q);
     await attack('me', dmg, fast, mult);
@@ -652,8 +652,8 @@ async function battleAnswer(o) {
     afterNg(q);
     await wait(q.eng ? 1400 : 700);
     const mult = typeMult(B.foe.sp.type, B.me.sp.type);
-    // うける ダメージは ゆるやかに：1かいで へるのは さいだい たいりょくの 20%（ぬしは 25%）。4かい まちがえても まけない（ぬしは 3かい）
-    const raw = B.foe.atk * .7 * mult * (0.9 + Math.random() * 0.2), cap = B.me.max * (B.foe.boss ? .25 : .2);
+    // うける ダメージは ゆるやかに：1かいで へるのは さいだい たいりょくの 14%（ぬしは 18%）。たたかいが ながく なった ぶん、7かい まちがえても まけない（ぬしは 5かい）
+    const raw = B.foe.atk * .7 * mult * (0.9 + Math.random() * 0.2), cap = B.me.max * (B.foe.boss ? .18 : .14);
     const dmg = Math.max(1, Math.round(Math.min(raw, cap) * (q.hard ? .5 : 1)));
     await attack('foe', dmg, false, mult);
     await wait(500);
