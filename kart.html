@@ -564,7 +564,7 @@ function buildTrack(ci) {
   const TG = [], NM = [];
   for (let i = 0; i < N; i++) {
     const a = P[(i - 1 + N) % N], b = P[(i + 1) % N]; let tx = b.x - a.x, tz = b.z - a.z; const l = Math.hypot(tx, tz); tx /= l; tz /= l;
-    TG.push({ x: tx, z: tz }); NM.push({ x: -tz, z: tx });   // NM = ひだりがわ
+    TG.push({ x: tx, z: tz }); NM.push({ x: -tz, z: tx });   // NM = みぎがわ（lat が プラスなら みちの みぎ）
   }
   let L = 0; for (let i = 0; i < N; i++) { const a = P[i], b = P[(i + 1) % N]; L += Math.hypot(b.x - a.x, b.z - a.z); }
   T = { cd, P, TG, NM, L, seg: L / N, W: cd.W, ci };
@@ -1098,13 +1098,16 @@ function updateCar(c, dt, inp) {
   const turn = 1.95 * (c.perk.turn || 1) * clamp(c.v / 12, 0, 1);
   const yaw = c.drift !== 0 ? c.drift * (0.75 + 0.55 * c.steer * c.drift) * turn : c.steer * turn;
   c.h -= yaw * dt * (fly ? 0.5 : 1);
-  if (c.spin > 0) c.k.body.rotation.y += dt * 14; else { const r0 = c.k.body.rotation.y, r = ((r0 + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; c.k.body.rotation.y = r + angDiff(r, c.drift * -0.35) * clamp(dt * 8, 0, 1); }
+  if (c.spin > 0) c.k.body.rotation.y += dt * 14; else { const r0 = c.k.body.rotation.y, r = ((r0 + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; c.k.body.rotation.y = r + angDiff(r, c.drift * -0.35 + (c.slide || 0) * -0.022) * clamp(dt * 12, 0, 1); }
   // すべり（こおりは よく すべる）
   const hx = Math.sin(c.h), hz = Math.cos(c.h);
   let grip = c.drift !== 0 ? 4 : 9; if (cd.ice) grip *= c.drift !== 0 ? 0.6 : 0.45 * (c.perk.grip || 1);
   if (fly) grip = Math.min(grip, 2.5);
   const k = clamp(grip * dt, 0, 1); c.vx = lerp(c.vx, hx * c.v, k); c.vz = lerp(c.vz, hz * c.v, k);
   c.x += c.vx * dt; c.z += c.vz * dt;
+  // らくらく・かたむける：ハンドルを またずに、ねらった ばしょへ すぐ よこに うごく
+  const sl = inp.lane !== undefined && c.spin <= 0 ? clamp((inp.lane - c.lat) * 7, -20, 20) * (fly ? 0.6 : 1) : 0;
+  c.slide = lerp(c.slide || 0, sl, clamp(dt * 14, 0, 1)); { const n = T.NM[c.idx]; c.x += n.x * c.slide * dt; c.z += n.z * c.slide * dt; }
   // はしの てすり・トンネルの かべ
   locate(c); { const i = c.idx, lim = T.br[i] ? W2 + 0.7 : T.tun[i] ? W2 + 2.8 : 0, sd = Math.sign(c.lat), over = Math.abs(c.lat) - lim;
     if (lim && over > 0) { const n = T.NM[i], m = Math.min(over, 0.8) * sd, o = (c.vx * n.x + c.vz * n.z) * sd; c.x -= n.x * m; c.z -= n.z * m; if (o > 0) { c.vx -= n.x * o * sd; c.vz -= n.z * o * sd; } c.lat -= m; } }
@@ -1157,15 +1160,15 @@ function aiInput(c, dt) {
 
 // らくらく：みちに そって じどうで まがる。ゆび（x）の ある ほうへ よる。はなすと その ばしょを そのまま はしる
 function easyInput(c, dir, x) {
-  const W2 = T.W / 2, lim = W2 * (T.cd.ice ? 0.48 : T.cd.lava ? 0.58 : 0.66);
-  if (dir || c.spin > 0 || c.eLane === undefined) c.eLane = clamp(c.lat - dir * 6, -lim, lim);
-  if (x !== null) c.eLane = -x * lim;
+  const W2 = T.W / 2, lim = W2 * (T.cd.ice ? 0.64 : T.cd.lava ? 0.64 : 0.74);
+  if (dir || c.spin > 0 || c.eLane === undefined) c.eLane = clamp(c.lat + dir * 6, -lim, lim);
+  if (x !== null) c.eLane = x * lim;
   let lane = c.eLane; const quick = dir || Math.abs(lane - c.lat) > 1.2;
   for (const s of T.snow) { const ex = s.x - c.x, ez = s.z - c.z, fwd = ex * Math.sin(c.h) + ez * Math.cos(c.h); if (fwd > 0 && fwd < 30) { const n = T.NM[c.idx], sl = (s.x - T.P[c.idx].x) * n.x + (s.z - T.P[c.idx].z) * n.z; if (Math.abs(sl - lane) < 4) lane = sl + (sl > 0 ? -5 : 5); } }
   const i2 = (c.idx + (quick ? 7 : 9) + Math.floor(c.v * (quick ? 0.16 : 0.3))) % N, d = angDiff(c.h, Math.atan2(T.P[i2].x + T.NM[i2].x * lane - c.x, T.P[i2].z + T.NM[i2].z * lane - c.z));
   // つかわないで もって いたら 3びょうで じどうで つかう
   c.useT = c.item && c.roll <= 0 ? (c.useT ?? 3) - 1 / 60 : undefined; if (c.useT < 0) { c.useT = undefined; useItem(c); }
-  return { steer: clamp(-d * 2.6, -1, 1), gas: true, brake: false, drift: false, trick: c.air > 0.25, rubber: 1 };
+  return { steer: clamp(-d * 2.6, -1, 1), gas: true, brake: false, drift: false, trick: c.air > 0.25, rubber: 1, lane };
 }
 function playerInput(c) {
   // あいての ボタンが 0.6びょう とどかなければ、はなした ことに する
@@ -1266,6 +1269,9 @@ function updateCam(p, dt) {
   p.camPos.set(lerp(p.camPos.x, tx, k), lerp(p.camPos.y, ty, p.camInit && c.air > 0.08 && k < 1 ? k * 0.7 : k), lerp(p.camPos.z, tz, k));
   p.camLook.set(c.x + Math.sin(c.h) * 6, c.y + 1.6, c.z + Math.cos(c.h) * 6);
   cam.position.copy(p.camPos);
+  // らくらく・かたむける：カメラは みちの まんなかよりに のこして、カートが ひだりみぎに うごくのを みせる
+  p.off = lerp(p.off || 0, !c.fin && ctlOf(c) >= 2 ? -c.lat * (portrait ? 0.4 : 0.55) : 0, clamp(dt * 10, 0, 1));
+  if (Math.abs(p.off) > 0.01) { const n = T.NM[c.idx]; cam.position.x += n.x * p.off; cam.position.z += n.z * p.off; p.camLook.x += n.x * p.off; p.camLook.z += n.z * p.off; }
   // しょうげきで ゆれる
   p.shake = Math.max(0, (p.shake || 0) - dt * 2.2); const q = Math.min(1, p.shake) ** 1.5 * 0.9 + (c.boost > 0 ? 0.05 : 0); cam.position.x += rr(-q, q); cam.position.y += rr(-q, q) * 0.8; cam.position.z += rr(-q, q);
   cam.lookAt(p.camLook);
@@ -1420,8 +1426,8 @@ function onTilt(e) {
   const D = Math.PI / 180, b = e.beta * D, g = e.gamma * D, a = (typeof window.orientation === 'number' ? window.orientation : screen.orientation?.angle || 0) * D;
   // うえむきを iPadの たて・よこの むきで みて、がめんの みぎむきとの かさなり（みぎが さがると マイナス）
   const u = -Math.cos(b) * Math.sin(g) * Math.cos(a) - Math.sin(b) * Math.sin(a), up = Math.hypot(Math.cos(b) * Math.sin(g), Math.sin(b)), deg = Math.asin(clamp(-u / Math.max(0.6, up), -1, 1)) / D;   // ねかせて もっても きくように
-  const x = Math.sign(deg) * clamp((Math.abs(deg) - 2.5) / 20, 0, 1);
-  TILT.x = performance.now() - TILT.at > 500 ? x : lerp(TILT.x, x, 0.35); TILT.at = performance.now(); TILT.ok = true;
+  const x = Math.sign(deg) * clamp((Math.abs(deg) - 1.5) / 11, 0, 1);
+  TILT.x = performance.now() - TILT.at > 500 ? x : lerp(TILT.x, x, 0.6); TILT.at = performance.now(); TILT.ok = true;
   if (R && ctlOf(R.me) === 3) { const p = PL[0]?.el, w = p?.querySelector('.whl'); if (w) { w.style.transform = `rotate(${clamp(deg, -60, 60)}deg)`; w.classList.add('live'); if (R.t > 1 && Math.abs(TILT.x) > 0.4) p.querySelector('.slideH').hidden = true; } }
 }
 // iPadは はじめに「きょか」が いる（ボタンを おした ときだけ きける）
@@ -1445,7 +1451,7 @@ const slideX = tc => tc.X ?? (SV.ctl === 3 && (R.net || !R.two) && performance.n
 function slidePad(el, pi) {
   const ring = el.querySelector('.fing'), help = el.querySelector('.slideH');
   const set = e => {
-    const r = el.getBoundingClientRect(), x = clamp((e.clientX - r.left - r.width / 2) / (r.width * 0.36), -1, 1), p = PTR.get(e.pointerId);
+    const r = el.getBoundingClientRect(), x = clamp((e.clientX - r.left - r.width / 2) / (r.width * 0.3), -1, 1), p = PTR.get(e.pointerId);
     PTR.set(e.pointerId, { pi, key: 'X', seq: p?.seq || ++inSeq, x }); syncTouch(); help.hidden = true;
     ring.style.left = e.clientX - r.left + 'px'; ring.style.top = e.clientY - r.top + 'px'; ring.style.display = 'block';
   };
@@ -1693,7 +1699,7 @@ function guestStep(dt) {
   // ボタンを おくる（かわった とき と 0.1びょう ごと）
   const me = R.me, tc = TOUCH[me.pi];
   const inp = { t: 'in', s: steerOf(0, tc), d: !!(kd(0, 'D') || tc.D), b: !!kd(0, 'B'), a: Math.min(2, SV.ctl), x: SV.ctl >= 2 ? slideX(tc) : null };
-  const key = inp.s + '' + inp.d + inp.b + inp.a + (inp.x === null ? '' : Math.round(inp.x * 8)), now = performance.now();
+  const key = inp.s + '' + inp.d + inp.b + inp.a + (inp.x === null ? '' : Math.round(inp.x * 20)), now = performance.now();
   if (key !== NET?.gs || now - (NET?.gsT || 0) > 100) { netSend(inp); if (NET) { NET.gs = key; NET.gsT = now; } }
   // なめらかに うごかす
   for (const c of R.cars) {
