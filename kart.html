@@ -54,9 +54,17 @@ h1,h2{margin:0;font-family:var(--display);font-weight:400;color:var(--yel);text-
 .c0{background:linear-gradient(160deg,#c8f59a,#6fc24f)}
 .c1{background:linear-gradient(160deg,#ffc08a,#d0553a)}
 .c2{background:linear-gradient(160deg,#eef6ff,#8fb8e8)}
-.opts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.opts button{font-size:15px;padding:8px 16px}
-.opts button[aria-pressed="true"]{background:var(--green);color:#063;box-shadow:0 4px 0 #1a8a4f}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+.ctl b{font-size:16px}
+.ctl button{font-size:16px;padding:8px 16px}
+.ctl button[aria-pressed="true"]{background:var(--green);color:#063;box-shadow:0 4px 0 #1a8a4f}
+.ctl small{flex-basis:100%;font-size:14px;opacity:.85}
+/* らくらく：がめんの ひだり はんぶん・みぎ はんぶんが そのまま ボタン */
+.hp.easy .ctrl{top:0;padding:0;display:block}
+.hp.easy .pad.lr{position:absolute;inset:0;margin:0;padding:0 max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));justify-content:space-between;align-items:flex-end}
+.hp.easy .cb{width:clamp(84px,calc(var(--u)*18),170px);height:clamp(84px,calc(var(--u)*18),170px);font-size:clamp(40px,calc(var(--u)*8),80px)}
+.hp.easy .itP{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
+.hp.easy .itP .cb{width:clamp(72px,calc(var(--u)*14),130px);height:clamp(72px,calc(var(--u)*14),130px);font-size:clamp(13px,calc(var(--u)*2.4),22px)}
 .rivals{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .rivals img{width:52px;height:52px;object-fit:contain}
 
@@ -136,7 +144,8 @@ h1,h2{margin:0;font-family:var(--display);font-weight:400;color:var(--yel);text-
       <p class="hint" id="pickHint"></p>
       <div class="pl-lab" id="lab1" hidden>1P</div>
       <div class="picks" id="picks" data-p="0"></div>
-      <div id="p2box" hidden><div class="pl-lab p2">2P</div><div class="picks" id="picks2" data-p="1"></div></div>
+      <div class="ctl" id="ctl0" data-p="0"></div>
+      <div id="p2box" hidden><div class="pl-lab p2">2P</div><div class="picks" id="picks2" data-p="1"></div><div class="ctl" id="ctl1" data-p="1"></div></div>
     </div>
     <div class="sec" id="netBox" hidden>
       <h2>ともだちの iPadと つなぐ</h2>
@@ -152,7 +161,6 @@ h1,h2{margin:0;font-family:var(--display);font-weight:400;color:var(--yel);text-
       <h2>ライバル</h2>
       <div class="rivals" id="rivals"></div>
     </div>
-    <div class="opts"><button id="assistB" aria-pressed="true">🤝 おたすけ ハンドル</button></div>
   </div>
 </div>
 
@@ -194,6 +202,10 @@ const SKEY = 'kart-v1' + (PROF ? ':' + PROF.id : '');
 let SV = (() => { try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (s && s.v) return s; } catch (e) {} return { v: 1, sel: 1, best: {}, assist: false, mute: false }; })();
 // 2026-12-20 おたすけ ハンドルが つよすぎて じどうで はしって いた → よわく して、さいしょは オフ
 if (!SV.v2) { SV.v2 = 1; SV.assist = false; }
+// そうさ：0 ふつう・1 おたすけ・2 らくらく（ctl2 は 2P）
+if (SV.ctl === undefined) SV.ctl = SV.ctl2 = SV.assist ? 1 : 0;
+const CTL = [['🏎️ ふつう', 'じぶんで ハンドルを きるよ'], ['🤝 おたすけ', 'みちから でそうに なると すこし もどしてくれるよ'], ['🌈 らくらく', 'みちは じどうで まがるよ。がめんの ひだりか みぎを おすだけ！']];
+const ctlOf = c => R?.net ? SV.ctl : c.pi ? SV.ctl2 : SV.ctl;
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(SV)); } catch (e) {} };
 // まなモン バトルで なかまに した まなモンが えらべる
 const OWNED = (() => { try { return Object.keys(JSON.parse(localStorage.getItem('manamon-v1' + (PROF ? ':' + PROF.id : '')) || '{}').team || {}).map(Number).filter(id => BY_NO[id]); } catch (e) { return []; } })();
@@ -917,7 +929,7 @@ function startRace(ci) {
   $('menu').hidden = true; $('hud').hidden = false; $('resOv').hidden = true; $('pauseOv').hidden = true;
   paused = false; audio(); if (AC?.state === 'suspended') AC.resume();
   if (net?.role === 'host') netSend({ t: 'start', ci, hs: sel, gs: net.peerSel });
-  if (net) { net.ev = []; net.rin = { s: 0, d: false, b: false, a: true }; net.gs = null; }
+  if (net) { net.ev = []; net.rin = { s: 0, d: false, b: false, a: 1 }; net.gs = null; }
 }
 
 /* ---------- ひとりぶんの 画面（ふたりの ときは 2つ） ---------- */
@@ -927,13 +939,13 @@ function buildHUD() {
   const hud = $('hud'); hud.querySelectorAll('.hp').forEach(e => e.remove());
   hud.classList.toggle('two', R.two && !R.net);
   PL = R.humans.filter(c => !c.remote).map(c => { const pi = c.pi;
-    const el = document.createElement('div'); el.className = 'hp';
+    const el = document.createElement('div'); const easy = ctlOf(c) === 2; el.className = easy ? 'hp easy' : 'hp';
     el.innerHTML = `<div class="spd"></div><div class="mudE"></div><div class="fl"></div><div class="rank"></div><div class="lap"></div><div class="itemBox"></div><canvas class="mini" width="200" height="200"></canvas><div class="msg"></div>
       <div class="ctrl"><div class="pad lr"><button class="cb" data-k="L" aria-label="ひだり">◀</button><button class="cb" data-k="R" aria-label="みぎ">▶</button></div>
-      <div class="pad"><button class="cb sm" data-k="D"><span>💨</span>ドリフト</button><button class="cb sm" data-k="I"><span>🎁</span>つかう</button></div></div>`;
+      <div class="pad itP">${easy ? '' : '<button class="cb sm" data-k="D"><span>💨</span>ドリフト</button>'}<button class="cb sm" data-k="I"><span>🎁</span>つかう</button></div></div>`;
     hud.insertBefore(el, $('topR'));
     el.querySelector('[data-k="I"]').addEventListener('pointerdown', e => { e.preventDefault(); itemBtn(c); });
-    holdPad(el.querySelector('.pad.lr'), pi, true); holdPad(el.querySelector('[data-k="D"]'), pi, false);
+    holdPad(el.querySelector('.pad.lr'), pi, true); if (!easy) holdPad(el.querySelector('[data-k="D"]'), pi, false);
     const q = x => el.querySelector(x);
     const p = { c, pi, el, rank: q('.rank'), lap: q('.lap'), item: q('.itemBox'), mini: q('.mini').getContext('2d'), msg: q('.msg'), ctrl: q('.ctrl'), spd: q('.spd'), mudE: q('.mudE'), fl: q('.fl'), mudT: 0, shake: 0, msgT: 0,
       cam: new THREE.PerspectiveCamera(70, 1, 0.5, 1600), camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camInit: false, rect: { x: 0, y: 0, w: 1, h: 1 } };
@@ -1008,6 +1020,7 @@ function hit(c, t = 1.1, kind = 'bump') {
   if (c.shield > 0) { c.shield = 0; c.inv = 0.6; fx('guard', c.x, c.y, c.z); sfxAt('guard', c); return; }
   if (kind !== 'bump') fx(kind, c.x, c.y + (kind === 'boom' ? 1 : 0.4), c.z);
   if (kind === 'boom') { c.vy = 8; c.y += 0.1; sfxAt('boom', c); } else if (kind === 'splat') { sfxAt('splat', c); mudFace(c); }
+  if (c.easy) t *= 0.6;   // らくらくは すぐ たちなおる
   c.spin = c.perk.heavy ? t * 0.7 : t; c.v *= 0.35; c.boost = 0; c.drift = 0; c.charge = 0; c.inv = c.spin + 0.8;
   if (kind === 'bump') sfxFor(c, 'hit');
 }
@@ -1091,7 +1104,7 @@ function updateCar(c, dt, inp) {
     if (lim && over > 0) { const n = T.NM[i], m = Math.min(over, 0.8) * sd, o = (c.vx * n.x + c.vz * n.z) * sd; c.x -= n.x * m; c.z -= n.z * m; if (o > 0) { c.vx -= n.x * o * sd; c.vz -= n.z * o * sd; } c.lat -= m; } }
   // たかさ：じめんが さがれば とびだし、おちて きたら ちゃくち
   { const g = groundAt(c.s, c.lat), vy = c.vy - GRAV * dt, y = c.y + vy * dt;
-    if (y > g + 0.01) { if (c.air <= 0.08 && c.air + dt > 0.08 && c.vy > 3.5 && c.spin <= 0) { sfxFor(c, 'jump'); if (c.me && !c.hint) { c.hint = 1; showMsg(c, 'くうちゅうで 💨 ボタン！', 1.4, true); } } c.y = y; c.vy = vy; c.air += dt; }
+    if (y > g + 0.01) { if (c.air <= 0.08 && c.air + dt > 0.08 && c.vy > 3.5 && c.spin <= 0) { sfxFor(c, 'jump'); if (c.me && !c.hint && !c.easy) { c.hint = 1; showMsg(c, 'くうちゅうで 💨 ボタン！', 1.4, true); } } c.y = y; c.vy = vy; c.air += dt; }
     else {
       if (c.air > 0.3) { c.sq = Math.min(1, c.air); fx('land', c.x, g, c.z); sfxFor(c, 'land'); if (c.trk) { c.boost = Math.max(c.boost, 0.9); sfxFor(c, 'boost'); } }
       if (c.air > 0) c.trk = 0;
@@ -1136,12 +1149,24 @@ function aiInput(c, dt) {
   return { steer: clamp(-d * 2.6, -1, 1), gas: true, brake: false, drift: false, trick: c.air > 0.2 && c.air < 0.25 && Math.random() < 0.15, rubber };
 }
 
+// らくらく：みちに そって じどうで まがる。おすと そっちへ よる。はなすと その ばしょを まっすぐ
+function easyInput(c, dir) {
+  const W2 = T.W / 2, lim = W2 * (T.cd.ice ? 0.48 : T.cd.lava ? 0.58 : 0.66);
+  if (dir || c.spin > 0 || c.eLane === undefined) c.eLane = clamp(c.lat - dir * 6, -lim, lim);
+  let lane = c.eLane;
+  for (const s of T.snow) { const ex = s.x - c.x, ez = s.z - c.z, fwd = ex * Math.sin(c.h) + ez * Math.cos(c.h); if (fwd > 0 && fwd < 30) { const n = T.NM[c.idx], sl = (s.x - T.P[c.idx].x) * n.x + (s.z - T.P[c.idx].z) * n.z; if (Math.abs(sl - lane) < 4) lane = sl + (sl > 0 ? -5 : 5); } }
+  const i2 = (c.idx + (dir ? 7 : 9) + Math.floor(c.v * (dir ? 0.16 : 0.3))) % N, d = angDiff(c.h, Math.atan2(T.P[i2].x + T.NM[i2].x * lane - c.x, T.P[i2].z + T.NM[i2].z * lane - c.z));
+  // つかわないで もって いたら 3びょうで じどうで つかう
+  c.useT = c.item && c.roll <= 0 ? (c.useT ?? 3) - 1 / 60 : undefined; if (c.useT < 0) { c.useT = undefined; useItem(c); }
+  return { steer: clamp(-d * 2.6, -1, 1), gas: true, brake: false, drift: false, trick: c.air > 0.25, rubber: 1 };
+}
 function playerInput(c) {
   // あいての ボタンが 0.6びょう とどかなければ、はなした ことに する
-  const rin = c.remote ? (NET?.rin && performance.now() - (NET.rinT || 0) < 600 ? NET.rin : { a: true }) : null, tc = TOUCH[c.pi];
+  const rin = c.remote ? (NET?.rin && performance.now() - (NET.rinT || 0) < 600 ? NET.rin : { a: c.easy ? 2 : 1 }) : null, tc = TOUCH[c.pi];
   let steer = rin ? clamp(Number(rin.s) || 0, -1, 1) : steerOf(c.pi, tc);
   if (c.fin || (window.__auto && !c.remote)) return aiInput(c, 1 / 60);
-  const assist = rin ? !!rin.a : SV.assist;
+  const ctl = rin ? Number(rin.a) || 0 : ctlOf(c), assist = ctl === 1;
+  c.easy = ctl === 2; if (c.easy) return easyInput(c, steer);
   // おたすけ ハンドル：みちから はみでそうなら すこし もどす
   if (assist && !T.cd.ice) {
     const W2 = T.W / 2, i2 = (c.idx + 10 + Math.floor(Math.abs(c.lat) * 1.5)) % N;
@@ -1336,7 +1361,8 @@ function renderMenu() {
   $('courses').classList.toggle('done', left <= 0);
   $('courses').innerHTML = COURSES.map((c, i) => `<button class="course c${i}" data-ci="${i}"><span class="ic">${c.icon}</span><b>${c.name}</b><span class="lv">${c.lvTxt}</span><span class="md">${SV.best[i] ? 'きろく：' + MEDAL(SV.best[i]) : 'まだ はしって いない'}</span></button>`).join('');
   $('rivals').innerHTML = RIVALS.filter(r => r.id !== sel && !(SV.two && r.id === sel2) && !(SV.net && r.id === NET?.peerSel)).slice(0, SV.two || SV.net ? 6 : 7).map(r => `<img src="${artURL(r.id)}" alt="${BY_NO[r.id].name}" title="${BY_NO[r.id].name}">`).join('');
-  $('assistB').setAttribute('aria-pressed', SV.assist); $('muteB').textContent = mute ? '🔇' : '🔊';
+  [SV.ctl, SV.ctl2].forEach((v, p) => { $('ctl' + p).innerHTML = '<b>そうさ：</b>' + CTL.map(([t], i) => `<button data-c="${i}" aria-pressed="${i === v}">${t}</button>`).join('') + `<small>${CTL[v][1]}</small>`; });
+  $('muteB').textContent = mute ? '🔇' : '🔊';
   for (const id of ['picks', 'picks2']) { const box = $(id), cur = box.querySelector('[aria-pressed="true"]'); if (cur && box.offsetParent) box.scrollLeft = cur.offsetLeft - box.clientWidth / 2 + cur.clientWidth / 2; }
 }
 // おなじ まなモンは えらべない（あいての 子と いれかわる）
@@ -1356,7 +1382,7 @@ $('courses').onclick = e => {
   }
   startRace(Number(b.dataset.ci));
 };
-$('assistB').onclick = () => { SV.assist = !SV.assist; save(); renderMenu(); };
+for (const p of [0, 1]) $('ctl' + p).onclick = e => { const b = e.target.closest('button'); if (!b) return; SV[p ? 'ctl2' : 'ctl'] = Number(b.dataset.c); save(); renderMenu(); beep(700, 0.08); };
 $('muteB').onclick = () => { mute = !mute; SV.mute = mute; save(); renderMenu(); };
 
 /* ---------- そうさ ---------- */
@@ -1615,7 +1641,7 @@ function guestStep(dt) {
   else if (R.lastCount > 0) { R.lastCount = 0; SFX.go(); showMsg(null, 'スタート！', 1); }
   // ボタンを おくる（かわった とき と 0.1びょう ごと）
   const me = R.me, tc = TOUCH[me.pi];
-  const inp = { t: 'in', s: steerOf(0, tc), d: !!(kd(0, 'D') || tc.D), b: !!kd(0, 'B'), a: !!SV.assist };
+  const inp = { t: 'in', s: steerOf(0, tc), d: !!(kd(0, 'D') || tc.D), b: !!kd(0, 'B'), a: SV.ctl };
   const key = inp.s + '' + inp.d + inp.b + inp.a, now = performance.now();
   if (key !== NET?.gs || now - (NET?.gsT || 0) > 100) { netSend(inp); if (NET) { NET.gs = key; NET.gsT = now; } }
   // なめらかに うごかす
