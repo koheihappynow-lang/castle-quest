@@ -59,10 +59,16 @@ h1,h2{margin:0;font-family:var(--display);font-weight:400;color:var(--yel);text-
 .ctl button{font-size:16px;padding:8px 16px}
 .ctl button[aria-pressed="true"]{background:var(--green);color:#063;box-shadow:0 4px 0 #1a8a4f}
 .ctl small{flex-basis:100%;font-size:14px;opacity:.85}
-/* らくらく：がめんの ひだり はんぶん・みぎ はんぶんが そのまま ボタン */
+/* らくらく：がめん ぜんぶが なぞる ばしょ */
 .hp.easy .ctrl{top:0;padding:0;display:block}
 .hp.easy .pad.lr{position:absolute;inset:0;margin:0;padding:0 max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));justify-content:space-between;align-items:flex-end}
-.hp.easy .cb{width:clamp(84px,calc(var(--u)*18),170px);height:clamp(84px,calc(var(--u)*18),170px);font-size:clamp(40px,calc(var(--u)*8),80px)}
+.fing{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:6px solid var(--yel);background:rgba(255,210,63,.25);box-shadow:0 0 24px rgba(255,210,63,.8);box-sizing:border-box;pointer-events:none;display:none}
+.slideH{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + clamp(72px,calc(var(--u)*14),130px) + 14px);transform:translateX(-50%);background:rgba(20,24,44,.75);color:#fff;border-radius:999px;padding:8px 24px;font-size:clamp(18px,calc(var(--u)*4),32px);white-space:nowrap;pointer-events:none;text-align:center}
+.slideH[hidden]{display:none}
+.whl{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:clamp(72px,calc(var(--u)*14),130px);pointer-events:none;opacity:.35;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.whl.live{opacity:1}
+.slideH i{display:inline-block;font-style:normal;animation:slideH 1.6s ease-in-out infinite alternate}
+@keyframes slideH{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 .hp.easy .itP{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
 .hp.easy .itP .cb{width:clamp(72px,calc(var(--u)*14),130px);height:clamp(72px,calc(var(--u)*14),130px);font-size:clamp(13px,calc(var(--u)*2.4),22px)}
 .rivals{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
@@ -202,10 +208,10 @@ const SKEY = 'kart-v1' + (PROF ? ':' + PROF.id : '');
 let SV = (() => { try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (s && s.v) return s; } catch (e) {} return { v: 1, sel: 1, best: {}, assist: false, mute: false }; })();
 // 2026-12-20 おたすけ ハンドルが つよすぎて じどうで はしって いた → よわく して、さいしょは オフ
 if (!SV.v2) { SV.v2 = 1; SV.assist = false; }
-// そうさ：0 ふつう・1 おたすけ・2 らくらく（ctl2 は 2P）
+// そうさ：0 ふつう・1 おたすけ・2 らくらく・3 かたむける（1だいを ふたりで つかう ときは 3 は なぞる に なる）（ctl2 は 2P）
 if (SV.ctl === undefined) SV.ctl = SV.ctl2 = SV.assist ? 1 : 0;
-const CTL = [['🏎️ ふつう', 'じぶんで ハンドルを きるよ'], ['🤝 おたすけ', 'みちから でそうに なると すこし もどしてくれるよ'], ['🌈 らくらく', 'みちは じどうで まがるよ。がめんの ひだりか みぎを おすだけ！']];
-const ctlOf = c => R?.net ? SV.ctl : c.pi ? SV.ctl2 : SV.ctl;
+const CTL = [['🏎️ ふつう', 'じぶんで ハンドルを きるよ'], ['🤝 おたすけ', 'みちから でそうに なると すこし もどしてくれるよ'], ['🌈 らくらく', 'みちは じどうで まがるよ。がめんを ゆびで なぞった ほうへ うごくよ！'], ['📱 かたむける', 'みちは じどうで まがるよ。iPadを ハンドルみたいに かたむけてね！']];
+const ctlOf = c => R?.net ? SV.ctl : c.pi ? SV.ctl2 : R?.two && SV.ctl === 3 ? 2 : SV.ctl;
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(SV)); } catch (e) {} };
 // まなモン バトルで なかまに した まなモンが えらべる
 const OWNED = (() => { try { return Object.keys(JSON.parse(localStorage.getItem('manamon-v1' + (PROF ? ':' + PROF.id : '')) || '{}').team || {}).map(Number).filter(id => BY_NO[id]); } catch (e) { return []; } })();
@@ -939,13 +945,13 @@ function buildHUD() {
   const hud = $('hud'); hud.querySelectorAll('.hp').forEach(e => e.remove());
   hud.classList.toggle('two', R.two && !R.net);
   PL = R.humans.filter(c => !c.remote).map(c => { const pi = c.pi;
-    const el = document.createElement('div'); const easy = ctlOf(c) === 2; el.className = easy ? 'hp easy' : 'hp';
+    const el = document.createElement('div'); const tilt = ctlOf(c) === 3, easy = ctlOf(c) >= 2; el.className = easy ? 'hp easy' : 'hp';
     el.innerHTML = `<div class="spd"></div><div class="mudE"></div><div class="fl"></div><div class="rank"></div><div class="lap"></div><div class="itemBox"></div><canvas class="mini" width="200" height="200"></canvas><div class="msg"></div>
-      <div class="ctrl"><div class="pad lr"><button class="cb" data-k="L" aria-label="ひだり">◀</button><button class="cb" data-k="R" aria-label="みぎ">▶</button></div>
+      <div class="ctrl"><div class="pad lr">${easy ? `<div class="fing"></div>${tilt ? WHEEL : ''}<div class="slideH">${tilt ? '◀ <i>📱</i> ▶<br>iPadを かたむけてね' : '◀ <i>👆</i> ▶<br>ゆびで なぞってね'}</div>` : '<button class="cb" data-k="L" aria-label="ひだり">◀</button><button class="cb" data-k="R" aria-label="みぎ">▶</button>'}</div>
       <div class="pad itP">${easy ? '' : '<button class="cb sm" data-k="D"><span>💨</span>ドリフト</button>'}<button class="cb sm" data-k="I"><span>🎁</span>つかう</button></div></div>`;
     hud.insertBefore(el, $('topR'));
     el.querySelector('[data-k="I"]').addEventListener('pointerdown', e => { e.preventDefault(); itemBtn(c); });
-    holdPad(el.querySelector('.pad.lr'), pi, true); if (!easy) holdPad(el.querySelector('[data-k="D"]'), pi, false);
+    if (easy) slidePad(el.querySelector('.pad.lr'), pi); else holdPad(el.querySelector('.pad.lr'), pi, true); if (!easy) holdPad(el.querySelector('[data-k="D"]'), pi, false);
     const q = x => el.querySelector(x);
     const p = { c, pi, el, rank: q('.rank'), lap: q('.lap'), item: q('.itemBox'), mini: q('.mini').getContext('2d'), msg: q('.msg'), ctrl: q('.ctrl'), spd: q('.spd'), mudE: q('.mudE'), fl: q('.fl'), mudT: 0, shake: 0, msgT: 0,
       cam: new THREE.PerspectiveCamera(70, 1, 0.5, 1600), camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camInit: false, rect: { x: 0, y: 0, w: 1, h: 1 } };
@@ -1149,13 +1155,14 @@ function aiInput(c, dt) {
   return { steer: clamp(-d * 2.6, -1, 1), gas: true, brake: false, drift: false, trick: c.air > 0.2 && c.air < 0.25 && Math.random() < 0.15, rubber };
 }
 
-// らくらく：みちに そって じどうで まがる。おすと そっちへ よる。はなすと その ばしょを まっすぐ
-function easyInput(c, dir) {
+// らくらく：みちに そって じどうで まがる。ゆび（x）の ある ほうへ よる。はなすと その ばしょを そのまま はしる
+function easyInput(c, dir, x) {
   const W2 = T.W / 2, lim = W2 * (T.cd.ice ? 0.48 : T.cd.lava ? 0.58 : 0.66);
   if (dir || c.spin > 0 || c.eLane === undefined) c.eLane = clamp(c.lat - dir * 6, -lim, lim);
-  let lane = c.eLane;
+  if (x !== null) c.eLane = -x * lim;
+  let lane = c.eLane; const quick = dir || Math.abs(lane - c.lat) > 1.2;
   for (const s of T.snow) { const ex = s.x - c.x, ez = s.z - c.z, fwd = ex * Math.sin(c.h) + ez * Math.cos(c.h); if (fwd > 0 && fwd < 30) { const n = T.NM[c.idx], sl = (s.x - T.P[c.idx].x) * n.x + (s.z - T.P[c.idx].z) * n.z; if (Math.abs(sl - lane) < 4) lane = sl + (sl > 0 ? -5 : 5); } }
-  const i2 = (c.idx + (dir ? 7 : 9) + Math.floor(c.v * (dir ? 0.16 : 0.3))) % N, d = angDiff(c.h, Math.atan2(T.P[i2].x + T.NM[i2].x * lane - c.x, T.P[i2].z + T.NM[i2].z * lane - c.z));
+  const i2 = (c.idx + (quick ? 7 : 9) + Math.floor(c.v * (quick ? 0.16 : 0.3))) % N, d = angDiff(c.h, Math.atan2(T.P[i2].x + T.NM[i2].x * lane - c.x, T.P[i2].z + T.NM[i2].z * lane - c.z));
   // つかわないで もって いたら 3びょうで じどうで つかう
   c.useT = c.item && c.roll <= 0 ? (c.useT ?? 3) - 1 / 60 : undefined; if (c.useT < 0) { c.useT = undefined; useItem(c); }
   return { steer: clamp(-d * 2.6, -1, 1), gas: true, brake: false, drift: false, trick: c.air > 0.25, rubber: 1 };
@@ -1166,7 +1173,7 @@ function playerInput(c) {
   let steer = rin ? clamp(Number(rin.s) || 0, -1, 1) : steerOf(c.pi, tc);
   if (c.fin || (window.__auto && !c.remote)) return aiInput(c, 1 / 60);
   const ctl = rin ? Number(rin.a) || 0 : ctlOf(c), assist = ctl === 1;
-  c.easy = ctl === 2; if (c.easy) return easyInput(c, steer);
+  c.easy = ctl >= 2; if (c.easy) return easyInput(c, steer, rin ? (Number.isFinite(rin.x) ? clamp(rin.x, -1, 1) : null) : slideX(tc));
   // おたすけ ハンドル：みちから はみでそうなら すこし もどす
   if (assist && !T.cd.ice) {
     const W2 = T.W / 2, i2 = (c.idx + 10 + Math.floor(Math.abs(c.lat) * 1.5)) % N;
@@ -1361,7 +1368,7 @@ function renderMenu() {
   $('courses').classList.toggle('done', left <= 0);
   $('courses').innerHTML = COURSES.map((c, i) => `<button class="course c${i}" data-ci="${i}"><span class="ic">${c.icon}</span><b>${c.name}</b><span class="lv">${c.lvTxt}</span><span class="md">${SV.best[i] ? 'きろく：' + MEDAL(SV.best[i]) : 'まだ はしって いない'}</span></button>`).join('');
   $('rivals').innerHTML = RIVALS.filter(r => r.id !== sel && !(SV.two && r.id === sel2) && !(SV.net && r.id === NET?.peerSel)).slice(0, SV.two || SV.net ? 6 : 7).map(r => `<img src="${artURL(r.id)}" alt="${BY_NO[r.id].name}" title="${BY_NO[r.id].name}">`).join('');
-  [SV.ctl, SV.ctl2].forEach((v, p) => { $('ctl' + p).innerHTML = '<b>そうさ：</b>' + CTL.map(([t], i) => `<button data-c="${i}" aria-pressed="${i === v}">${t}</button>`).join('') + `<small>${CTL[v][1]}</small>`; });
+  [SV.two && SV.ctl === 3 ? 2 : SV.ctl, SV.ctl2].forEach((v, p) => { $('ctl' + p).innerHTML = '<b>そうさ：</b>' + CTL.map(([t], i) => i === 3 && (p || SV.two) ? '' : `<button data-c="${i}" aria-pressed="${i === v}">${t}</button>`).join('') + `<small>${CTL[v][1]}</small>`; });
   $('muteB').textContent = mute ? '🔇' : '🔊';
   for (const id of ['picks', 'picks2']) { const box = $(id), cur = box.querySelector('[aria-pressed="true"]'); if (cur && box.offsetParent) box.scrollLeft = cur.offsetLeft - box.clientWidth / 2 + cur.clientWidth / 2; }
 }
@@ -1382,7 +1389,7 @@ $('courses').onclick = e => {
   }
   startRace(Number(b.dataset.ci));
 };
-for (const p of [0, 1]) $('ctl' + p).onclick = e => { const b = e.target.closest('button'); if (!b) return; SV[p ? 'ctl2' : 'ctl'] = Number(b.dataset.c); save(); renderMenu(); beep(700, 0.08); };
+for (const p of [0, 1]) $('ctl' + p).onclick = e => { const b = e.target.closest('button'); if (!b) return; SV[p ? 'ctl2' : 'ctl'] = Number(b.dataset.c); save(); renderMenu(); beep(700, 0.08); if (SV.ctl === 3) askTilt(true); };
 $('muteB').onclick = () => { mute = !mute; SV.mute = mute; save(); renderMenu(); };
 
 /* ---------- そうさ ---------- */
@@ -1392,8 +1399,9 @@ addEventListener('keyup', e => { keys[e.code] = 0; });
 // いま さわって いる ゆび：ゆびの ばんごう → どの ボタンか。ゆびごとに おぼえるので、1ぽん はなしても ほかの ゆびは のこる
 const PTR = new Map();
 function syncTouch() {
-  for (const t of TOUCH) t.L = t.R = t.D = 0;
-  for (const p of PTR.values()) TOUCH[p.pi][p.key] = Math.max(TOUCH[p.pi][p.key], p.seq);
+  for (const t of TOUCH) { t.L = t.R = t.D = 0; t.X = null; }
+  const top = [0, 0];
+  for (const p of PTR.values()) if (p.key === 'X') { if (p.seq > top[p.pi]) { top[p.pi] = p.seq; TOUCH[p.pi].X = p.x; } } else TOUCH[p.pi][p.key] = Math.max(TOUCH[p.pi][p.key], p.seq);
   for (const p of PL) p.el.querySelectorAll('[data-k]').forEach(b => { if (b.dataset.k !== 'I') b.classList.toggle('on', !!TOUCH[p.pi][b.dataset.k]); });
 }
 function dropPtr(e) { if (PTR.delete(e.pointerId)) syncTouch(); }
@@ -1404,6 +1412,49 @@ for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { if (e.to
 addEventListener('blur', releaseAll); addEventListener('pagehide', releaseAll);
 document.addEventListener('visibilitychange', releaseAll);
 // lr = ◀▶ の ばん（ゆびを すべらせても きりかわる。ボタンの まわりも すこし きく）
+// ---- iPadを かたむける。じゅうりょくの むきから、がめんが どれだけ ひだりみぎに まわって いるかを だす ----
+const TILT = { x: 0, at: -1e9, on: false, ok: false };
+const WHEEL = '<svg class="whl" viewBox="0 0 100 100"><g fill="none" stroke="#fff"><circle cx="50" cy="50" r="42" stroke-width="12"/><path d="M50 50 L10 46 M50 50 L90 46 M50 50 L50 90" stroke-width="10"/></g><circle cx="50" cy="50" r="13" fill="#ffd23f"/><rect x="45" y="3" width="10" height="13" rx="3" fill="#ff5a5a"/></svg>';
+function onTilt(e) {
+  if (e.beta === null || e.gamma === null || e.beta === undefined) return;
+  const D = Math.PI / 180, b = e.beta * D, g = e.gamma * D, a = (typeof window.orientation === 'number' ? window.orientation : screen.orientation?.angle || 0) * D;
+  // うえむきを iPadの たて・よこの むきで みて、がめんの みぎむきとの かさなり（みぎが さがると マイナス）
+  const u = -Math.cos(b) * Math.sin(g) * Math.cos(a) - Math.sin(b) * Math.sin(a), up = Math.hypot(Math.cos(b) * Math.sin(g), Math.sin(b)), deg = Math.asin(clamp(-u / Math.max(0.6, up), -1, 1)) / D;   // ねかせて もっても きくように
+  const x = Math.sign(deg) * clamp((Math.abs(deg) - 2.5) / 20, 0, 1);
+  TILT.x = performance.now() - TILT.at > 500 ? x : lerp(TILT.x, x, 0.35); TILT.at = performance.now(); TILT.ok = true;
+  if (R && ctlOf(R.me) === 3) { const p = PL[0]?.el, w = p?.querySelector('.whl'); if (w) { w.style.transform = `rotate(${clamp(deg, -60, 60)}deg)`; w.classList.add('live'); if (R.t > 1 && Math.abs(TILT.x) > 0.4) p.querySelector('.slideH').hidden = true; } }
+}
+// iPadは はじめに「きょか」が いる（ボタンを おした ときだけ きける）
+async function askTilt(tell) {
+  if (TILT.on || TILT.ask) return; TILT.ask = true;
+  try {
+    if (!('DeviceOrientationEvent' in window)) throw 0;
+    if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
+    if (!TILT.on) { TILT.on = true; addEventListener('deviceorientation', onTilt); }
+    if (tell) setTimeout(() => { if (!TILT.ok) netNote('この きかいは かたむきが わからないみたい。ゆびで なぞってね'); }, 1200);
+  } catch (e) {
+    netNote('かたむける きょかが ないよ。ゆびで なぞってね');
+    if (R && ctlOf(R.me) === 3) { const p = PL[0].el; p.querySelector('.whl')?.remove(); p.querySelector('.slideH').innerHTML = '◀ <i>👆</i> ▶<br>ゆびで なぞってね'; }
+  }
+  TILT.ask = false;
+}
+$('menu').addEventListener('click', () => { if (SV.ctl === 3 && !SV.two) askTilt(false); });
+// ゆびが あれば ゆび、なければ かたむき
+const slideX = tc => tc.X ?? (SV.ctl === 3 && (R.net || !R.two) && performance.now() - TILT.at < 500 ? TILT.x : null);
+// らくらくの なぞる そうさ。x = -1（みちの ひだり）〜 1（みぎ）。さいごに おいた ゆびに ついて いく
+function slidePad(el, pi) {
+  const ring = el.querySelector('.fing'), help = el.querySelector('.slideH');
+  const set = e => {
+    const r = el.getBoundingClientRect(), x = clamp((e.clientX - r.left - r.width / 2) / (r.width * 0.36), -1, 1), p = PTR.get(e.pointerId);
+    PTR.set(e.pointerId, { pi, key: 'X', seq: p?.seq || ++inSeq, x }); syncTouch(); help.hidden = true;
+    ring.style.left = e.clientX - r.left + 'px'; ring.style.top = e.clientY - r.top + 'px'; ring.style.display = 'block';
+  };
+  const hide = () => { if (TOUCH[pi].X === null) ring.style.display = 'none'; };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); PTR.delete(e.pointerId); set(e); try { el.setPointerCapture(e.pointerId); } catch (x) {} audio(); if (AC?.state === 'suspended') AC.resume(); });
+  el.addEventListener('pointermove', e => { if (PTR.has(e.pointerId) || (e.pointerType === 'touch' && el.hasPointerCapture(e.pointerId))) set(e); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, e => { dropPtr(e); hide(); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
 function holdPad(el, pi, lr) {
   const keyAt = (e, old) => {
     if (!lr) return 'D';
@@ -1641,8 +1692,8 @@ function guestStep(dt) {
   else if (R.lastCount > 0) { R.lastCount = 0; SFX.go(); showMsg(null, 'スタート！', 1); }
   // ボタンを おくる（かわった とき と 0.1びょう ごと）
   const me = R.me, tc = TOUCH[me.pi];
-  const inp = { t: 'in', s: steerOf(0, tc), d: !!(kd(0, 'D') || tc.D), b: !!kd(0, 'B'), a: SV.ctl };
-  const key = inp.s + '' + inp.d + inp.b + inp.a, now = performance.now();
+  const inp = { t: 'in', s: steerOf(0, tc), d: !!(kd(0, 'D') || tc.D), b: !!kd(0, 'B'), a: Math.min(2, SV.ctl), x: SV.ctl >= 2 ? slideX(tc) : null };
+  const key = inp.s + '' + inp.d + inp.b + inp.a + (inp.x === null ? '' : Math.round(inp.x * 8)), now = performance.now();
   if (key !== NET?.gs || now - (NET?.gsT || 0) > 100) { netSend(inp); if (NET) { NET.gs = key; NET.gsT = now; } }
   // なめらかに うごかす
   for (const c of R.cars) {
