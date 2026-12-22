@@ -280,6 +280,108 @@ const blobTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32,
 const glowTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
 const bannerTex = canvasTex(512, 96, (g, w, h) => { g.fillStyle = '#ff4d5a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('スタート / ゴール', w / 2, h / 2 + 4); });
 
+/* ================= かんきゃく（バトルで なかまに した まなモン） ================= */
+// なかまの えを 1まいの おおきな えに ならべて、ぜんぶ いっぺんに かく（たくさん いても おもくならない）
+const ATLAS = 2048;
+let AT = null;   // { ids, n: 1れつの かず, slot: id → ばしょ }
+const crowdTime = { value: 0 }, crowdMap = { value: null };
+// iPad どうしで つないで いる ときは、ふたりの なかまを あわせる。まだ いない ときは さいしょの 3びき
+function crowdIds() {
+  const peer = NET?.st === 'on' && NET.peerOwn ? NET.peerOwn : [];
+  const ids = [...new Set([...OWNED, ...peer])].slice(0, 256);
+  return ids.length ? ids : [...STARTERS];
+}
+function crowdAtlas(ids) {
+  if (AT && ids.every(id => id in AT.slot)) return AT;
+  crowdMap.value?.dispose();
+  const n = ids.length <= 64 ? 8 : 16, cell = ATLAS / n, cv = document.createElement('canvas'); cv.width = cv.height = ATLAS;
+  const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; crowdMap.value = tex;
+  const at = AT = { ids, n, slot: {}, left: ids.length }; ids.forEach((id, i) => { at.slot[id] = i; });
+  // えは 4まいずつ よむ。がぞうを おくる のは まとめて（レースが カクカク しない ように）
+  let next = 0, timer = 0;
+  const flush = () => { timer = 0; tex.needsUpdate = true; };
+  const load = () => {
+    if (next >= ids.length || AT !== at) return;
+    const i = next++, im = new Image(), pad = cell * 0.03;
+    const done = () => { at.left--; if (at.left === 0) { clearTimeout(timer); flush(); } else if (!timer) timer = setTimeout(flush, 700); load(); };
+    im.onload = () => { g.drawImage(im, (i % n) * cell + pad, Math.floor(i / n) * cell + pad, cell - pad * 2, cell - pad * 2); done(); };
+    im.onerror = done; im.src = artURL(ids[i]);
+  };
+  for (let k = 0; k < 4; k++) load();
+  return at;
+}
+const crowdMat = new THREE.ShaderMaterial({
+  uniforms: { map: crowdMap, time: crowdTime, fogColor: { value: new THREE.Color() }, fogNear: { value: 160 }, fogFar: { value: 620 } },
+  vertexShader: `
+    attribute vec3 seat; attribute vec4 cell; attribute float beat; uniform float time; varying vec2 vUv; varying float vDepth;
+    void main() {
+      // ちかくに くると たかく とびはねて おうえん
+      float near = 1.0 - smoothstep(25.0, 70.0, distance(cameraPosition, seat));
+      float hop = abs(sin(time * (4.0 + near * 3.0 + beat * 1.5) + beat * 40.0)) * (0.12 + near * 0.75);
+      vec4 mv = viewMatrix * vec4(seat + vec3(0.0, 1.8 + hop, 0.0), 1.0);
+      mv.xy += position.xy * vec2(cell.w, 1.0) * 3.8;
+      vUv = cell.xy + uv * cell.z; vDepth = -mv.z; gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    uniform sampler2D map; uniform vec3 fogColor; uniform float fogNear; uniform float fogFar; varying vec2 vUv; varying float vDepth;
+    void main() {
+      vec4 c = texture2D(map, vUv); if (c.a < 0.4) discard;
+      gl_FragColor = vec4(mix(c.rgb, fogColor, smoothstep(fogNear, fogFar, vDepth)), 1.0);
+      #include <colorspace_fragment>
+    }`,
+  side: THREE.DoubleSide,   // えを ひだりみぎ うらがえす ことが ある
+});
+const cheerTex = ['がんばれー！', 'いけいけ まなモン！'].map((s, i) => canvasTex(1024, 64, (g, w, h) => {
+  g.fillStyle = i ? '#2f7de0' : '#ffd23c'; g.fillRect(0, 0, w, h); g.fillStyle = i ? '#fff' : '#d0303c'; g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(s, w * 0.25, h / 2 + 3); g.fillText(s, w * 0.75, h / 2 + 3);
+}));
+const STAND = { half: 13, depth: 7.5, gap: 8 };   // かんきゃくせき 1つに 28ひき
+// せきを おく ばしょ：スタートの りょうがわと、コースの あちこち。ほかの みちに ちかい ところは さける
+function findStands() {
+  const { P, NM, W } = T, W2 = W / 2, out = [];
+  const minD = (x, z) => { let m = 1e9; for (let i = 0; i < N; i += 2) m = Math.min(m, (P[i].x - x) ** 2 + (P[i].z - z) ** 2); return Math.sqrt(m); };
+  const at = (i, side) => {
+    const n = NM[i], fx = -side * n.x, fz = -side * n.z;   // f = みちの ほう
+    const x = P[i].x - fx * (W2 + STAND.gap), z = P[i].z - fz * (W2 + STAND.gap);
+    for (const u of [-STAND.half, 0, STAND.half]) for (const d of [0, STAND.depth]) if (minD(x + fz * u - fx * d, z - fx * u - fz * d) < W2 + 5.5) return null;
+    for (const s of out) if (Math.hypot(s.x - x, s.z - z) < STAND.half * 2 + 6) return null;
+    return { x, z, fx, fz, i, side };
+  };
+  [[0.02, 1], [0.02, -1], [0.16, 1], [0.29, -1], [0.42, 1], [0.55, -1], [0.68, 1], [0.84, -1]].forEach(([fr, sd]) => {
+    for (let k = 0; k < 60; k++) for (const side of [sd, -sd]) {
+      const i = (Math.round(fr * N) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 2 + N) % N, s = at(i, side);
+      if (s) { out.push(s); return; }
+    }
+  });
+  return out;
+}
+function buildCrowd(cd) {
+  const ids = crowdIds(), at = crowdAtlas(ids), per = Math.min(ids.length, 28);
+  const stepM = new THREE.MeshLambertMaterial({ color: cd.lava ? 0x57484c : cd.ice ? 0xc9dcf0 : 0xd9c7a4 }), backM = new THREE.MeshLambertMaterial({ color: cd.lava ? 0xb8483a : cd.ice ? 0x4a86c8 : 0xe8604c });
+  const stepG = [0, 1, 2].map(r => new THREE.BoxGeometry(STAND.half * 2, 1 + r * 1.3, 2.5)), backG = new THREE.BoxGeometry(STAND.half * 2, 5.2, 0.3), signG = new THREE.PlaneGeometry(STAND.half * 2, 1.3);
+  const seat = [], cell = [], beat = [], rnd = mulberry(77 + cd.W);
+  T.stands.forEach((s, k) => {
+    const g = new THREE.Group(); g.position.set(s.x, 0, s.z); g.rotation.y = Math.atan2(s.fx, s.fz); world.add(g);
+    stepG.forEach((b, r) => { const m = new THREE.Mesh(b, stepM); m.position.set(0, (1 + r * 1.3) / 2, -1.25 - r * 2.5); g.add(m); });
+    const back = new THREE.Mesh(backG, backM); back.position.set(0, 2.6, -7.6); g.add(back);
+    const sign = new THREE.Mesh(signG, new THREE.MeshBasicMaterial({ map: cheerTex[k % 2] })); sign.position.set(0, 0.68, 0.05); g.add(sign);
+    // なかまが 28ひき までは どの せきにも みんな いる。もっと いたら わけて すわる（8つで ぜんいん）
+    let j = 0;
+    const rows = Math.min(3, Math.ceil(per / 7)), cnt = [0, 1, 2].slice(0, rows).map(r => Math.floor(per / rows) + (r < per % rows ? 1 : 0));
+    cnt.forEach((c, r) => { for (let q = 0; q < c; q++, j++) {
+      const u = (q - (c - 1) / 2) * Math.min(3.5, 23 / Math.max(1, c - 1)), d = 1.25 + r * 2.5, id = ids[(k * per + j + k * 3 * (ids.length <= 28 ? 1 : 0)) % ids.length], sl = at.slot[id], n = at.n;
+      seat.push(s.x + s.fz * u - s.fx * d, 1 + r * 1.3, s.z - s.fx * u - s.fz * d);
+      cell.push((sl % n) / n, 1 - (Math.floor(sl / n) + 1) / n, 1 / n, rnd() < 0.5 ? -1 : 1); beat.push(rnd());
+    } });
+  });
+  const q = new THREE.PlaneGeometry(1, 1), geo = new THREE.InstancedBufferGeometry(); geo.index = q.index; geo.setAttribute('position', q.attributes.position); geo.setAttribute('uv', q.attributes.uv);
+  geo.setAttribute('seat', new THREE.InstancedBufferAttribute(new Float32Array(seat), 3)); geo.setAttribute('cell', new THREE.InstancedBufferAttribute(new Float32Array(cell), 4)); geo.setAttribute('beat', new THREE.InstancedBufferAttribute(new Float32Array(beat), 1));
+  geo.instanceCount = beat.length;
+  crowdMat.uniforms.fogColor.value.set(cd.fog);
+  const m = new THREE.Mesh(geo, crowdMat); m.frustumCulled = false; world.add(m); T.crowd = { count: beat.length, kinds: new Set(cell.map((v, i) => i % 4 === 0 ? v + '_' + cell[i + 1] : 0)).size - 1, ids: ids.length };
+}
+
 /* ================= コースを つくる ================= */
 let T = null;      // いまの コース
 let world = null;  // コースの 3D を まとめた グループ
@@ -338,6 +440,8 @@ function buildTrack(ci) {
   let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9; for (const p of P) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z); }
   const spots = []; let guard = 0;
   while (spots.length < 170 && guard++ < 4000) { const x = lerp(minX - 120, maxX + 120, rnd()), z = lerp(minZ - 120, maxZ + 120, rnd()); if (far(x, z, W2 + (cd.shoulder ? 10 : 7))) spots.push([x, z, 0.7 + rnd() * 0.8]); }
+  T.stands = findStands();
+  const clear = spots.filter(([x, z]) => !T.stands.some(s => Math.hypot(x - s.x, z - s.z) < STAND.half + 8)); spots.length = 0; spots.push(...clear);   // せきの まえの きは かたづける
   const dummy = new THREE.Object3D();
   function inst(geo, mat, list, yOf, scl = 1) {
     const m = new THREE.InstancedMesh(geo, mat, list.length);
@@ -382,6 +486,7 @@ function buildTrack(ci) {
       m.position.set(x, 1.6, z); world.add(m); T.boxes.push({ x, z, m, t: 0 });
     }
   }
+  buildCrowd(cd);
   drawMiniBase();
 }
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -679,6 +784,11 @@ function updateCar(c, dt, inp) {
   c.x += c.vx * dt; c.z += c.vz * dt;
   // みえない かべ
   if (Math.abs(c.lat) > W2 + 22) { const q = posAt(c.s, Math.sign(c.lat) * (W2 + 21)); c.x = q.x; c.z = q.z; c.v *= 0.5; }
+  // かんきゃくせきには はいれない
+  for (const s of T.stands) {
+    const ex = c.x - s.x, ez = c.z - s.z, d = ex * s.fx + ez * s.fz, u = ex * s.fz - ez * s.fx;   // d = せきの まえ（みちの ほう）への きょり
+    if (d < 1.5 && d > -STAND.depth && Math.abs(u) < STAND.half + 1) { c.x += s.fx * (1.5 - d); c.z += s.fz * (1.5 - d); c.v *= 0.9; }
+  }
   // ゆきだるま
   c.bonk = Math.max(0, (c.bonk || 0) - dt);
   for (const s of T.snow) { const ex = c.x - s.x, ez = c.z - s.z, d = Math.hypot(ex, ez); if (d < s.r + 1.3) { const n = (s.r + 1.3 - d) / (d || 1); c.x += ex * n; c.z += ez * n; if (c.bonk <= 0) { c.bonk = 0.8; c.v *= 0.55; sfxFor(c, 'hit'); } const ux = ex / (d || 1), uz = ez / (d || 1), into = c.vx * ux + c.vz * uz; if (into < 0) { c.vx -= into * ux; c.vz -= into * uz; } } }
@@ -889,7 +999,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const MEDAL = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r ? `${r}い` : '';
 function renderMenu() {
   $('netBox').hidden = !SV.net; renderNet();
-  $('pickHint').textContent = SV.two ? 'ふたりで 1だいの がめんを はんぶんこ するよ。iPadを よこに すると あそびやすいよ' : OWNED.length ? 'まなモン バトルで なかまに した まなモンも えらべるよ' : 'まなモン バトルで なかまを ふやすと、えらべる まなモンが ふえるよ';
+  $('pickHint').textContent = SV.two ? 'ふたりで 1だいの がめんを はんぶんこ するよ。iPadを よこに すると あそびやすいよ' : OWNED.length ? 'まなモン バトルで なかまに した まなモンも えらべるよ' : 'まなモン バトルで なかまを ふやすと、えらべる まなモンと おうえんの かんきゃくが ふえるよ';
   const row = cur => CHOICES.map(id => { const s = BY_NO[id], pk = PERK[s.type]; return `<button class="pick" data-id="${id}" aria-pressed="${id === cur}"><img src="${artURL(id)}" alt="" draggable="false">${s.name}<small>とくい：${pk.ja}</small></button>`; }).join('');
   $('picks').innerHTML = row(sel); $('picks2').innerHTML = row(sel2);
   $('p2box').hidden = !SV.two; $('lab1').hidden = !SV.two;
@@ -1024,7 +1134,7 @@ function setupCh(n, ch) {
     if (NET !== n) return;
     n.st = 'on'; clearInterval(n.poll); clearTimeout(n.giveUp);
     if (n.role === 'host') napi('POST', '/api/kart/close', { id: n.id }).catch(() => {});
-    netSend({ t: 'hi', name: MYNAME, sel, left: racesLeft() }); SFX.item(); renderMenu();
+    netSend({ t: 'hi', name: MYNAME, sel, left: racesLeft(), own: OWNED }); SFX.item(); renderMenu();
   };
   ch.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (NET === n) onNet(m); };
   ch.onclose = () => netLost(n);
@@ -1104,7 +1214,7 @@ function itemBtn(c) { if (R?.net === 'guest') netSend({ t: 'use' }); else useIte
 function sfxFor(c, n) { if (c.remote) NET?.ev.push(['s', n]); else if (c.me) SFX[n](); }
 function onNet(m) {
   const n = NET;
-  if (m.t === 'hi') { n.peerName = String(m.name || 'ともだち').slice(0, 10); n.peerSel = BY_NO[m.sel] ? m.sel : 1; n.peerLeft = Number(m.left ?? 5); renderMenu(); }
+  if (m.t === 'hi') { n.peerName = String(m.name || 'ともだち').slice(0, 10); n.peerSel = BY_NO[m.sel] ? m.sel : 1; n.peerLeft = Number(m.left ?? 5); n.peerOwn = Array.isArray(m.own) ? m.own.map(Number).filter(id => BY_NO[id]).slice(0, 256) : []; crowdAtlas(crowdIds()); renderMenu(); }
   else if (m.t === 'left') n.peerLeft = Number(m.n);
   else if (m.t === 'sel') { if (BY_NO[m.sel]) { n.peerSel = m.sel; if (!$('menu').hidden) renderMenu(); } }
   else if (m.t === 'in') n.rin = m;
@@ -1209,7 +1319,7 @@ function guestStep(dt) {
 /* ================= ループ ================= */
 let last = performance.now(), idleT = 0;
 function frame(ts) {
-  const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+  const dt = Math.min(0.05, (ts - last) / 1000); last = ts; crowdTime.value = (crowdTime.value + dt) % 3600;
   if (R) {
     if (R.net === 'guest') { guestStep(dt); PL.forEach(p => updateCam(p, dt)); drawHUD(dt); }
     else if (!paused) { update(dt); if (R?.net === 'host') hostSend(); if (R) { PL.forEach(p => updateCam(p, dt)); drawHUD(dt); } }
