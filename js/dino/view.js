@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { initAssets, M, TEX, Batch, palm, roundTree, rr, setSeed } from '../diorama/engine.js';
 import { TRex } from './trex.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { GLBDino, TREX_ADULT_RIG, TREX_BABY_RIG, VELO_ADULT_RIG, VELO_BABY_RIG, SPINO_ADULT_RIG, SPINO_BABY_RIG, IGUANO_ADULT_RIG, IGUANO_BABY_RIG, PARA_ADULT_RIG, PARA_BABY_RIG, FUKUI_ADULT_RIG, FUKUI_BABY_RIG, TRICERA_ADULT_RIG, STEGO_ADULT_RIG, STEGO_BABY_RIG, BRACHIO_ADULT_RIG, BRACHIO_BABY_RIG } from './rig.js';
+import { GLBDino, TREX_ADULT_RIG, TREX_BABY_RIG, VELO_ADULT_RIG, VELO_BABY_RIG, SPINO_ADULT_RIG, SPINO_BABY_RIG, IGUANO_ADULT_RIG, IGUANO_BABY_RIG, PARA_ADULT_RIG, PARA_BABY_RIG, FUKUI_ADULT_RIG, FUKUI_BABY_RIG, TRICERA_ADULT_RIG, STEGO_ADULT_RIG, STEGO_BABY_RIG, BRACHIO_ADULT_RIG, BRACHIO_BABY_RIG, ANKYLO_ADULT_RIG, ANKYLO_BABY_RIG } from './rig.js';
 
 // AIで 作った 3Dモデル（ある 恐竜だけ）。swapAt：この そだち（0〜1）から おとなの モデルに かわる
 const GLB_MODELS = {
@@ -18,6 +18,7 @@ const GLB_MODELS = {
   triceratops: { baby: ['models/triceratops-adult.glb', TRICERA_ADULT_RIG], adult: ['models/triceratops-adult.glb', TRICERA_ADULT_RIG], swapAt: 0.55 },
   stegosaurus: { baby: ['models/stegosaurus-baby.glb', STEGO_BABY_RIG], adult: ['models/stegosaurus-adult.glb', STEGO_ADULT_RIG], swapAt: 0.55 },
   brachiosaurus: { baby: ['models/brachiosaurus-baby.glb', BRACHIO_BABY_RIG], adult: ['models/brachiosaurus-adult.glb', BRACHIO_ADULT_RIG], swapAt: 0.55 },
+  ankylosaurus: { baby: ['models/ankylosaurus-baby.glb', ANKYLO_BABY_RIG], adult: ['models/ankylosaurus-adult.glb', ANKYLO_ADULT_RIG], swapAt: 0.55 },
   iguanodon: { baby: ['models/iguanodon-baby.glb', IGUANO_BABY_RIG], adult: ['models/iguanodon-adult.glb', IGUANO_ADULT_RIG], swapAt: 0.55 },
 };
 const glbCache = {};
