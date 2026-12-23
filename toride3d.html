@@ -305,11 +305,11 @@ function pickMap(s){if(typeof window!=='undefined'&&window.__force!=null)return 
         [[cx,cy-50-rA],[cx,cy-74]],[[cx+50+rA,cy+40],[cx+74,cy+40]],[[cx-60,cy+50+rA],[cx-60,cy+74]]);
       ent(W*.3,H-8,0,1,W*.3,H-60);ent(W*.7,H-8,0,1,W*.7,H-60);ent(W*.3,8,0,-1,W*.3,60);ent(W*.7,8,0,-1,W*.7,60);ent(8,H*.27,-1,0,60,H*.27);ent(8,H*.72,-1,0,60,H*.72);ent(W-8,H*.27,1,0,W-60,H*.27);ent(W-8,H*.72,1,0,W-60,H*.72)}
     const w0=mkWalk(R,B,rd,hw,null),g=W/360,kf=kind==='oyama'||kind==='umi'?(W<700?.62:W<800?.7:.8):kind==='terr'?.9:g;
-    MAPS.push({id:109+i,gen:z[2],img:t[2],thm:t[2],kind,kf,fam,name:FN[fam]+' '+KN[kind],size:[W,H],lv:2,baseHp:z[5],spd:1.3,cnt:[1.25,1.4,1.6,1.8,2][i<16?i>>2:4]-(fam==="R2"?.2:0),hpx:[1,1.2,1.7,2.1,2.7][i<16?i>>2:4]*(fam==="R2"?.8:1),coinMul:z[3],waveT:z[4],occ:null,sides:null,
+    MAPS.push({id:109+i,gen:z[2],img:t[2],thm:t[2],kind,kf,fam,name:FN[fam]+' '+KN[kind],size:[W,H],lv:2,baseHp:z[5],spd:1.3,cnt:[1,.95,.9,.85,.8][i<16?i>>2:4]-(fam==="R2"?.1:0),hpx:[1,1.2,1.7,2.1,2.7][i<16?i>>2:4]*(fam==="R2"?.8:1),coinMul:z[3],waveT:z[4],occ:null,sides:null,
       rect:R,c:[cx,cy],hero:[cx,cy+64],bar:[cx,cy+36],fl:[cx,cy,60,60],ban:cy-120,dirs,walk:ring?(x,y)=>w0(x,y)||ring(x,y):w0,
       pads:[P(cx-38,cy+64,'yumi'),P(cx+38,cy+64,'jin')],apost:[[cx,cy+100],[cx-100,cy+90],[cx+100,cy+90],[cx-110,cy],[cx+110,cy],[cx,cy-100],[cx-90,cy-90],[cx+90,cy-90]],gpost:[[cx-30,cy+70],[cx+30,cy+70],[cx-68,cy],[cx+68,cy],[cx,cy-68],[cx,cy+84]]})})}
 /* ---- さいごの 3国：大きい 戦場の 城。道のりは ふつうの 3ばい、櫓と 大筒の 台も 3ばい ---- */
-{const big=(id,n,thm,o)=>MAPS.push(Object.assign({id,big:n,thm,img:'map2.jpg',size:[720,1120],gen:21,lv:3,baseHp:750,spd:1.3,cnt:2.4,coinMul:1.6,waveT:14,occ:null},o)),D=(x,y,ox,oy)=>({x,y,ox,oy}),P=(x,y,type)=>({x,y,sx:0,sy:0,type,cost:type==='yumi'?25:30,name:type==='yumi'?'ゆみを つよく':'しろを なおす'});
+{const big=(id,n,thm,o)=>MAPS.push(Object.assign({id,big:n,thm,img:'map2.jpg',size:[720,1120],gen:21,lv:3,baseHp:750,spd:1.3,cnt:.8,coinMul:1.6,waveT:14,occ:null},o)),D=(x,y,ox,oy)=>({x,y,ox,oy}),P=(x,y,type)=>({x,y,sx:0,sy:0,type,cost:type==='yumi'?25:30,name:type==='yumi'?'ゆみを つよく':'しろを なおす'});
   /* 28：城は まん中。大手（南）・搦手（北）と、ななめ 4方の 口。どの 道も 途中で 曲がり、城下の 道が それらを つなぐ */
   big(30,1,'ojiroA',{hpx:2.2,rect:[310,410,510,610],c:[360,560],hero:[360,660],bar:[360,596],fl:[360,560,60,60],ban:460,
     dirs:[D(360,1112,0,1),D(712,900,1,0),D(712,260,1,0),D(360,8,0,-1),D(8,300,-1,0),D(8,820,-1,0)],
@@ -374,7 +374,7 @@ function newGame(s){{const i=pickMap(s);lastMap=i;useMap(MAPS[i])}const u=M.up,b
   for(let i=0;i<u.teppo;i++){const w=GPOST[i%GPOST.length],o=i>=GPOST.length?1:0,p=snap(w[0]+o*10,w[1]-o*8);al.push({t:'g',x:p[0],y:p[1],cd:Math.random()*1.5,ax:0,ay:-1,lv:u.teppoLv})}
   for(let i=0;i<u.yumitai;i++){const w=APOST[(i+1)%APOST.length],p=snap(w[0]*.6+CUR.c[0]*.4+(i%2?9:-9),w[1]*.6+CUR.c[1]*.4);al.push({t:'y',x:p[0],y:p[1],cd:Math.random()*.5,ax:0,ay:-1,lv:u.yumiLv})}
   for(let i=0;i<u.musha;i++){const p=snap(CUR.hero[0]+(i%2?26:-26),CUR.hero[1]+(i>1?14:0));al.push({t:'m',x:p[0],y:p[1],hx:p[0],hy:p[1],cd:0,ph:i,f:false,lv:u.mushaLv})}
-  G={s,st:ST[s-1],waves:wavesOf(s),dm:1+.15*u.buki,t:0,coins:Math.round((25+5*u.yashiki)*(CUR.coinMul||1)),wave:0,waveT:2.5,toSpawn:0,spawnAcc:0,spawnRate:0,sides:[0],bossDue:false,won:false,
+  G={s,ez:1-.08*(M.lose&&M.lose.s===s?M.lose.n:0),st:ST[s-1],waves:wavesOf(s),dm:1+.15*u.buki,t:0,coins:Math.round((25+5*u.yashiki)*(CUR.coinMul||1)),wave:0,waveT:2.5,toSpawn:0,spawnAcc:0,spawnRate:0,sides:[0],bossDue:false,won:false,
   en:[],ar:[],balls:[],ev:[],ea:[],eb:[],fx:[],cn:[],al,sol:[],solT:1,solCap:10+7*u.ashigaru,solInt:Math.max(.22,1.2-.1*u.ashigaru),solLv:u.ashiLv,kills:0,over:false,
   hero:{x:CUR.hero[0],y:CUR.hero[1],hp:hh,max:hh,cd:0,dead:0,inv:0,hurt:9,ax:0,ay:-1,lv:0,walk:0},
   base:{hp:bh,max:bh,hit:0},
@@ -418,12 +418,12 @@ const hcell=(x,y)=>{const cx=x<0?0:x>=W?HW-1:(x/HC)|0,cy=y<0?0:y>=HT?HH-1:(y/HC)
 function buildHash(){const en=G.en;if(nxt.length<en.length)nxt=new Int32Array(en.length*2);head.fill(-1);for(let i=0;i<en.length;i++){const c=hcell(en[i].x,en[i].y);nxt[i]=head[c];head[c]=i}}
 function nearest(x,y,range){let b=null,bd=range*range;for(const e of G.en){if(e.hp<=0)continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d<bd){bd=d;b=e}}return b}
 function hurt(e,d){e.hp-=d;e.fl=.08}
-function mk(kind,x,y,ent,inn){const g=G,n=Math.max(1,g.wave),hp=(3.4+n*1.1)*hpMul(g.s)*(CUR.hpx||1),sp=(15+Math.random()*6)*CUR.spd;
+function mk(kind,x,y,ent,inn){const g=G,n=Math.max(1,g.wave),hp=(3.4+n*1.1)*hpMul(g.s)*(CUR.hpx||1)*(g.ez||1),sp=(15+Math.random()*6)*CUR.spd;
   const T={n:[4.6,1,1,27],fast:[4,.7,1.75,23],mid:[5.6,3,.92,35],big:[7,6,.8,40],arc:[4.6,.9,.95,27],shd:[5.2,1.7,.85,29],cav:[5.8,2.2,2.2,30],nin:[4,.8,2,24],can:[7.5,8,.55,30]}[kind];
   const e={rt:(Math.random()*3)|0,x,y,r:T[0],hp:hp*T[1],sp:sp*T[2],boss:0,big:kind==='big'?1:0,mid:kind==='mid'?1:0,h:T[3],fl:0,ph:Math.random()*6,off:Math.random()*2-1,ent,in:inn?1:0,cd:1+Math.random()*2};
   if(kind==='arc'||kind==='shd'||kind==='cav'||kind==='nin'||kind==='can'){e[kind]=1;e.max=e.hp}g.en.push(e);return e}
 function spawn(boss,kind,side){const g=G,s=side!=null?side:g.sides[(Math.random()*g.sides.length)|0],d=DIRS[s],t=14+Math.random()*40,j=(Math.random()-.5)*18,x=d.x+d.ox*t-d.oy*j,y=d.y+d.oy*t+d.ox*j,ent=[d.x,d.y];
-  if(boss){const sub=kind==='sub',hp=(160+95*g.s)*hpMul(g.s)*(sub?.4:1)*(CUR.hpx||1);g.en.push({x,y,r:sub?11:13,hp,max:hp,sp:(sub?14:12)*CUR.spd,boss:1,sub:sub?1:0,fl:0,ph:0,ent,in:0,cd:sub?9:6});return}
+  if(boss){const sub=kind==='sub',hp=(160+95*g.s)*hpMul(g.s)*(sub?.4:1)*(CUR.hpx||1)*(g.ez||1);g.en.push({x,y,r:sub?11:13,hp,max:hp,sp:(sub?14:12)*CUR.spd,boss:1,sub:sub?1:0,fl:0,ph:0,ent,in:0,cd:sub?9:6});return}
   if(!kind){const q=Math.random(),S=g.s,a=Math.min(ARC1,.05+.012*S),b=Math.min(.1,.03+.008*S);
     kind=S>=2&&q<.18?'fast':S>=2&&q<.18+a?'arc':S>=3&&q<.18+a+b?'shd':S>=5&&q>.94?'big':q>(S>1?.82:.9)?'mid':'n'}
   mk(kind,x,y,ent,0)}
@@ -441,7 +441,7 @@ function tech(e,dt,hd){const g=G,H=g.hero;e.cd-=dt;
   if(bd<85){if(e.cd<=0){e.cd=2.4;eshot(e,qx,qy,2,1)}return true}
   if(e.cd<=0){let t=null,b=8100;for(const s of g.sol){const ox=s.x-e.x,oy=s.y-e.y,d=ox*ox+oy*oy;if(d<b){b=d;t=s}}if(t){e.cd=2.2;e.hold=g.t+.5;eshot(e,t.x,t.y,12)}else e.cd=.4}
   return e.hold>g.t}
-function startWave(){const g=G,n=++g.wave;g.toSpawn=Math.round((CNT0+30*n)*cntMul(g.s)*CUR.cnt);g.spawnRate=g.toSpawn/10;g.waveT=CUR.waveT||14;
+function startWave(){const g=G,n=++g.wave;g.toSpawn=Math.round((CNT0+30*n)*cntMul(g.s)*CUR.cnt*(g.ez||1));g.spawnRate=g.toSpawn/10;g.waveT=CUR.waveT||14;
   {const k=Math.min(DIRS.length,CUR.sides||99,1+n+(g.s>3?1:0)+(g.s>8?1:0));g.sides=DIRS.map((d,i)=>i).sort(()=>Math.random()-.5).slice(0,k)}g.bossDue=n===g.waves;sfx('wave');
   {const S=g.s,ev=g.ev,last=n===g.waves,others=DIRS.map((d,i)=>i).filter(i=>!g.sides.includes(i)),pick=a=>a[(Math.random()*a.length)|0];
     if(n>=2&&(last||Math.random()<.6))ev.push({k:'amb',t:5+Math.random()*4,side:pick(others.length?others:g.sides),n:Math.round((8+3*S)*CUR.cnt)});
@@ -544,7 +544,7 @@ function update(dt){const g=G,H=g.hero,en=g.en;g.t+=dt;if(g.shake>0)g.shake-=dt;
         if(p.type==='jin'){g.base.max+=180;g.base.hp=g.base.max;g.fx.push({k:'r',x:CUR.fl[0],y:CUR.fl[1],t:.9,d:.9,R:90,col:'120,235,150'});g.fx.push({k:'t',x:CUR.fl[0],y:CUR.fl[1]-40,t:1.5,d:1.5,text:'しろが かいふく！',col:'#c8ffd6'})}}}}
   for(const f of g.fx)f.t-=dt;g.fx=g.fx.filter(f=>f.t>0);
   if(!g.over&&(g.won||g.base.hp<=0))finish(g.won)}
-function finish(win){const g=G;g.over=true;const first=win&&g.s>M.cleared&&!TEST;
+function finish(win){const g=G;g.over=true;const first=win&&g.s>M.cleared&&!TEST;if(!TEST){if(win){if(M.lose&&M.lose.s===g.s)M.lose=null}else M.lose={s:g.s,n:Math.min(5,(M.lose&&M.lose.s===g.s?M.lose.n:0)+1)}}
   g.reward=win?(45+27*g.s+(g.s>14?RW15*(g.s-14):0))*(first?2:1):Math.round((15+9*g.s+(g.s>14?RW15/3*(g.s-14):0))*g.wave/g.waves);g.first=first;M.ryo+=g.reward;if(first)M.cleared=g.s;save();
   state=win?(g.s===ST.length&&first?'ending':'win'):'lose';sfx(win?'build':'lose');inp.x=0;inp.y=0;joy=null;g.goal=null;showCard()}
 
@@ -719,6 +719,7 @@ function showCard(){const ov=$('#ov'),card=$('#card');$('#s-wave').hidden=$('#s-
   else if(state==='intro'){const s=ST[sel-1];
     h=`<h1>${rb('第'+sel+'の戦{いくさ}　'+s.n)}</h1><p style="text-align:center">${rb('相手{あいて}は '+s.lord+'。'+wavesOf(sel)+'回{かい}の 波{なみ}を しのぎ、大将{たいしょう}を たおせば 勝{か}ち。')}</p>
       <div class="fact"><b>${rb('歴史{れきし}まめちしき')}</b>${rb(s.fact)}</div>
+      ${M.lose&&M.lose.s===sel?'<div class="fact"><b>'+rb('おたすけ')+'</b>'+rb('前{まえ}に 負{ま}けた ぶん、敵{てき}が 少{すこ}し へって、弱{よわ}く なっている。')+'</div>':''}
       ${NEWS[sel]?'<div class="fact warn"><b>'+rb(sel===1?'敵{てき}の わざ':'あたらしい 敵{てき}')+'</b>'+rb(NEWS[sel])+'</div>':''}
       <p class="sub">${rb('指{ゆび}2本{にほん}で 回{まわ}す・つまむ（または 右下{みぎした}の ボタン）で、見{み}る 向{む}きが かわる。スマホは 画面{がめん}を なぞる、パソコンは 行{い}きたい 所{ところ}を クリックすると 侍{さむらい}が うごく。小判{こばん}を ひろい、数字{すうじ}の マスの 上{うえ}で 止{と}まると 櫓{やぐら}や 大筒{おおづつ}が たつ（通{とお}るだけでは たたない）。緑{みどり}の マスは お城{しろ}を なおし、青{あお}の マスは 自分{じぶん}の 弓{ゆみ}を 強{つよ}くする。小判{こばん}は たおすと 自分{じぶん}で あつまってくる。敵{てき}は 赤{あか}い しるしが 出{で}た 道{みち}から お城{しろ}へ おしよせる。国{くに}が 進{すす}むほど、お城{しろ}への 道{みち}は 長{なが}く 曲{ま}がりくねる。')}</p>
       <button class="btn big" data-act="go">${rb('戦{いくさ}を はじめる')}</button><button class="btn line" data-act="map">もどる</button>`}
