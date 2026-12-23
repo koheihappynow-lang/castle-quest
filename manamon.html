@@ -50,6 +50,30 @@ body[data-screen="home"] .title{color:#ffe14d}
 .mm-art img{display:block;width:100%;height:auto;aspect-ratio:1;-webkit-touch-callout:none}
 .breathe{animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 92%}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+/* シークレット：絵の かたちに そって にじいろの ひかりが ながれる */
+.mm-svg.sec{position:relative}
+.mm-svg.sec img{filter:saturate(1.15) brightness(1.06) drop-shadow(0 0 5px #fff3a8) drop-shadow(0 0 12px rgba(255,190,40,.9))}
+.sec .holo{position:absolute;inset:0;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;pointer-events:none;mix-blend-mode:hard-light;opacity:.1;
+  background:linear-gradient(115deg,#ff5fa2,#ffd84d,#5dffb0,#4dc8ff,#b57bff,#ff5fa2,#ffd84d,#5dffb0,#4dc8ff,#b57bff,#ff5fa2) 0 0/200% 100%;animation:holo 6s linear infinite}
+.sec .holo.shine{mix-blend-mode:screen;opacity:.55;background:linear-gradient(110deg,transparent 46%,rgba(255,255,255,.9) 50%,transparent 54%) 0 0/300% 100%;animation:shine 3.2s ease-in-out infinite}
+.sec .star{position:absolute;width:15%;aspect-ratio:1;pointer-events:none;background:#fffbe0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:twinkle 1.8s ease-in-out infinite}
+.grid .sec .holo,.row .sec .holo{animation:none}
+.row .sec .star{display:none}
+@keyframes holo{to{background-position:-200% 0}}
+@keyframes shine{from{background-position:100% 0}60%,to{background-position:0 0}}
+@keyframes twinkle{0%,100%{transform:scale(.1) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+.sss{display:inline-block;flex:0 0 auto;font-weight:900;font-size:13px;line-height:1.5;letter-spacing:.06em;color:#4a2500;border-radius:7px;padding:0 7px;background:linear-gradient(100deg,#ffb300,#fff2a6 45%,#ffc62e 60%,#ff9d00);box-shadow:inset 0 0 0 1.5px #fff8d0}
+.sss.big{font-size:clamp(20px,5vw,30px);padding:2px 18px;border-radius:12px}
+.mcard:has(.sec){border-color:#ffc62e;background:linear-gradient(150deg,#fff6c9,#ffe3f4 45%,#dff3ff 75%,#efe4ff)}
+.ov .card:has(.sec){background:radial-gradient(circle at 50% 38%,#fffdf0,#ffeeb8 45%,#ffd9ee 75%,#dcd8ff)}
+/* シークレットの バトル（とうじょうシーンは js/sss-intro.js） */
+.holo[data-sec="906"]{opacity:.05!important}.holo.shine[data-sec="906"]{opacity:.3!important}   /* くろい からだが しろっぽく ならない ように */
+@media (max-width:520px){.hpc.f .sss{display:none}}
+.hush #foeMon,.hush .hpc.f{visibility:hidden}
+.g10{display:flex;gap:2px;margin-top:4px}.g10 i{flex:1;font-style:normal;font-size:clamp(11px,2.3vw,17px);line-height:1.1;text-align:center;color:#c9c4da}
+.g10 i.on{color:#ffab00;text-shadow:0 0 6px #ffd54a}.g10 i.new{animation:g10 .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes g10{from{transform:scale(3.2) rotate(-90deg)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sec .holo,.sec .star{animation-duration:0s;animation-iteration-count:1}.sec .star{display:none}}
 .sil .mm-svg,.mm-svg.sil{filter:brightness(0) opacity(.55)}
 
 /* ホーム */
@@ -275,7 +299,7 @@ body[data-screen="home"] .title{color:#ffe14d}
 <div id="ov" class="ov" hidden></div>
 
 <script type="module">
-import { CREATURES, BY_NO, STARTERS, AREAS, TYPES, typeMult, statAt, expNeed, creatureSVG } from './js/manamon.js';
+import { CREATURES, SECRETS, ART, BY_NO, STARTERS, AREAS, TYPES, typeMult, statAt, expNeed, creatureSVG as baseSVG } from './js/manamon.js';
 import { makeMathQuestion, mathLevelForAge, MATH_TYPE_NAMES } from './js/math.js';
 import { buildSession, TYPE_NAMES } from './js/quiz.js';
 import { BY_ID } from './js/words.js';
@@ -283,6 +307,7 @@ import { makePuzzle } from './js/puzzle.js';
 import { markWrong, markCorrect } from './js/review.js';
 import { makeMixQuestion } from './js/mix.js';
 import { sfx } from './js/sfx.js';
+import { sssIntro } from './js/sss-intro.js';
 import * as speech from './js/speech.js';
 
 const $ = id => document.getElementById(id);
@@ -332,6 +357,27 @@ function tuneLevel(q, ok, fast) {
   SV.up = clampUp(+(SV.up + (ok ? (fast ? .07 : .04) : -.24) * k).toFixed(3));
 }
 const owned = id => !!SV.team[id];
+// ---------- シークレット ----------
+// やせいと たたかう とき、50かいに 1かい、ずかんの かずに いれない まぼろしの まなモン（js/manamon.js の SECRETS）が どの ちずでも でる。
+// 絵が まだ ない 子は でない。まけたり にげられたり しても、SV.sec に のこして つぎの やせいで また あえる。ぜんぶ なかまに したら もう でない
+const SECRET_RATE = 1 / 50;
+const SEC_NEED = 10;   // シークレットは この かず せいかいすると ゲット（もんだいは ひとつ 上の むずかしさ）
+const isSec = id => id >= 900;
+const SECS = SECRETS.filter(c => ART.includes(c.id));
+const secCount = () => SECS.filter(c => owned(c.id)).length;
+const normCount = () => Object.keys(SV.team).filter(id => !isSec(+id)).length;
+const noOf = id => isSec(id) ? 'ひみつ' : 'No.' + String(id).padStart(2, '0');
+const SSS = '<span class="sss">SSS</span>';
+const artUrl = id => `url(cards/manamon/${String(id).padStart(2, '0')}.webp)`;
+const STARS = [[4, 10, 0], [82, 4, .5], [88, 52, 1.1], [0, 62, .8], [46, -5, 1.4]].map(([x, y, d]) => `<i class="star" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('');
+function creatureSVG(sp, o = {}) {
+  const sec = o.sec ?? isSec(sp.id);
+  if (!sec) return baseSVG(sp, o);
+  const m = `data-sec="${sp.id}" style="--m:${artUrl(sp.id)}${o.flip ? ';transform:scaleX(-1)' : ''}"`;
+  return baseSVG(sp, { ...o, cls: (o.cls || '') + ' sec' }).replace(/<\/span>$/, `<i class="holo" ${m}></i><i class="holo shine" ${m}></i>${STARS}</span>`);
+}
+// なかまに する
+function joinTeam(f) { SV.team[f.sp.id] = { lv: f.lv, exp: 0 }; if (f.sec) SV.sec = 0; }
 // ぬし：その ちずの まなモンを ぜんぶ なかまに すると ちょうせん できる（まえに かった ぬしとは いつでも もう いちど）
 const leftIn = i => AREAS[i].pool.filter(id => !owned(id));
 // ちず：まえの ちずの ぬしに かつと ひらく。SV.open＝ならびが かわる まえから ひらいて いた ちず（k）
@@ -400,7 +446,7 @@ const VIEWS = {
   },
 
   home: () => {
-    const p = P(), ids = Object.keys(SV.team).map(Number), n = ids.length, ci = curArea(), a = AREAS[ci], boss = BY_NO[a.boss];
+    const p = P(), ids = Object.keys(SV.team).map(Number), n = normCount(), ci = curArea(), a = AREAS[ci], boss = BY_NO[a.boss];
     const mates = [...ids.filter(i => i !== p.sp.id).slice(-1), p.sp.id];   // なかまボタンの 絵
     return `<div class="bar">${backLink}<h1 class="title">まなモン バトル</h1><span class="chip">${n} / ${CREATURES.length}ひき</span></div>
     <div class="home">
@@ -415,7 +461,7 @@ const VIEWS = {
       <div class="menu">
         <button class="gb adv" data-act="go" data-to="map"><span class="t"><b>ぼうけんに いく</b><small>${bossOpen(ci) ? `${a.name}の ぬしを たおそう！` : `${a.name}：あと ${hiki(leftIn(ci).length)}で ぬしに ちょうせん`}</small></span>${creatureSVG(boss, { size: 110, cls: SV.seen[boss.id] || owned(boss.id) ? '' : 'sil' })}</button>
         <button class="gb tr" data-act="train"><img class="ic" src="icons/ui/icon-math.png" alt=""><b>とっくん</b><small>10もんで つよくなる</small></button>
-        <button class="gb fr" data-act="go" data-to="team"><span class="duo">${mates.map(i => creatureSVG(BY_NO[i], { size: 80 })).join('')}</span><b>なかま</b><small>${n}ひき いるよ</small></button>
+        <button class="gb fr" data-act="go" data-to="team"><span class="duo">${mates.map(i => creatureSVG(BY_NO[i], { size: 80 })).join('')}</span><b>なかま</b><small>${ids.length}ひき いるよ</small></button>
         <button class="gb zu" data-act="go" data-to="zukan"><img class="ic" src="icons/ui/icon-dinobook.png" alt=""><b>ずかん</b><small>${n} / ${CREATURES.length} あつめた</small></button>
       </div>
     </div>`;
@@ -437,26 +483,26 @@ const VIEWS = {
   },
 
   team: () => {
-    const ids = Object.keys(SV.team).map(Number).sort((a, b) => a - b);
+    const ids = Object.keys(SV.team).map(Number).sort((a, b) => isSec(b) - isSec(a) || a - b);   // シークレットは いちばん まえ
     return `<div class="bar">${backBtn('home')}<h1 class="title">なかま</h1><span class="chip">${ids.length}ひき</span></div>
     <p class="about" style="color:#fff;margin:0">さわると いっしょに たたかう なかまを かえられるよ</p>
-    <div class="scroll"><div class="grid">${ids.map(id => { const c = BY_NO[id], m = SV.team[id]; return `<button class="mcard ${SV.partner === id ? 'on' : ''}" data-act="setPartner" data-id="${id}">${creatureSVG(c, { size: 130 })}<b>${c.name}</b>${tbadge(c.type)}<span class="lv">レベル ${m.lv}</span>${SV.partner === id ? '<span class="tag">いっしょ</span>' : ''}</button>`; }).join('')}</div></div>`;
+    <div class="scroll"><div class="grid">${ids.map(id => { const c = BY_NO[id], m = SV.team[id]; return `<button class="mcard ${SV.partner === id ? 'on' : ''}" data-act="setPartner" data-id="${id}">${creatureSVG(c, { size: 130 })}<b>${c.name}</b>${isSec(id) ? SSS : ''}${tbadge(c.type)}<span class="lv">レベル ${m.lv}</span>${SV.partner === id ? '<span class="tag">いっしょ</span>' : ''}</button>`; }).join('')}</div></div>`;
   },
 
-  zukan: () => `<div class="bar">${backBtn('home')}<h1 class="title">まなモン ずかん</h1><span class="chip">${Object.keys(SV.team).length}/${CREATURES.length}</span></div>
-    <div class="scroll zk"><div class="grid">${CREATURES.map(c => {
+  zukan: () => `<div class="bar">${backBtn('home')}<h1 class="title">まなモン ずかん</h1>${secCount() ? `<span class="sss">SSS ${secCount()}ひき</span>` : ''}<span class="chip">${normCount()}/${CREATURES.length}</span></div>
+    <div class="scroll zk"><div class="grid">${[...(secCount() ? SECS : []), ...CREATURES].map(c => {
       const o = owned(c.id), s = SV.seen[c.id];
-      return `<button class="mcard ${o ? '' : 'unk'} ${o ? '' : 'sil'}" data-act="zinfo" data-id="${c.id}"><span class="no">No.${String(c.id).padStart(2, '0')}</span>${creatureSVG(c, { size: 120 })}<b>${o || s ? c.name : '？？？'}</b>${o ? tbadge(c.type) : `<span class="no">${s ? 'みつけた' : 'まだ みていない'}</span>`}</button>`;
+      return `<button class="mcard ${o ? '' : 'unk'} ${o ? '' : 'sil'}" data-act="zinfo" data-id="${c.id}"><span class="no">${noOf(c.id)}</span>${creatureSVG(c, { size: 120, sec: o && isSec(c.id) })}<b>${o || s ? c.name : '？？？'}</b>${o && isSec(c.id) ? SSS : ''}${o ? tbadge(c.type) : `<span class="no">${s ? 'みつけた' : 'まだ みていない'}</span>`}</button>`;
     }).join('')}</div></div>`,
 
   battle: () => {
     const a = AREAS[B.area], f = B.foe, m = B.me;
     return `<div class="battle">
       <div class="field" style="--g1:${a.ground[0]};--bgi:${bgUrl(B.area)}">
-        <div class="mon f ${f.boss ? 'boss' : ''}" id="foeMon">${creatureSVG(f.sp, { size: 200, cls: 'breathe' })}</div>
+        <div class="mon f ${f.boss ? 'boss' : ''}" id="foeMon">${creatureSVG(f.sp, { size: 200, cls: 'breathe', sec: f.sec })}</div>
         <div class="mon m" id="meMon">${creatureSVG(m.sp, { size: 200, flip: true, cls: 'breathe' })}</div>
-        <div class="hpc f"><div class="nm"><span>${f.boss ? '👑' : ''}${f.sp.name}</span><small class="lv">Lv${f.lv}</small></div>${tbadge(f.sp.type)}<div class="hpbar"><i id="foeHp"></i></div></div>
-        <div class="hpc m"><div class="nm"><span>${m.sp.name}</span><small class="lv">Lv${m.lv}</small></div><div class="hpbar"><i id="meHp"></i></div><div class="hpn" id="meHpN"></div></div>
+        <div class="hpc f"><div class="nm"><span>${f.boss ? '👑' : ''}${f.sp.name}</span>${f.sec ? SSS : ''}<small class="lv">Lv${f.lv}</small></div>${tbadge(f.sp.type)}${f.sec ? '<div class="g10" id="g10">' + '<i>★</i>'.repeat(SEC_NEED) + '</div>' : '<div class="hpbar"><i id="foeHp"></i></div>'}</div>
+        <div class="hpc m"><div class="nm"><span>${m.sp.name}</span>${isSec(m.sp.id) ? SSS : ''}<small class="lv">Lv${m.lv}</small></div><div class="hpbar"><i id="meHp"></i></div><div class="hpn" id="meHpN"></div></div>
         <div class="msg" id="msg"></div>
       </div>
       <div class="qbox" id="qbox"></div>
@@ -492,14 +538,16 @@ function pickKind() {
   }
 }
 // えいご：本体の「えいごに ちょうせん」の 10もんを つくり、1もんずつ つかう（ふくしゅうの ことばも まざる）
-let enBuf = [];
+let enBuf = [], secBuf = [];
 const picHTML = (w, cls = '') => w.photo ? `<img class="e-ph ${cls}" src="${w.photo}" alt="" draggable="false">` : `<span class="e-em ${w.isNum ? 'num' : ''} ${cls}">${w.pic || '🔤'}</span>`;
-function englishQ(canHard) {
-  if (!enBuf.length) {
-    const d = cqDB(), p = d?.profiles?.find(x => x.id === d.activeId) || {}, x = EL + (SV.en || 0);
-    enBuf = buildSession({ ...p, level: Math.min(3, Math.floor(x) + (Math.random() < x % 1 ? 1 : 0)), review: p.review || {}, recent: p.recent || [] }, 'normal');
+function englishQ(canHard, sec = false) {
+  let buf = sec ? secBuf : enBuf;
+  if (!buf.length) {
+    const d = cqDB(), p = d?.profiles?.find(x => x.id === d.activeId) || {}, x = EL + (SV.en || 0) + (sec ? 1 : 0);
+    buf = buildSession({ ...p, level: Math.min(3, Math.floor(x) + (Math.random() < x % 1 ? 1 : 0)), review: p.review || {}, recent: p.recent || [] }, 'normal');
   }
-  const i = Math.max(0, enBuf.findIndex(q => canHard || !q.challenge)), [q] = enBuf.splice(i, 1), P = q.prompt;
+  if (sec) secBuf = buf; else enBuf = buf;
+  const i = Math.max(0, buf.findIndex(q => sec ? q.challenge : canHard || !q.challenge)), [q] = buf.splice(i, 1), P = q.prompt;
   const ans = q.answer.startsWith('txt:') ? BY_ID[q.wid] : BY_ID[q.answer];
   const html = [
     P.pic ? picHTML(BY_ID[P.pic], 'big') : '', P.emojiRow ? `<span class="e-row">${P.emojiRow}</span>` : '', P.big ? `<span class="m-big">${P.big}</span>` : '',
@@ -528,11 +576,22 @@ function newQ(canHard = true) {
   q.hard = hard;
   return q;
 }
+// シークレットの もんだい：いつもより ひとつ 上の むずかしさ（じかんは ながめ・まちがえても いつもの レベルは さがらない）
+function newSecQ() {
+  const kind = pickKind(), lv = Math.min(5, Math.max(1, Math.floor(ML + SV.up)) + 1);
+  let q;
+  if (kind === 'en') q = englishQ(true, true);
+  else if (kind === 'mix') q = makeMixQuestion(lv);
+  else if (kind === 'puzzle') { do q = makePuzzle(lv); while (q.play || q.mtype === 'order'); q.label = '🧩 ' + MATH_TYPE_NAMES[q.mtype]; }
+  else for (let i = 0; i < 12; i++) { q = makeMathQuestion(lv); const k = q.mtype + '|' + q.prompt.html; if (k !== lastKey) { lastKey = k; break; } }
+  q.hard = true;
+  return q;
+}
 function qHTML(q, label) {
   const opts = q.options.map((o, i) => `<button data-act="ans" data-o="${o.replace(/"/g, '&quot;')}">${q.optHTML ? q.optHTML[i] : o.startsWith('txt:') ? o.slice(4) : o}</button>`).join('');
   const len = Math.max(...q.options.map((o, i) => (q.eng ? q.optHTML[i] : o.slice(4)).length));
   const cls = q.pics ? 'pics' : q.puzzle ? 'pz' : (q.mix || q.eng) && len > (q.eng ? 8 : 5) ? 'long' : '';
-  return `<div class="qhead"><span class="qtype ${q.hard ? 'hard' : ''}">${label || (q.hard ? '🔥 むずかしい！ ' : q.label ? '' : '🔢 ') + (q.label || MATH_TYPE_NAMES[q.mtype] || 'もんだい')}</span><span>${screen === 'battle' && !CATCH ? '<button data-act="run">🏃 にげる</button> ' : ''}<button data-act="sayq">🔊 よむ</button></span></div>
+  return `<div class="qhead"><span class="qtype ${q.hard ? 'hard' : ''}">${label || (q.hard ? (B?.foe.sec && screen === 'battle' ? '🔥 ' : '🔥 むずかしい！ ') : q.label ? '' : '🔢 ') + (q.label || MATH_TYPE_NAMES[q.mtype] || 'もんだい')}</span><span>${screen === 'battle' && !CATCH ? '<button data-act="run">🏃 にげる</button> ' : ''}<button data-act="sayq">🔊 よむ</button></span></div>
     <div class="qtext"${q.prompt.text ? '' : ' hidden'}>${q.prompt.text || ''}</div>
     <div class="qpic">${q.prompt.html}</div>
     <div class="timer"><i id="tbar"></i></div>
@@ -585,13 +644,19 @@ function pickWild(i) {
 }
 function makeFoe(areaIdx, boss) {
   const a = AREAS[areaIdx];
-  const id = boss ? a.boss : pickWild(areaIdx);
+  let id = 0, sec = false;
+  if (!boss) {
+    const c = SECS.map(x => x.id).filter(x => !owned(x));   // まだ なかまに していない シークレット
+    if (SV.sec && c.includes(SV.sec)) { id = SV.sec; sec = 2; }   // 2＝まえに あった（とうじょうは みじかく）
+    else if (c.length && Math.random() < SECRET_RATE) { id = SV.sec = pick(c); sec = true; }
+  }
+  if (!id) id = boss ? a.boss : pickWild(areaIdx);
   // やせいは なかまの レベルの ちかく（-2〜+1）まで あがる。ちずの レベルより ひくくは ならない
   const pl = SV.partner ? SV.team[SV.partner].lv : 0;
   const lv = boss ? bossLvOf(areaIdx) : Math.min(50, Math.max(R(a.lv[0], a.lv[1]), pl + R(-2, 1)));
   const sp = BY_NO[id];
   const max = Math.round(statAt(sp.hp, lv) * (boss ? 1.5 : 1));
-  return { sp, lv, max, hp: max, atk: Math.round(statAt(sp.atk, lv) * (boss ? 1.1 : 1)), boss };
+  return { sp, lv, max, hp: max, atk: Math.round(statAt(sp.atk, lv) * (boss ? 1.1 : 1)), boss, sec };
 }
 function startBattle(areaIdx, boss) {
   if (window.__timeUp?.()) return;
@@ -600,27 +665,40 @@ function startBattle(areaIdx, boss) {
   B = { area: areaIdx, foe: makeFoe(areaIdx, boss), me: { sp: p.sp, lv: p.lv, max, hp: max, atk: statAt(p.sp.atk, p.lv) }, n: 0, fast: 0, slow: 0, ok: 0, busy: true, over: false };
   SV.seen[B.foe.sp.id] = 1; SV.st.battles++; save();
   screen = 'battle'; render(); updHP();
+  if (B.foe.sec) return secretIntro();
   const t = boss ? `ぬしの ${B.foe.sp.name}が あらわれた！` : `やせいの ${B.foe.sp.name}が あらわれた！`;
   say(t); sayJa(t.replace('！', ''));
   $('foeMon').animate([{ transform: 'translateX(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: 'ease-out' });
   $('meMon').animate([{ transform: 'translateX(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: 'ease-out' });
   setTimeout(() => { say(''); nextBattleQ(); }, 1800);
 }
+async function secretIntro() {
+  const b = B, sp = b.foe.sp, fld = document.querySelector('.field');
+  fld.classList.add('hush');
+  const ok = await sssIntro({ ov, sp, art: artUrl(sp.id), svg: creatureSVG(sp, { size: 300, sec: true }), say: sayJa, alive: () => B === b && screen === 'battle', short: b.foe.sec === 2 });
+  if (!ok) return;
+  fld.classList.remove('hush'); closeOv();
+  const t = `${SEC_NEED}もん せいかいで ゲット！`; say('⭐ ' + t); sayJa(t);
+  await wait(1900); if (B !== b) return;
+  say(''); nextBattleQ();
+}
 function say(t) { const m = $('msg'); if (m) m.textContent = t; }
 function updHP() {
   if (!B) return;
   const f = $('foeHp'), m = $('meHp'), n = $('meHpN');
   const rf = B.foe.hp / B.foe.max, rm = B.me.hp / B.me.max;
+  const g = $('g10'); if (g) [...g.children].forEach((e, i) => { const on = i < B.ok; if (on && !e.classList.contains('on')) e.classList.add('new'); e.classList.toggle('on', on); });
   if (f) { f.style.width = rf * 100 + '%'; f.style.background = hpCol(rf); }
   if (m) { m.style.width = rm * 100 + '%'; m.style.background = hpCol(rm); }
   if (n) n.textContent = `${Math.max(0, B.me.hp)} / ${B.me.max}`;
 }
 function nextBattleQ() {
   if (!B || B.over) return;
-  const q = B.q = newQ();
+  const q = B.q = B.foe.sec ? newSecQ() : newQ();
   B.limit = timeFor(q); B.busy = false;
   $('qbox').innerHTML = qHTML(q);
   sayQ(q);
+  if (B.foe.sec) { const b = B, n = b.n; setTimeout(() => { if (B === b && b.n === n && !b.busy) say(''); }, 900); }
   startTimer(B.limit, () => battleAnswer(null));
 }
 async function battleAnswer(o) {
@@ -640,7 +718,7 @@ async function battleAnswer(o) {
     addExp(SV.partner, q.hard ? 6 : 2);
     const mult = typeMult(B.me.sp.type, B.foe.sp.type);
     // 1かいで へらせるのは あいての さいだい たいりょくの 20%（はやい！は 25%）まで。つよく なっても 5かい くらい（ぜんぶ はやい！なら 4かい）たたかう
-    const dmg = Math.max(1, Math.min(Math.ceil(B.foe.max * (fast ? .25 : .2)), Math.round(B.me.atk * (fast ? 1.5 : 1) * (q.hard ? 1.5 : 1) * mult * (0.9 + Math.random() * 0.2))));
+    const dmg = B.foe.sec ? Math.ceil(B.foe.max / SEC_NEED) : Math.max(1, Math.min(Math.ceil(B.foe.max * (fast ? .25 : .2)), Math.round(B.me.atk * (fast ? 1.5 : 1) * (q.hard ? 1.5 : 1) * mult * (0.9 + Math.random() * 0.2))));
     $('explain').innerHTML = fast ? '<span class="speedtag">⚡ はやい！ クリティカル！</span>' : 'せいかい！';
     afterOk(q);
     await attack('me', dmg, fast, mult);
@@ -653,13 +731,14 @@ async function battleAnswer(o) {
     await wait(q.eng ? 1400 : 700);
     const mult = typeMult(B.foe.sp.type, B.me.sp.type);
     // うける ダメージは ゆるやかに：1かいで へるのは さいだい たいりょくの 14%（ぬしは 18%）。たたかいが ながく なった ぶん、7かい まちがえても まけない（ぬしは 5かい）
-    const raw = B.foe.atk * .7 * mult * (0.9 + Math.random() * 0.2), cap = B.me.max * (B.foe.boss ? .18 : .14);
+    const raw = B.foe.atk * .7 * mult * (0.9 + Math.random() * 0.2), cap = B.me.max * (B.foe.sec ? .2 : B.foe.boss ? .18 : .14);   // シークレットは 10かい まちがえると まけ
     const dmg = Math.max(1, Math.round(Math.min(raw, cap) * (q.hard ? .5 : 1)));
     await attack('foe', dmg, false, mult);
     await wait(500);
   }
   save();
-  if (B.foe.hp <= 0) return battleEnd(true);
+  if (B.foe.sec ? B.ok >= SEC_NEED : B.foe.hp <= 0) return battleEnd(true);
+  if (B.foe.sec && ok && B.me.hp > 0) { const n = SEC_NEED - B.ok; say(n === 1 ? '⭐ あと 1もんで ゲット！' : n === 5 ? '⭐ はんぶん きた！ あと 5もん！' : `⭐ あと ${n}もん！`); if (n === 1 || n === 5) { sfx.charge(); await wait(700); } }
   if (B.me.hp <= 0) return battleEnd(false);
   await wait(450);
   nextBattleQ();
@@ -708,7 +787,7 @@ async function battleEnd(win) {
     await wait(700);
     sayJa('まけちゃった。とっくんで レベルを あげよう');
     return overlay(`<h2>まけちゃった…</h2>${creatureSVG(B.me.sp, { size: 180, flip: true })}
-      <div class="lines">${B.me.sp.name}は めを まわした。\nとっくんで レベルを あげて\nもう いちど ちょうせんしよう！</div>
+      <div class="lines">${B.me.sp.name}は めを まわした。\nとっくんで レベルを あげて\nもう いちど ちょうせんしよう！${f.sec ? `\n\nシークレットの ${f.sp.name}は まだ ちかくに いるよ。\nつぎも あえるよ！` : ''}</div>
       <div class="btnrow"><button class="go" data-act="train">📚 とっくん</button><button data-act="go" data-to="map">ちずへ</button></div>`);
   }
   $('foeMon')?.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(25%) scale(.8)', opacity: .3 }], { duration: 600, fill: 'forwards' });
@@ -726,6 +805,7 @@ async function battleEnd(win) {
     if (!owned(f.sp.id)) { SV.team[f.sp.id] = { lv: f.lv, exp: 0 }; lines += `\n👑 ぬしの ${f.sp.name}が なかまに なった！`; }
     if (B.area === AREAS.length - 1 && first) lines += `\n\n🏆 でんせつの まなモンに かった！\nきみは まなモン マスターだ！`;
   } else if (!owned(f.sp.id)) after = 'catch';
+  if (f.sec) { joinTeam(f); save(); await wait(900); return gotIt(f, lines); }
   save();
   await wait(700);
   sayJa(`${f.sp.name}に かった`);
@@ -740,7 +820,7 @@ function startCatch() {
   const f = B.foe;
   CATCH = { tries: 0, q: newQ(false) };
   const bq = $('qbox'); if (bq) { bq.innerHTML = ''; bq.removeAttribute('id'); }  // うしろの バトルの もんだいは けす
-  overlay(`<div class="catchq"><div class="who"><h2>✨ ゲット チャンス！</h2>${creatureSVG(f.sp, { size: 160, cls: 'breathe' })}
+  overlay(`<div class="catchq"><div class="who"><h2>✨ ゲット チャンス！</h2>${creatureSVG(f.sp, { size: 160, cls: 'breathe', sec: f.sec })}
     <div class="lines">もんだいに せいかいすると\n${f.sp.name}が なかまに なるよ\n（じかんは ゆっくりで いいよ）</div></div>
     <div class="qbox" id="qbox"></div></div>`);
   showCatchQ();
@@ -750,6 +830,15 @@ function showCatchQ() {
   const t = $('tbar'); if (t) t.parentElement.hidden = true;
   sayQ(CATCH.q);
 }
+// なかまに なった がめん
+function gotIt(f, extra = '') {
+  if (f.sec) sfx.fanfare();
+  const left = leftIn(B.area).length, open = bossOpen(B.area);
+  sayJa(`${f.sec ? 'シークレットの、' : ''}${f.sp.name}が なかまに なった。` + (left ? (open ? '' : `あと${hiki(left)}で、ぬしに挑戦できるよ`) : 'ぬしに挑戦できるよ！'));
+  overlay(`${f.sec ? '<span class="sss big">SSS レア</span><h2 class="pop">シークレット ゲット！</h2>' : '<h2 class="pop">🎉 ゲット！</h2>'}${creatureSVG(f.sp, { size: 200, sec: f.sec, cls: 'breathe pop' })}
+    <div class="lines">${f.sp.name}（レベル ${f.lv}）が\nなかまに なった！${extra ? '\n' + extra : ''}${left ? (open ? '' : `\nあと ${hiki(left)}で ぬしに ちょうせん！`) : '\n👑 ぬしに ちょうせん できるよ！'}</div><p class="about">${f.sp.about}</p>
+    <div class="btnrow">${left ? '' : `<button class="red" data-act="bossGo" data-a="${B.area}">👑 ぬしに ちょうせん</button>`}<button class="go" data-act="setPartnerGo" data-id="${f.sp.id}">いっしょに たたかう</button><button data-act="go" data-to="map">ちずへ</button></div>`);
+}
 async function catchAnswer(o) {
   if (!CATCH || CATCH.busy) return;
   CATCH.busy = true;
@@ -757,13 +846,9 @@ async function catchAnswer(o) {
   markAnswer(q, o); logAnswer(q, o, ok);
   if (ok) {
     sfx.bonus();
-    SV.team[f.sp.id] = { lv: f.lv, exp: 0 }; save();
+    joinTeam(f); save();
     await wait(600);
-    const left = leftIn(B.area).length, open = bossOpen(B.area);
-    sayJa(`${f.sp.name}が なかまに なった。` + (left ? (open ? '' : `あと${hiki(left)}で、ぬしに挑戦できるよ`) : 'ぬしに挑戦できるよ！'));
-    overlay(`<h2 class="pop">🎉 ゲット！</h2>${creatureSVG(f.sp, { size: 200, cls: 'breathe pop' })}
-      <div class="lines">${f.sp.name}（レベル ${f.lv}）が\nなかまに なった！${left ? (open ? '' : `\nあと ${hiki(left)}で ぬしに ちょうせん！`) : '\n👑 ぬしに ちょうせん できるよ！'}</div><p class="about">${f.sp.about}</p>
-      <div class="btnrow">${left ? '' : `<button class="red" data-act="bossGo" data-a="${B.area}">👑 ぬしに ちょうせん</button>`}<button class="go" data-act="setPartnerGo" data-id="${f.sp.id}">いっしょに たたかう</button><button data-act="go" data-to="map">ちずへ</button></div>`);
+    gotIt(f);
     CATCH = null;
   } else {
     sfx.wrong();
@@ -772,8 +857,8 @@ async function catchAnswer(o) {
     await wait(1500);
     if (CATCH.tries < 2) { CATCH.q = newQ(false); CATCH.busy = false; showCatchQ(); $('explain').textContent = 'おしい！ もう いっかい！'; return; }
     sayJa('にげちゃった');
-    overlay(`<h2>にげちゃった…</h2>${creatureSVG(f.sp, { size: 140, cls: 'sil' })}
-      <div class="lines">${f.sp.name}は にげて いった。\nまた あえるよ！</div>
+    overlay(`<h2>にげちゃった…</h2>${creatureSVG(f.sp, { size: 140, cls: 'sil', sec: false })}
+      <div class="lines">${f.sp.name}は にげて いった。\n${f.sec ? 'でも、まだ ちかくに いるよ。つぎも あえるよ！' : 'また あえるよ！'}</div>
       <div class="btnrow"><button class="go" data-act="again">⚔️ もう いちど</button><button data-act="go" data-to="map">ちずへ</button></div>`);
     CATCH = null;
   }
@@ -869,9 +954,9 @@ const ACT = {
   setPartnerGo: d => { SV.partner = +d.id; save(); closeOv(); go('map'); },
   zinfo: d => {
     const c = BY_NO[+d.id], o = owned(c.id); sfx.tap();
-    if (!o) { overlay(`<h2>No.${String(c.id).padStart(2, '0')} ${SV.seen[c.id] ? c.name : '？？？'}</h2>${creatureSVG(c, { size: 160, cls: 'sil' })}<div class="lines">${SV.seen[c.id] ? 'たたかって かつと ゲット チャンス！' : 'まだ みたことが ない まなモン。\nどこに いるのかな？'}</div><div class="btnrow"><button data-act="close">とじる</button></div>`); return; }
+    if (!o) { overlay(`<h2>${noOf(c.id)} ${SV.seen[c.id] ? c.name : '？？？'}</h2>${creatureSVG(c, { size: 160, cls: 'sil', sec: false })}<div class="lines">${isSec(c.id) && !SV.seen[c.id] ? 'めったに あえない まぼろしの まなモン。\nどの ちずに でるかは だれも しらない…' : SV.seen[c.id] ? 'たたかって かつと ゲット チャンス！' : 'まだ みたことが ない まなモン。\nどこに いるのかな？'}</div><div class="btnrow"><button data-act="close">とじる</button></div>`); return; }
     const m = SV.team[c.id];
-    overlay(`<h2>No.${String(c.id).padStart(2, '0')} ${c.name}</h2>${creatureSVG(c, { size: 180, cls: 'breathe' })}${tbadge(c.type)}<div class="lines">レベル ${m.lv}　たいりょく ${statAt(c.hp, m.lv)}　こうげき ${statAt(c.atk, m.lv)}</div><p class="about">${c.about}</p><div class="btnrow"><button class="go" data-act="setPartnerGo2" data-id="${c.id}">いっしょに たたかう</button><button data-act="close">とじる</button></div>`);
+    overlay(`<h2>${noOf(c.id)} ${c.name}</h2>${isSec(c.id) ? '<span class="sss big">SSS シークレット</span>' : ''}${creatureSVG(c, { size: 180, cls: 'breathe' })}${tbadge(c.type)}<div class="lines">レベル ${m.lv}　たいりょく ${statAt(c.hp, m.lv)}　こうげき ${statAt(c.atk, m.lv)}</div><p class="about">${c.about}</p><div class="btnrow"><button class="go" data-act="setPartnerGo2" data-id="${c.id}">いっしょに たたかう</button><button data-act="close">とじる</button></div>`);
   },
   setPartnerGo2: d => { SV.partner = +d.id; save(); closeOv(); go('home'); },
   close: () => { sfx.tap(); closeOv(); },

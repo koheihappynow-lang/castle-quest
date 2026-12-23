@@ -20,7 +20,7 @@ import { buildMathSession, mathRetry, MATH_LEVELS, MATH_TYPE_NAMES, mathLevelFor
 import { buildPuzzleSession, mountRobot } from './puzzle.js';
 import { buildEasySession, praise as easyPraise } from './easy.js';
 import { installWatch } from './watch.js';
-import { BY_NO as MANAMON, creatureSVG } from './manamon.js';
+import { BY_NO as MANAMON, CREATURES as MANAMON_ALL, creatureSVG } from './manamon.js';
 import { installShadow } from './shadow.js';
 // ひらめき パズル：2026-11-17 から こども みんなに ひらいた
 const puzzleOpen = () => true;
@@ -185,7 +185,7 @@ const SCREENS = {
       <div class="game-cards">
         <button class="game-card manamon" data-act="playGame" data-g="manamon">
           <span class="gc-art manamon-art">${creatureSVG(MANAMON[3], { size: 110, flip: true })}${creatureSVG(MANAMON[1], { size: 130, flip: true })}${creatureSVG(MANAMON[2], { size: 110 })}</span>
-          <span class="gc-badge">📕 ${manamonCount(p)} / ${Object.keys(MANAMON).length}ぴき</span>
+          <span class="gc-badge">📕 ${manamonCount(p)} / ${MANAMON_ALL.length}ぴき</span>
           <span class="gc-cap"><span class="gc-name">まなモン バトル</span><span class="gc-sub">さんすうで たたかって なかまを ふやそう</span></span>
         </button>
         <button class="game-card kart" data-act="playGame" data-g="kart">
@@ -667,7 +667,7 @@ function startQuiz(mode) {
 // まなモン カート：とった メダル（kart.html の こどもごとの セーブ）
 function kartMedals(p) { try { const b = JSON.parse(localStorage.getItem('kart-v1:' + p.id) || '{}').best || {}; const s = [0, 1, 2].map(i => b[i] === 1 ? '🥇' : b[i] === 2 ? '🥈' : b[i] === 3 ? '🥉' : '').join(''); return s || 'コース 3'; } catch (e) { return 'コース 3'; } }
 // まなモン：あつめた かず（manamon.html の こどもごとの セーブ）
-function manamonCount(p) { try { return Object.keys(JSON.parse(localStorage.getItem('manamon-v1:' + p.id) || '{}').team || {}).length; } catch (e) { return 0; } }
+function manamonCount(p) { try { return Object.keys(JSON.parse(localStorage.getItem('manamon-v1:' + p.id) || '{}').team || {}).filter(id => id < 900).length; } catch (e) { return 0; } }
 // この iPad で つくれる こどもの 人数（おうちのひとの せってい。きめていなければ 1人）
 // まなモン カートの きろく（kart.html と おなじ ばしょ）。day.n = きょう はしった かず
 const kartSave = id => { try { const s = JSON.parse(localStorage.getItem('kart-v1:' + id) || 'null'); if (s && s.v) return s; } catch (e) {} return { v: 1, sel: 1, best: {}, assist: false, mute: false }; };
